@@ -3,6 +3,6 @@ package backpackhero.model.item;
 /* ShieldItem.java
  * Bouclier augmentant la protection du héros pendant le tour en cours.
  */
-public class ShieldItem {
+public record Shield() implements Item {
 
 }

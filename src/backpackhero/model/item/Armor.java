@@ -1,8 +1,8 @@
 package backpackhero.model.item;
 
-/* ArmorItem.java
+/* Armor.java
  * Armure passive offrant une protection constante.
  */
-public class ArmorItem {
+public record Armor() implements Item {
 
 }
