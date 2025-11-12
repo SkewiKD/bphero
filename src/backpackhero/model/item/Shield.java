@@ -1,8 +1,8 @@
 package backpackhero.model.item;
 
-/* ShieldItem.java
- * Bouclier augmentant la protection du héros pendant le tour en cours.
+/* Shield.java
+ * Shield that can increase protection statistic during a round.
  */
-public record Shield() implements Item {
+public record Shield(Integer def) implements Item {
 
 }

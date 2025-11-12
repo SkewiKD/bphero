@@ -1,7 +1,8 @@
 package backpackhero.model.item;
+
 /* ManaStone.java
- * Pierre augmentant la réserve maximale de mana du héros.
+ * Mana stone that increase player's mana.
  */
-public record ManaStone() implements Item {
+public record ManaStone(Integer mana) implements Item {
 
 }

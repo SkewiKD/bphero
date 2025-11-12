@@ -1,7 +1,8 @@
 package backpackhero.model.item;
+
 /* Gold.java
- * Représente l’or, utilisé pour les marchands (aucun effet en combat).
+ * Player's gold.
  */
-public record Gold() implements Item {
+public record Gold(int gold) implements Item {
 
 }

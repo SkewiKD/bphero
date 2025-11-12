@@ -1,7 +1,8 @@
 package backpackhero.model.item;
+
 /* Dart.java
- * Arme à distance à faible dégâts, consomme de l’énergie.
+ * Distance weapon.
  */
-public record Dart() implements Item {
+public record Dart(int att) implements Item {
 
 }

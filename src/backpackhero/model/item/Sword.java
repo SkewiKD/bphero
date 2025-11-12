@@ -1,7 +1,8 @@
 package backpackhero.model.item;
+
 /* Sword.java
- * Arme de mêlée basique infligeant des dégâts directs à l’ennemi.
+ * Melee weapon, sword.
  */
-public record Sword() implements Item {
+public record Sword(Integer att) implements Item {
 
 }

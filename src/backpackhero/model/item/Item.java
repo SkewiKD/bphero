@@ -1,7 +1,8 @@
 package backpackhero.model.item;
+
 /* Item.java
- * Interface commune à tous les objets (armes, armures, potions, or...).
+ * Shared Interface for every backpack's item.
  */
-public sealed interface Item permits Armor, Dart, Gold, MagicWand, ManaStone, Shield, Sword {
+public sealed interface Item permits Armor, Dart, Gold, MagicStuff, ManaStone, Shield, Sword, Curse {
 
 }
