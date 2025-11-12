@@ -1,66 +1,109 @@
 package backpackhero.model.enemy;
 
 import backpackhero.model.Hero;
+import backpackhero.model.Randoms;
 
-/**
- * Base class for all enemies.
- */
-public abstract class Enemy {
-    protected int currentHp;
-    protected int maxHp;
-    protected int attackDamage;
-    protected int protection;
-    protected String name;
-    protected int xpReward;
-    protected EnemyAction plannedAction;
-    
-    public Enemy(String name, int maxHp, int attackDamage, int xpReward) {
-        this.name = name;
-        this.maxHp = maxHp;
-        this.currentHp = maxHp;
-        this.attackDamage = attackDamage;
-        this.xpReward = xpReward;
-        this.protection = 0;
+import java.util.Objects;
+
+public final class Enemy {
+  // --- Spécification figée du type d'ennemi ---
+  private final String name;
+  private final int maxHp;
+  private final int attackDamage;
+  private final int defendBlock;
+  private final int xpReward;
+
+  // Pool d’actions & poids (ex: [ATTACK, DEFEND, CURSE], [3,2,1])
+  private final EnemyAction[] actionPool;
+  private final int[] weights;
+
+  // --- État courant ---
+  private int currentHp;
+  private int protection;
+  private EnemyAction plannedAction;
+
+  public Enemy(String name, int maxHp, int attackDamage, int defendBlock, int xpReward,
+                EnemyAction[] actionPool, int[] weights) {
+
+    if (name == null || name.isBlank()) throw new IllegalArgumentException("name");
+    if (maxHp <= 0) throw new IllegalArgumentException("maxHp <= 0");
+    if (attackDamage < 0) throw new IllegalArgumentException("attackDamage < 0");
+    if (defendBlock  < 0) throw new IllegalArgumentException("defendBlock < 0");
+    if (xpReward     < 0) throw new IllegalArgumentException("xpReward < 0");
+
+    Objects.requireNonNull(actionPool, "actionPool");
+    Objects.requireNonNull(weights, "weights");
+    if (actionPool.length == 0) throw new IllegalArgumentException("actionPool empty");
+    if (weights.length != actionPool.length) throw new IllegalArgumentException("weights length mismatch");
+
+    // éléments non nulls + poids >= 0
+    for (int i = 0; i < actionPool.length; i++) {
+      Objects.requireNonNull(actionPool[i], "actionPool[" + i + "]");
+      if (weights[i] < 0) throw new IllegalArgumentException("weights[" + i + "] < 0");
     }
-    
-    public abstract void planNextAction();
-    
-    public void executeAction(Hero hero) {
-        if (plannedAction == null) return;
-        
-        switch (plannedAction) {
-            case ATTACK -> hero.takeDamage(attackDamage);
-            case DEFEND -> protection += attackDamage;
-        }
+
+    this.name = name;
+    this.maxHp = maxHp;
+    this.attackDamage = attackDamage;
+    this.defendBlock = defendBlock;
+    this.xpReward = xpReward;
+    this.actionPool = actionPool.clone();
+    this.weights = weights.clone();
+    currentHp = maxHp;
+    protection = 0;
+  }
+
+  // ---------- Factories ----------
+
+  // ---------- API publique ----------
+  public String getName() { return name; }
+  public int getMaxHp() { return maxHp; }
+  public int getCurrentHp() { return currentHp; }
+  public int getProtection() { return protection; }
+  public int getAttackDamage() { return attackDamage; }
+  public int getXpReward() { return xpReward; }
+  public boolean isAlive() { return currentHp > 0; }
+  public EnemyAction getPlannedAction() { return plannedAction; }
+
+  /** Tire une action selon les poids (seed via Randoms). */
+  public void planNextAction() {
+    int total = 0;
+    for (int w : weights) total += w;               // plus de clamp ici (poids négatifs interdits au ctor)
+    if (total <= 0) throw new IllegalStateException("sum(weights) <= 0");
+
+    int r = Randoms.nextInt(total);                 // 0 <= r < total
+    int acc = 0;
+    for (int i = 0; i < weights.length; i++) {
+      acc += weights[i];
+      if (r < acc) {
+        plannedAction = actionPool[i];
+        return;
+      }
     }
-    
-    public void takeDamage(int damage) {
-        int actualDamage = Math.max(0, damage - protection);
-        currentHp = Math.max(0, currentHp - actualDamage);
-        protection = Math.max(0, protection - damage);
+  }
+
+  /** Exécute l'intention; CURSE/SPECIAL seront branchés plus tard. */
+  public void executeAction(Hero hero) {
+    Objects.requireNonNull(hero, "hero");
+    if (plannedAction == null) throw new IllegalStateException("plannedAction is null (call planNextAction first)");
+
+    switch (plannedAction) {
+      case ATTACK -> hero.takeDamage(attackDamage);
+      case DEFEND -> protection += defendBlock;
+      case CURSE  -> { /* TODO Phase 2: curse dans le backpack */ }
+      case SPECIAL-> { /* TODO Phase 2: effet spécial */ }
     }
-    
-    public boolean isAlive() {
-        return currentHp > 0;
-    }
-    
-    public int getCurrentHp() {
-        return currentHp;
-    }
-    
-    public int getMaxHp() {
-        return maxHp;
-    }
-    
-    public String getName() {
-        return name;
-    }
-    
-    public int getXpReward() {
-        return xpReward;
-    }
-    
-    public EnemyAction getPlannedAction() {
-        return plannedAction;
-    }
+    // Règle: block non persistant
+    resetProtection();
+  }
+
+  public void takeDamage(int dmg) {
+    if (dmg < 0) throw new IllegalArgumentException("dmg < 0");
+    if (dmg == 0) return;
+    int overflow = Math.max(0, dmg - protection);
+    protection = Math.max(0, protection - dmg);
+    currentHp = Math.max(0, currentHp - overflow);
+  }
+
+  public void resetProtection() { protection = 0; }
 }

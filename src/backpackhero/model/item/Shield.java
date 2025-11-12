@@ -13,6 +13,8 @@ public record Shield(int defense) implements Item {
         }
     }
     
+    
+    
     @Override
     public boolean isUsable() {
         return true;

@@ -13,6 +13,7 @@ public record Dart(int damage) implements Item {
         }
     }
     
+    
     @Override
     public boolean isUsable() {
         return true;

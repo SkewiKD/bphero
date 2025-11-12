@@ -1,5 +1,5 @@
 package backpackhero.model;
-
+import backpackhero.model.item.Equipment;
 /**
  * Represents a cell in the backpack grid.
  */

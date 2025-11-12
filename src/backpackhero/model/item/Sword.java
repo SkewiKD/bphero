@@ -6,6 +6,8 @@ import backpackhero.model.Shape;
  * Melee weapon (Épée en bois).
  * Deals damage to single enemy target.
  */
+
+
 public record Sword(int damage) implements Item {
     
     public Sword {
@@ -13,6 +15,8 @@ public record Sword(int damage) implements Item {
             throw new IllegalArgumentException("Damage must be positive: " + damage);
         }
     }
+    
+    
     
     @Override
     public boolean isUsable() {
