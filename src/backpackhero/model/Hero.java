@@ -1,6 +1,6 @@
 package backpackhero.model;
 /* Hero.java
- * Représente le héros : points de vie, protection, énergie, mana et état du joueur.
+ * Represents the hero : HP, protection, energy, mana and player's state.
  */
 public class Hero {
 	public static final int MAX_HP = 40;

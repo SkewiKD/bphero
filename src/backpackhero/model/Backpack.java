@@ -1,6 +1,6 @@
 package backpackhero.model;
 /* Backpack.java
- * Gère la grille 3x5 du sac à dos, le placement et le déplacement des objets.
+ * Handle the 3x5 backpack's matrix and item's placements and moves.
  */
 public class Backpack {
 
