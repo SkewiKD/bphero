@@ -1,7 +1,8 @@
 package backpackhero.model.enemy;
-/* Enemy.java
- * Interface commune aux ennemis : points de vie, intention (attaque/défense), dégâts subis.
- */
-public interface Enemy {
 
+/* Enemy.java
+ * Shared class between enemies : HP, statistics (att/def), image.
+ */
+public class Enemy {
+	
 }
