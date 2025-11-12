@@ -1,16 +1,37 @@
 package backpackhero.model.item;
 
-/* MagicStuff.java
+import backpackhero.model.Shape;
+
+/**
  * Magic weapon using mana.
  */
 public record MagicStuff(int att, int attBonus, int def, int defBonus, int heal, int hpBonus) implements Item {
-	
-	/**
-	 * Gets the usability in combat of the item.
-	 * 
-	 * @return True if the item is usable, false otherwise.
-	 */
-	public boolean isUsable() {
-		return true;
-	}
+
+    @Override
+    public boolean isUsable() {
+        return true;
+    }
+    
+    @Override
+    public Shape getShape() {
+        return new Shape(2, 2, new boolean[][] {
+            {true, false},
+            {true, true}
+        });
+    }
+    
+    @Override
+    public int getEnergyCost() {
+        return 0;
+    }
+    
+    @Override
+    public int getManaCost() {
+        return 2;
+    }
+    
+    @Override
+    public String getName() {
+        return "Magic Staff";
+    }
 }

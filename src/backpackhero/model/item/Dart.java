@@ -1,16 +1,43 @@
 package backpackhero.model.item;
 
-/* Dart.java
- * Distance weapon.
+import backpackhero.model.Shape;
+
+/**
+ * Ranged weapon - dart.
  */
-public record Dart(int att) implements Item {
-	
-	/**
-	 * Gets the usability in combat of the item.
-	 * 
-	 * @return True if the item is usable, false otherwise.
-	 */
-	public boolean isUsable() {
-		return true;
-	}
+public record Dart(int damage) implements Item {
+    
+    public Dart {
+        if (damage <= 0) {
+            throw new IllegalArgumentException("Damage must be positive");
+        }
+    }
+    
+    @Override
+    public boolean isUsable() {
+        return true;
+    }
+    
+    @Override
+    public Shape getShape() {
+        return new Shape(1, 2, new boolean[][] {
+            {true},
+            {true}
+        });
+    }
+    
+    @Override
+    public int getEnergyCost() {
+        return 1;
+    }
+    
+    @Override
+    public int getManaCost() {
+        return 0;
+    }
+    
+    @Override
+    public String getName() {
+        return "Dart";
+    }
 }

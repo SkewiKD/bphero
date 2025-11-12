@@ -1,86 +1,135 @@
 package backpackhero.model;
-/* Hero.java
- * Represents the hero : HP, protection, energy, mana and player's state.
+
+/**
+ * The player's hero with health, stats and backpack.
  */
 public class Hero {
-	public static final int MAX_HP = 40;
-
-	  private int hp = MAX_HP;
-	  private int protection = 0;   
-	  private int energy = 3;       
-	  private int mana = 0;
-	  private int maxMana = 0;
-
-	  public int hp() { 
-		  	return hp; 
-		  }
-	  
-	  public int protection() { 
-		  return protection; 
-		  }
-	  
-	  public int energy() { 
-		  return energy; 
-		  }
-	  
-	  public int mana() { 
-		  return mana; 
-		  }
-	  
-	  public int maxMana() { 
-		  return maxMana; 
-		  }
-	  
-
-	  public void resetHeroTurn() { 
-		  energy = 3;
-		  protection = 0;
-		  }
-	  
-	  public void addProtection(int p) {
-		    if (p <= 0) return;
-		    protection += p;
-		  }
-	  
-	  public void takeDamage(int dmg) {
-		  if (dmg < 0)
-			  throw new IllegalArgumentException("Damage must be positive");
-		  int effective = Math.max(0, dmg - protection);
-		  hp = Math.max(0, hp - effective);
-		  protection = Math.max(0, protection - dmg);
-	  }
-	  
-	  public boolean spendEnergy(int cost) {
-		  if (cost < 0) 
-			  throw new IllegalArgumentException("cost must be positive");
-		  if (energy < cost) 
-			  return false;
-		  energy -= cost; 
-		  return true;
-	  }
-	  
-	  public void setMaxMana(int value) { 
-		    if (value < 0)
-		        throw new IllegalArgumentException("value must be positive");
-		    maxMana = value;
-		    if (mana > maxMana)
-		        mana = maxMana;
-		}
-
-	  
-	  public void gainMana(int value) {
-		    if (value < 0)
-		        throw new IllegalArgumentException("value must be positive");
-		    mana = Math.min(maxMana, mana + value);
-		}
-
-	  
-	  public boolean spendMana(int cost) {
-	    if (mana < cost) return false;
-	    mana -= cost; return true;
-	  }
-	  
-	  public boolean isDead() { 
-		  return hp <= 0; 
-		  }
+    private static final int INITIAL_MAX_HP = 40;
+    private static final int INITIAL_ENERGY = 3;
+    
+    private int currentHp;
+    private int maxHp;
+    private int level;
+    private int experience;
+    private int energy;
+    private int mana;
+    private int protection;
+    private int gold;
+    private Backpack backpack;
+    
+    public Hero() {
+        this.maxHp = INITIAL_MAX_HP;
+        this.currentHp = maxHp;
+        this.level = 1;
+        this.experience = 0;
+        this.energy = INITIAL_ENERGY;
+        this.mana = 0;
+        this.protection = 0;
+        this.gold = 0;
+        this.backpack = new Backpack();
+    }
+    
+    public void takeDamage(int damage) {
+        int actualDamage = Math.max(0, damage - protection);
+        currentHp = Math.max(0, currentHp - actualDamage);
+        protection = Math.max(0, protection - damage);
+    }
+    
+    public void heal(int amount) {
+        currentHp = Math.min(maxHp, currentHp + amount);
+    }
+    
+    public void addProtection(int amount) {
+        protection += amount;
+    }
+    
+    public void resetProtection() {
+        protection = 0;
+    }
+    
+    public void resetEnergy() {
+        energy = INITIAL_ENERGY;
+    }
+    
+    public void addExperience(int xp) {
+        experience += xp;
+        checkLevelUp();
+    }
+    
+    private void checkLevelUp() {
+        int xpNeeded = level * 10;
+        if (experience >= xpNeeded) {
+            level++;
+            experience -= xpNeeded;
+            backpack.expandBackpack(3);
+        }
+    }
+    
+    public boolean useEnergy(int amount) {
+        if (energy >= amount) {
+            energy -= amount;
+            return true;
+        }
+        return false;
+    }
+    
+    public boolean useMana(int amount) {
+        if (mana >= amount) {
+            mana -= amount;
+            return true;
+        }
+        return false;
+    }
+    
+    public void addGold(int amount) {
+        gold += amount;
+    }
+    
+    public boolean spendGold(int amount) {
+        if (gold >= amount) {
+            gold -= amount;
+            return true;
+        }
+        return false;
+    }
+    
+    public boolean isAlive() {
+        return currentHp > 0;
+    }
+    
+    public int getCurrentHp() {
+        return currentHp;
+    }
+    
+    public int getMaxHp() {
+        return maxHp;
+    }
+    
+    public int getLevel() {
+        return level;
+    }
+    
+    public int getExperience() {
+        return experience;
+    }
+    
+    public int getEnergy() {
+        return energy;
+    }
+    
+    public int getMana() {
+        return mana;
+    }
+    
+    public int getProtection() {
+        return protection;
+    }
+    
+    public int getGold() {
+        return gold;
+    }
+    
+    public Backpack getBackpack() {
+        return backpack;
+    }
 }

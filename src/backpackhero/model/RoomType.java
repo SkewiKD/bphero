@@ -1,8 +1,15 @@
 package backpackhero.model;
-/* RoomType.java
- * Enum listant les types possibles de salles (ENNEMIS, MARCHAND, GUÉRISSEUR, TRÉSOR, SORTIE...).
+
+/**
+ * Types of rooms in the dungeon.
  */
-
 public enum RoomType {
-
+    CORRIDOR,
+    ENEMY,
+    TREASURE,
+    MERCHANT,
+    HEALER,
+    EXIT,
+    SURPRISE,
+    LOCKED_GATE
 }
