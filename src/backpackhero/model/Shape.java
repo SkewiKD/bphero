@@ -3,7 +3,6 @@ package backpackhero.model;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Arrays;
 
 /** Geometric shape pattern for items in backpack (immutable, value-based). */
 public record Shape(int width, int height, boolean[][] pattern) {

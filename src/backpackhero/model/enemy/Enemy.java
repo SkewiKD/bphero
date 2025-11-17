@@ -29,7 +29,7 @@ public final class Enemy {
     if (maxHp <= 0) throw new IllegalArgumentException("maxHp <= 0");
     if (attackDamage < 0) throw new IllegalArgumentException("attackDamage < 0");
     if (defendBlock  < 0) throw new IllegalArgumentException("defendBlock < 0");
-    if (xpReward     < 0) throw new IllegalArgumentException("xpReward < 0");
+    if (xpReward     <= 0) throw new IllegalArgumentException("xpReward <= 0");
 
     Objects.requireNonNull(actionPool, "actionPool");
     Objects.requireNonNull(weights, "weights");
@@ -41,7 +41,9 @@ public final class Enemy {
       Objects.requireNonNull(actionPool[i], "actionPool[" + i + "]");
       if (weights[i] < 0) throw new IllegalArgumentException("weights[" + i + "] < 0");
     }
-
+    int totalWeight = 0;
+    for (int w : weights) totalWeight += w;
+    if (totalWeight == 0) throw new IllegalArgumentException("all weights are zero");
     this.name = name;
     this.maxHp = maxHp;
     this.attackDamage = attackDamage;
@@ -53,7 +55,6 @@ public final class Enemy {
     protection = 0;
   }
 
-  // ---------- Factories ----------
 
   // ---------- API publique ----------
   public String getName() { return name; }

@@ -11,7 +11,7 @@ import backpackhero.model.Shape;
  * Items are immutable data definitions (stats, shape).
  * Rotation/position state is managed by Equipment wrapper.
  */
-public sealed interface Item permits Sword, Shield, Dart, MagicStuff, ManaStone, Armor, Gold, Curse {
+public sealed interface Item permits Sword, Shield, Dart, MagicStuff, ManaStone, Armor, Gold, Curse, Hatchet {
 
   boolean isUsable();
   Shape getShape();
@@ -41,7 +41,14 @@ public sealed interface Item permits Sword, Shield, Dart, MagicStuff, ManaStone,
       case Shield sh     -> block  = Math.max(0, sh.defense());
       case Dart d        -> damage = Math.max(0, d.damage());
       case MagicStuff ms -> damage = Math.max(0, ms.att());
-      case ManaStone _, Armor _, Gold _, Curse _ -> { return false; } 
+      case Hatchet h -> {
+    	  boolean armorEquipped = hero.backpack() != null &&
+    	      hero.backpack().getEquipments().stream().anyMatch(eq -> eq.item() instanceof Armor);
+    	  damage = Math.max(0, armorEquipped ? h.damageWithArmor() : h.damage());
+    	}
+      case ManaStone _, Armor _, Gold _, Curse _ -> { 
+    	  return false; 
+    	  } 
     }
 
     int eCost = getEnergyCost();

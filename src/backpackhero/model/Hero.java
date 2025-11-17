@@ -15,6 +15,7 @@ public final class Hero {
   private int gold = 0;
   private int mana = 0;
   private int maxMana = 0;
+  private int curseRefusals = 0;
   private Backpack backpack;
 
   public Hero() { }
@@ -115,6 +116,10 @@ public final class Hero {
       }
     }
   }
+  
+  // --- Curses ---
+  public void resetCurseRefusals() { curseRefusals = 0; }
+  public int incrementCurseRefusals() { return ++curseRefusals; }
 
   // --- Getters utiles ---
   public int level() { return level; }
