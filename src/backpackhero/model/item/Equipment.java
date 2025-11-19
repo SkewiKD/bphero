@@ -5,7 +5,9 @@ import java.util.Objects;
 import backpackhero.model.Position;
 import backpackhero.model.Shape;
 
-/** État d’un item posé dans le sac : position + rotation (0..3 quarts de tour). */
+/**
+ * État d’un item posé dans le sac : position + rotation (0..3 quarts de tour).
+ */
 public record Equipment(Item item, Position topLeft, int rotation) {
 
   public Equipment {

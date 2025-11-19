@@ -29,31 +29,14 @@ public final class Combat {
    * Attribue l'XP si l'ennemi meurt. Ne dépense aucune ressource.
    */
   public void heroDealDamage(int dmg) {
-    int d = Math.max(0, dmg);
-    if (d == 0 || !enemy.isAlive())
+    if (dmg < 0)
+      throw new IllegalArgumentException("dmg < 0");
+    if (dmg == 0 || !enemy.isAlive())
       return;
-    enemy.takeDamage(d);
+    enemy.takeDamage(dmg);
     if (!enemy.isAlive()) {
       hero.addExperience(enemy.getXpReward());
     }
-  }
-
-  /**
-   * Attaque basique pour tests console : coûte 1 énergie puis inflige les dégâts.
-   */
-  public void heroAttack(int dmg) {
-    if (!hero.spendEnergy(1))
-      return;
-    heroDealDamage(Math.max(0, dmg));
-  }
-
-  /**
-   * Défense basique pour tests console : coûte 1 énergie puis ajoute du block.
-   */
-  public void heroDefend(int block) {
-    if (!hero.spendEnergy(1))
-      return;
-    hero.addProtection(Math.max(0, block));
   }
 
   /** Fin de tour héros → l'ennemi joue son intention, puis nouveau tour héros. */

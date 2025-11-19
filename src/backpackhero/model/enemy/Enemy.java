@@ -2,8 +2,12 @@ package backpackhero.model.enemy;
 
 import backpackhero.model.Hero;
 import backpackhero.model.Randoms;
+import backpackhero.model.Shape;
+import backpackhero.model.item.Curse;
 
+import java.util.Arrays;
 import java.util.Objects;
+import java.util.stream.IntStream;
 
 public final class Enemy {
   // --- Spécification figée du type d'ennemi ---
@@ -44,16 +48,18 @@ public final class Enemy {
       throw new IllegalArgumentException("weights length mismatch");
 
     // éléments non nulls + poids >= 0
-    for (int i = 0; i < actionPool.length; i++) {
+    IntStream.range(0, actionPool.length).forEach(i -> {
       Objects.requireNonNull(actionPool[i], "actionPool[" + i + "]");
       if (weights[i] < 0)
         throw new IllegalArgumentException("weights[" + i + "] < 0");
-    }
-    int totalWeight = 0;
-    for (int w : weights)
-      totalWeight += w;
+    });
+
+    int totalWeight = Arrays.stream(weights)
+        .filter(w -> w > 0)
+        .sum();
     if (totalWeight == 0)
       throw new IllegalArgumentException("all weights are zero");
+
     this.name = name;
     this.maxHp = maxHp;
     this.attackDamage = attackDamage;
@@ -70,15 +76,15 @@ public final class Enemy {
     return name;
   }
 
-  public int getMaxHp() {
+  public int maxHp() {
     return maxHp;
   }
 
-  public int getCurrentHp() {
+  public int hp() {
     return currentHp;
   }
 
-  public int getProtection() {
+  public int protection() {
     return protection;
   }
 
@@ -127,7 +133,22 @@ public final class Enemy {
       case ATTACK -> hero.takeDamage(attackDamage);
       case DEFEND -> addProtection(defendBlock);
       case CURSE -> {
-        /* TODO Phase 2: curse dans le backpack */ }
+        var curse = new Curse(0, 0, new Shape(1, 1, new boolean[][] { { true } }));
+        var bp = hero.backpack();
+        boolean placed = false;
+        if (bp != null) {
+          placed = bp.insertCurse(curse); // recouvre/jet, rotation interdite
+          if (placed) {
+            bp.applyPassivesTo(hero); // recalcul passifs
+            hero.resetCurseRefusals(); // reset compteur refus
+          }
+        }
+        if (!placed) {
+          int k = hero.incrementCurseRefusals(); // refus/impossibilité k -> k dégâts
+          hero.takeDamage(k);
+        }
+      }
+
       case SPECIAL -> {
         /* TODO Phase 2: effet spécial */ }
     }

@@ -19,7 +19,10 @@ public final class Backpack {
   private static final int MAX_ROWS = 5;
   private static final int MAX_COLS = 7;
 
-  /** Grille totale (MAX_ROWS x MAX_COLS), dont on n’active qu’un sous-rectangle rows x cols. */
+  /**
+   * Grille totale (MAX_ROWS x MAX_COLS), dont on n’active qu’un sous-rectangle
+   * rows x cols.
+   */
   private final BackPackCell[][] grid = new BackPackCell[MAX_ROWS][MAX_COLS];
 
   /** Hauteur/largeur ACTIVES (zone jouable). */
@@ -39,25 +42,29 @@ public final class Backpack {
 
   /** Place un équipement à (row,col) si possible. */
   public boolean addEquipment(Equipment equipment, int row, int col) {
-	  Objects.requireNonNull(equipment, "equipment");
-	  Equipment placed = equipment.withPosition(row, col);
-	  if (!canPlaceEquipment(placed, row, col)) return false;
-	  placeEquipment(placed);
-	  equipments.add(placed);
-	  return true;
-	}
+    Objects.requireNonNull(equipment, "equipment");
+    Equipment placed = equipment.withPosition(row, col);
+    if (!canPlaceEquipment(placed, row, col))
+      return false;
+    placeEquipment(placed);
+    equipments.add(placed);
+    return true;
+  }
 
-	public boolean canPlaceEquipment(Equipment equipment, int row, int col) {
-	  Objects.requireNonNull(equipment, "equipment");
-	  Shape shape = equipment.getCurrentShape();
-	  for (Position pos : shape.getOccupiedPositions()) {
-	    int r = row + pos.row();
-	    int c = col + pos.col();
-	    if (!insideActive(r, c)) return false;
-	    if (grid[r][c].isOccupied()) return false;
-	  }
-	  return true;
-	}
+  public boolean canPlaceEquipment(Equipment equipment, int row, int col) {
+    Objects.requireNonNull(equipment, "equipment");
+    Shape shape = equipment.getCurrentShape();
+    for (Position pos : shape.getOccupiedPositions()) {
+      int r = row + pos.row();
+      int c = col + pos.col();
+      if (!insideActive(r, c))
+        return false;
+      if (grid[r][c].isOccupied())
+        return false;
+    }
+    return true;
+  }
+
   /** Marque les cases occupées par "equipment" déjà positionné. */
   private void placeEquipment(Equipment equipment) {
     Shape shape = equipment.getCurrentShape();
@@ -72,10 +79,10 @@ public final class Backpack {
 
   /** Retire un équipement (et libère les cases). */
   public void removeEquipment(Equipment equipment) {
-	  Objects.requireNonNull(equipment, "equipment");
-	  clearEquipmentCells(equipment);
-	  equipments.remove(equipment);
-	}
+    Objects.requireNonNull(equipment, "equipment");
+    clearEquipmentCells(equipment);
+    equipments.remove(equipment);
+  }
 
   /** Libère toutes les cases occupées par un équipement. */
   private void clearEquipmentCells(Equipment equipment) {
@@ -91,36 +98,37 @@ public final class Backpack {
   /**
    * Agrandit la zone ACTIVE en ajoutant jusqu’à additionalCells nouvelles cases.
    * Stratégie simple (débutant) :
-   *  - d’abord on étend les colonnes jusqu’à MAX_COLS,
-   *  - puis on étend les lignes jusqu’à MAX_ROWS.
+   * - d’abord on étend les colonnes jusqu’à MAX_COLS,
+   * - puis on étend les lignes jusqu’à MAX_ROWS.
    * La sélection fine + contiguïté viendront côté UI du level-up.
    */
   public void expandBackpack(int additionalCells) {
-	  if (additionalCells <= 0)
-	    throw new IllegalArgumentException("additionalCells must be > 0");
-	  while (additionalCells > 0 && cols < MAX_COLS) {
-	    int gain = rows;
-	    cols++;
-	    additionalCells -= gain;
-	  }
-	  while (additionalCells > 0 && rows < MAX_ROWS) {
-	    int gain = cols;
-	    rows++;
-	    additionalCells -= gain;
-	  }
-	}
-  /** Recompute des passifs en fonction des items posés (à appeler après modif). */
+    if (additionalCells <= 0)
+      throw new IllegalArgumentException("additionalCells must be > 0");
+    while (additionalCells > 0 && cols < MAX_COLS) {
+      int gain = rows;
+      cols++;
+      additionalCells -= gain;
+    }
+    while (additionalCells > 0 && rows < MAX_ROWS) {
+      int gain = cols;
+      rows++;
+      additionalCells -= gain;
+    }
+  }
+
+  /**
+   * Recompute des passifs en fonction des items posés (à appeler après modif).
+   */
   public void applyPassivesTo(Hero hero) {
-	  Objects.requireNonNull(hero, "hero");
-	  int maxMana = 0;
-	  for (Equipment eq : equipments) {
-	    Item it = eq.item();
-	    if (it instanceof ManaStone ms) {
-	      maxMana += Math.max(0, ms.manaProvided());
-	    }
-	  }
-	  hero.setMaxMana(maxMana);
-	}
+    Objects.requireNonNull(hero, "hero");
+    int maxMana = equipments.stream()
+        .map(Equipment::item)
+        .filter(it -> it instanceof ManaStone)
+        .mapToInt(it -> ((ManaStone) it).manaProvided())
+        .sum();
+    hero.setMaxMana(maxMana);
+  }
 
   // Helpers
   private boolean insideActive(int r, int c) {
@@ -128,7 +136,90 @@ public final class Backpack {
   }
 
   // Getters
-  public int getRows() { return rows; }
-  public int getCols() { return cols; }
-  public List<Equipment> getEquipments() { return List.copyOf(equipments); }
+  public int getRows() {
+    return rows;
+  }
+
+  public int getCols() {
+    return cols;
+  }
+
+  /** Insère une curse (rotation interdite), en recouvrant/jetant ce qui gêne. */
+  public boolean insertCurse(backpackhero.model.item.Curse curse) {
+    if (curse == null)
+      return false;
+
+    // rotation = 0 imposée
+    var eqCurse = new Equipment(curse, new Position(0, 0), 0);
+
+    for (int r = 0; r < rows; r++) {
+      for (int c = 0; c < cols; c++) {
+        // vérifie juste les bornes actives pour éviter les OOB
+        if (fitsInsideActive(eqCurse, r, c)) {
+          // pose forcée: jette les items recouverts, puis pose la curse
+          if (forceAddEquipment(eqCurse, r, c)) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  /** Bornes uniquement (ignore l’occupation), sur la zone active rows x cols. */
+  private boolean fitsInsideActive(Equipment equipment, int baseR, int baseC) {
+    var shape = equipment.getCurrentShape();
+    for (var pos : shape.getOccupiedPositions()) {
+      int r = baseR + pos.row();
+      int c = baseC + pos.col();
+      if (!insideActive(r, c))
+        return false;
+    }
+    return true;
+  }
+
+  /**
+   * Pose forcée à (row,col) : vérifie bornes, supprime les collisions, puis pose.
+   */
+  private boolean forceAddEquipment(Equipment equipment, int row, int col) {
+    Objects.requireNonNull(equipment, "equipment");
+
+    // 1) bornes (rotation déjà fixée dans equipment)
+    Shape shape = equipment.getCurrentShape();
+    for (Position pos : shape.getOccupiedPositions()) {
+      int r = row + pos.row();
+      int c = col + pos.col();
+      if (!insideActive(r, c)) {
+        return false;
+      }
+    }
+
+    // 2) équipements à retirer (dédupliqués)
+    List<Equipment> toRemove = new ArrayList<>();
+    for (Position pos : shape.getOccupiedPositions()) {
+      int r = row + pos.row();
+      int c = col + pos.col();
+      if (grid[r][c].isOccupied()) {
+        Equipment existing = grid[r][c].getEquipment();
+        if (existing != null && !toRemove.contains(existing)) {
+          toRemove.add(existing);
+        }
+      }
+    }
+
+    // 3) retire les conflits via l’API existante
+    for (Equipment eq : toRemove) {
+      removeEquipment(eq);
+    }
+
+    // 4) pose l’équipement
+    Equipment placed = equipment.withPosition(row, col);
+    placeEquipment(placed);
+    equipments.add(placed);
+    return true;
+  }
+
+  public List<Equipment> getEquipments() {
+    return List.copyOf(equipments);
+  }
 }

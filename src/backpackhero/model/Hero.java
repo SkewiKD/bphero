@@ -162,6 +162,11 @@ public final class Hero {
     return ++curseRefusals;
   }
 
+  public void refuseCurse() {
+    int dmg = incrementCurseRefusals();
+    takeDamage(dmg);
+  }
+
   // --- Getters utiles ---
   public int level() {
     return level;
