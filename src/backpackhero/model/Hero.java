@@ -18,13 +18,25 @@ public final class Hero {
   private int curseRefusals = 0;
   private Backpack backpack;
 
-  public Hero() { }
+  public Hero() {
+  }
 
   // --- Accesseurs essentiels ---
-  public int hp() { return hp; }
-  public int protection() { return protection; }
-  public int energy() { return energy; }
-  public boolean isDead() { return hp <= 0; }
+  public int hp() {
+    return hp;
+  }
+
+  public int protection() {
+    return protection;
+  }
+
+  public int energy() {
+    return energy;
+  }
+
+  public boolean isAlive() {
+    return hp > 0;
+  }
 
   // --- Cycle de tour ---
   public void resetHeroTurn() {
@@ -34,29 +46,41 @@ public final class Hero {
 
   // --- Défense / Dégâts ---
   public void addProtection(int amount) {
-    if (amount < 0) throw new IllegalArgumentException("protection < 0");
-    if (amount == 0) return;
+    if (amount < 0)
+      throw new IllegalArgumentException("protection < 0");
+    if (amount == 0)
+      return;
     protection += amount;
   }
 
+  public void resetProtection() {
+    protection = 0;
+  }
+
   public void takeDamage(int dmg) {
-    if (dmg < 0) throw new IllegalArgumentException("dmg < 0");
-    if (dmg == 0) return;
+    if (dmg < 0)
+      throw new IllegalArgumentException("dmg < 0");
+    if (dmg == 0)
+      return;
     int overflow = Math.max(0, dmg - protection);
     protection = Math.max(0, protection - dmg);
     hp = Math.max(0, hp - overflow);
   }
 
   public void heal(int amount) {
-    if (amount < 0) throw new IllegalArgumentException("heal < 0");
-    if (amount == 0) return;
+    if (amount < 0)
+      throw new IllegalArgumentException("heal < 0");
+    if (amount == 0)
+      return;
     hp = Math.min(MAX_HP, hp + amount);
   }
 
   // --- Énergie ---
   public boolean spendEnergy(int cost) {
-    if (cost < 0) throw new IllegalArgumentException("energy cost < 0");
-    if (energy < cost) return false;
+    if (cost < 0)
+      throw new IllegalArgumentException("energy cost < 0");
+    if (energy < cost)
+      return false;
     energy -= cost;
     return true;
   }
@@ -67,22 +91,28 @@ public final class Hero {
 
   // --- Mana ---
   public boolean spendMana(int cost) {
-    if (cost < 0) throw new IllegalArgumentException("mana cost < 0");
-    if (mana < cost) return false;
+    if (cost < 0)
+      throw new IllegalArgumentException("mana cost < 0");
+    if (mana < cost)
+      return false;
     mana -= cost;
     return true;
   }
 
   public void gainMana(int amount) {
-    if (amount < 0) throw new IllegalArgumentException("mana gain < 0");
-    if (amount == 0) return;
+    if (amount < 0)
+      throw new IllegalArgumentException("mana gain < 0");
+    if (amount == 0)
+      return;
     mana = Math.min(maxMana, mana + amount);
   }
 
   public void setMaxMana(int v) {
-    if (v < 0) throw new IllegalArgumentException("maxMana < 0");
+    if (v < 0)
+      throw new IllegalArgumentException("maxMana < 0");
     maxMana = v;
-    if (mana > maxMana) mana = maxMana;
+    if (mana > maxMana)
+      mana = maxMana;
   }
 
   public boolean useMana(int amount) {
@@ -91,22 +121,28 @@ public final class Hero {
 
   // --- Or ---
   public void addGold(int amount) {
-    if (amount < 0) throw new IllegalArgumentException("gold gain < 0");
-    if (amount == 0) return;
+    if (amount < 0)
+      throw new IllegalArgumentException("gold gain < 0");
+    if (amount == 0)
+      return;
     gold += amount;
   }
 
   public boolean spendGold(int amount) {
-    if (amount < 0) throw new IllegalArgumentException("gold cost < 0");
-    if (gold < amount) return false;
+    if (amount < 0)
+      throw new IllegalArgumentException("gold cost < 0");
+    if (gold < amount)
+      return false;
     gold -= amount;
     return true;
   }
 
   // --- XP / Level-up ---
   public void addExperience(int xp) {
-    if (xp < 0) throw new IllegalArgumentException("xp < 0");
-    if (xp == 0) return;
+    if (xp < 0)
+      throw new IllegalArgumentException("xp < 0");
+    if (xp == 0)
+      return;
     experience += xp;
     while (experience >= level * 10) {
       experience -= level * 10;
@@ -116,18 +152,40 @@ public final class Hero {
       }
     }
   }
-  
+
   // --- Curses ---
-  public void resetCurseRefusals() { curseRefusals = 0; }
-  public int incrementCurseRefusals() { return ++curseRefusals; }
+  public void resetCurseRefusals() {
+    curseRefusals = 0;
+  }
+
+  public int incrementCurseRefusals() {
+    return ++curseRefusals;
+  }
 
   // --- Getters utiles ---
-  public int level() { return level; }
-  public int experience() { return experience; }
-  public int gold() { return gold; }
-  public int mana() { return mana; }
-  public int maxMana() { return maxMana; }
-  public Backpack backpack() { return backpack; }
+  public int level() {
+    return level;
+  }
+
+  public int experience() {
+    return experience;
+  }
+
+  public int gold() {
+    return gold;
+  }
+
+  public int mana() {
+    return mana;
+  }
+
+  public int maxMana() {
+    return maxMana;
+  }
+
+  public Backpack backpack() {
+    return backpack;
+  }
 
   public void setBackpack(Backpack bp) {
     backpack = Objects.requireNonNull(bp, "backpack");

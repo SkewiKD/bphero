@@ -1,90 +1,56 @@
 package backpackhero.model;
 
-/**
- * Model's central class: contains the hero, the backpack, the dungeon 
- * and current state (exploration/combat/buy/heal/looking backpack).
- */
-public class Game {
-    private Hero hero;
-    private Dungeon dungeon;
+import backpackhero.model.enemy.Enemy;
+
+/** Shim minimal pour Phase 2 : héros + sac + combat 1-ennemi. */
+public final class Game {
+    public enum State {
+        IDLE, COMBAT
+    }
+
+    private final Hero hero;
+    private final Backpack backpack;
     private Combat currentCombat;
-    private GameState state;
-    
+    private State state = State.IDLE;
+
     public Game() {
         this.hero = new Hero();
-        this.dungeon = new Dungeon(3); // 3 floors for Phase 1
-        this.state = GameState.EXPLORATION;
+        this.backpack = new Backpack();
+        hero.setBackpack(backpack);
     }
-    
-    public void startCombat(Room room) {
-        if (room.getEnemies().isEmpty()) {
+
+    /** Démarre un combat 1-ennemi. */
+    public void startCombat(Enemy enemy) {
+        if (enemy == null || (currentCombat != null && !currentCombat.finished()))
             return;
-        }
-        
-        currentCombat = new Combat(hero, room.getEnemies());
-        currentCombat.startCombat();
-        state = GameState.COMBAT;
+        this.currentCombat = new Combat(hero, enemy);
+        this.state = State.COMBAT;
     }
-    
+
+    /** Termine le combat en cours (si fini) et repasse à IDLE. */
     public void endCombat() {
-        if (currentCombat != null && currentCombat.isVictory()) {
-            // Award XP
-            for (var enemy : currentCombat.getEnemies()) {
-                hero.addExperience(enemy.getXpReward());
-            }
-            // Award treasure (to be implemented)
-        }
-        
-        currentCombat = null;
-        state = GameState.EXPLORATION;
+        this.currentCombat = null;
+        this.state = State.IDLE;
     }
-    
-    public void enterMerchant() {
-        state = GameState.MERCHANT;
-    }
-    
-    public void enterHealer() {
-        state = GameState.HEALER;
-    }
-    
-    public void openBackpack() {
-        state = GameState.BACKPACK_VIEW;
-    }
-    
-    public void closeBackpack() {
-        state = GameState.EXPLORATION;
-    }
-    
-    public boolean goToNextFloor() {
-        if (dungeon.goToNextFloor()) {
-            state = GameState.EXPLORATION;
-            return true;
-        }
-        return false;
-    }
-    
+
     public boolean isGameOver() {
         return !hero.isAlive();
     }
-    
-    public boolean isGameWon() {
-        return dungeon.isLastFloor() && 
-               dungeon.getCurrentFloor().getCurrentRoom().getType() == RoomType.EXIT;
-    }
-    
-    public Hero getHero() {
+
+    // Getters simples
+    public Hero hero() {
         return hero;
     }
-    
-    public Dungeon getDungeon() {
-        return dungeon;
+
+    public Backpack backpack() {
+        return backpack;
     }
-    
-    public Combat getCurrentCombat() {
+
+    public Combat currentCombat() {
         return currentCombat;
     }
-    
-    public GameState getState() {
+
+    public State state() {
         return state;
     }
 }
