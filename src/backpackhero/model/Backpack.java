@@ -190,7 +190,7 @@ public final class Backpack {
    * 
    * @return true si posé, false si hors bornes.
    */
-  public boolean insertCurse(backpackhero.model.item.Curse curse, int row, int col) {
+  public boolean insertCurse(Curse curse, int row, int col) {
     if (curse == null)
       return false;
     var eqCurse = new Equipment(curse, 0);
