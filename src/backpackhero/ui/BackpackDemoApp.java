@@ -2,86 +2,110 @@ package backpackhero.ui;
 
 import java.awt.Color;
 
-import java.awt.Graphics2D;
-import java.awt.geom.Rectangle2D;
-
 import com.github.forax.zen.Application;
-import com.github.forax.zen.Event;
+import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
 
 import backpackhero.model.Backpack;
 import backpackhero.model.Hero;
-import backpackhero.model.Shape;
 import backpackhero.model.item.Equipment;
-
 import backpackhero.model.item.ManaStone;
-import backpackhero.model.item.Sword;
 import backpackhero.model.item.Shield;
+import backpackhero.model.item.Sword;
+import backpackhero.model.Shape;
+import backpackhero.model.item.Curse;
 
+/**
+ * Petite appli de démo qui affiche un backpack rempli de quelques items.
+ * 
+ * Style calqué sur SimpleGameController.
+ */
 public final class BackpackDemoApp {
-  public static void main(String[] args) {
-    // Modèle (réutilise ton code existant)
+
+  private BackpackDemoApp() {
+    // no instance
+  }
+
+  /**
+   * Une "étape" de la boucle de jeu : récupère un évènement et décide si on
+   * continue ou on s'arrête.
+   *
+   * @param context  contexte graphique
+   * @param backpack modèle (pas utilisé pour l'instant, mais prêt pour plus tard)
+   * @param view     vue du backpack
+   * @return true si on continue, false si on doit quitter
+   */
+  private static boolean gameLoop(ApplicationContext context, Backpack backpack, BackpackView view) {
+    var event = context.pollOrWaitEvent(10);
+    switch (event) {
+      case null:
+        return true;
+      case KeyboardEvent ke:
+        // même convention que SimpleGameController : Q pour quitter
+        return ke.key() != KeyboardEvent.Key.Q;
+      default:
+        // pour l'instant on ignore les autres événements (souris, etc.)
+        return true;
+    }
+  }
+
+  /**
+   * Setup du modèle + vue, puis boucle de jeu.
+   *
+   * @param context contexte Zen
+   */
+  private static void backpackDemo(ApplicationContext context) {
+    var screenInfo = context.getScreenInfo();
+    var width = screenInfo.width();
+    var height = screenInfo.height();
+    var margin = 50;
+
+    // --- modèle ---
     var hero = new Hero();
     var backpack = new Backpack();
     hero.setBackpack(backpack);
 
-    // 1. Placement (Copied from App.java)
-    var sword = new Equipment(new Sword(6), 0); // 1x3 vertical
+    var sword = new Equipment(new Sword(6), 0); // 1x3 vertical (selon ton Shape)
     var shield = new Equipment(new Shield(8), 0); // 2x2
     var mana = new Equipment(new ManaStone(3), 0); // 1x1
 
     backpack.addEquipment(sword, 0, 0);
     backpack.addEquipment(shield, 0, 1);
     backpack.addEquipment(mana, 2, 1);
-
+    var curse = new Curse(1, 2,
+        new Shape(2, 2, new boolean[][] {
+            { true, true },
+            { true, true }
+        }));
+    backpack.insertCurse(curse, 1, 1);
     backpack.applyPassivesTo(hero);
 
-    // Pour tester la malédiction (décommente pour tester)
+    // --- vue ---
+    var length = (int) Math.min(width, height) - 2 * margin;
+    var view = BackpackView.initBackpackGraphics(margin, margin, length, backpack);
 
-    // var curse = new backpackhero.model.item.Curse(0, 0,
-    // new Shape(2, 2, new boolean[][] {
-    // { true, true },
-    // { true, true }
-    // }));
-    // backpack.insertCurse(curse);
-    // backpack.applyPassivesTo(hero);
+    // premier dessin
+    BackpackView.draw(context, backpack, view);
 
-    Application.run(Color.DARK_GRAY, context -> {
-      var screen = context.getScreenInfo();
-      float W = screen.width();
-      float H = screen.height();
-
-      var view = new BackpackView(); // juste du rendu
-      var cell = view.computeCellSize(W, H, backpack.maxCols(), backpack.maxRows());
-      var origin = view.computeOrigin(W, H, backpack.maxCols(), backpack.maxRows(), cell);
-
-      while (true) {
-        // Rendu
-        context.renderFrame(graphics -> {
-          Graphics2D g = graphics;
-          g.setColor(Color.DARK_GRAY);
-          g.fill(new Rectangle2D.Float(0, 0, W, H));
-
-          view.drawGrid(g, origin, cell, backpack);
-          view.drawItems(g, origin, cell, backpack);
-
-        });
-
-        // Événements
-        Event event = context.pollOrWaitEvent(10);
-        if (event == null)
-          continue;
-
-        switch (event) {
-          case KeyboardEvent ke -> {
-            if (ke.action() == KeyboardEvent.Action.KEY_PRESSED && ke.key() == KeyboardEvent.Key.Q) {
-              System.exit(0); // Force exit
-            }
-          }
-          default -> {
-          }
-        }
+    // boucle principale
+    while (true) {
+      if (!gameLoop(context, backpack, view)) {
+        System.out.println("Thank you for quitting!");
+        context.dispose();
+        return;
       }
-    });
+      // pour l’instant, le modèle ne change pas, donc pas besoin de redessiner
+      // si tu ajoutes des interactions (clic, déplacement d’item, etc.),
+      // tu rappelleras simplement : BackpackView.draw(context, backpack, view);
+    }
+  }
+
+  /**
+   * Point d'entrée.
+   *
+   * @param args ignored
+   */
+  public static void main(String[] args) {
+    Application.run(Color.DARK_GRAY, BackpackDemoApp::backpackDemo);
   }
 }

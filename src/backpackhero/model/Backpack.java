@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import backpackhero.model.item.Equipment;
-
+import backpackhero.model.item.Curse;
 import backpackhero.model.item.ManaStone;
 
 /**
@@ -185,29 +185,23 @@ public final class Backpack {
     return positions.get(equipment);
   }
 
-  /** Insère une curse (rotation interdite), en recouvrant/jetant ce qui gêne. */
-  public boolean insertCurse(backpackhero.model.item.Curse curse) {
+  /**
+   * Insère une curse à une position précise (row, col), en écrasant ce qui gêne.
+   * 
+   * @return true si posé, false si hors bornes.
+   */
+  public boolean insertCurse(backpackhero.model.item.Curse curse, int row, int col) {
     if (curse == null)
       return false;
-
-    // rotation = 0 imposée
     var eqCurse = new Equipment(curse, 0);
 
-    for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < cols; c++) {
-        // vérifie juste les bornes actives pour éviter les OOB
-        if (fitsInsideActive(eqCurse, r, c)) {
-          // pose forcée: jette les items recouverts, puis pose la curse
-          if (forceAddEquipment(eqCurse, r, c)) {
-            return true;
-          }
-        }
-      }
+    if (!fitsInsideActive(eqCurse, row, col)) {
+      return false;
     }
-    return false;
+    return forceAddEquipment(eqCurse, row, col);
   }
 
-  /** Bornes uniquement (ignore l’occupation), sur la zone active rows x cols. */
+  /** Bornes uniquement (ignore l'occupation), sur la zone active rows x cols. */
   private boolean fitsInsideActive(Equipment equipment, int baseR, int baseC) {
     var shape = equipment.getCurrentShape();
     for (var pos : shape.getOccupiedPositions()) {

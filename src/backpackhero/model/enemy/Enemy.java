@@ -128,27 +128,14 @@ public final class Enemy {
     Objects.requireNonNull(hero, "hero");
     if (plannedAction == null)
       throw new IllegalStateException("plannedAction is null (call planNextAction first)");
-
     switch (plannedAction) {
       case ATTACK -> hero.takeDamage(attackDamage);
       case DEFEND -> addProtection(defendBlock);
       case CURSE -> {
         var curse = new Curse(0, 0, new Shape(1, 1, new boolean[][] { { true } }));
-        var bp = hero.backpack();
-        boolean placed = false;
-        if (bp != null) {
-          placed = bp.insertCurse(curse); // recouvre/jet, rotation interdite
-          if (placed) {
-            bp.applyPassivesTo(hero); // recalcul passifs
-            hero.resetCurseRefusals(); // reset compteur refus
-          }
-        }
-        if (!placed) {
-          int k = hero.incrementCurseRefusals(); // refus/impossibilité k -> k dégâts
-          hero.takeDamage(k);
-        }
+        // On n'insère plus directement. On ajoute à la liste "en attente".
+        hero.addPendingCurse(curse);
       }
-
       case SPECIAL -> {
         /* TODO Phase 2: effet spécial */ }
     }

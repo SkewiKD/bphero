@@ -20,15 +20,7 @@ public final class App {
         hero.setBackpack(backpack);
 
         // 1. Placement
-        var sword = new Equipment(new Sword(6), 0); // 1x3 vertical
-        var shield = new Equipment(new Shield(8), 0); // 2x2
-        var mana = new Equipment(new ManaStone(3), 0); // 1x1
 
-        IO.println("Add Sword (0,0): " + backpack.addEquipment(sword, 0, 0));
-        IO.println("Add Shield (0,1): " + backpack.addEquipment(shield, 0, 1));
-        IO.println("Add ManaStone (2,1): " + backpack.addEquipment(mana, 2, 1));
-
-        backpack.applyPassivesTo(hero);
         hero.gainMana(10); // Fill mana
         IO.println("Hero Stats: HP=" + hero.hp() + " Energy=" + hero.energy() + " Mana=" + hero.mana() + "/"
                 + hero.maxMana());
@@ -117,19 +109,36 @@ public final class App {
         boolean hasSwordBefore = backpack.getEquipments().stream().anyMatch(e -> e.item() instanceof Sword);
         IO.println("\nHas Sword before curse? " + hasSwordBefore);
 
-        // Insert Curse at (0,0) - Should destroy Sword
-        // Note: insertCurse scans from (0,0). Since (0,0) is occupied by Sword, it
-        // should destroy it.
-        var curse = new Curse(0, 0, new Shape(1, 1, new boolean[][] { { true } }));
-        IO.println("Inserting Curse...");
-        boolean placed = backpack.insertCurse(curse);
+        // Simulate Enemy Action: Add TWO pending curses
+        var curse1 = new Curse(0, 0, new Shape(1, 1, new boolean[][] { { true } }));
+        var curse2 = new Curse(0, 0, new Shape(1, 1, new boolean[][] { { true } }));
 
-        IO.println("Curse placed: " + placed);
+        IO.println("Enemy casts 2 Curses (adds to pending)...");
+        hero.addPendingCurse(curse1);
+        hero.addPendingCurse(curse2);
+
+        IO.println("Pending curses count: " + hero.getPendingCurses().size());
+
+        // Post-Combat Resolution
+        IO.println("Resolving pending curses...");
+        var pending = hero.getPendingCurses();
+
+        // Curse 1: ACCEPT (Place at 0,0)
+        IO.println("Curse 1: Player chooses ACCEPT at (0,0)");
+        boolean placed = backpack.insertCurse(pending.get(0), 0, 0);
+        IO.println("Curse 1 placed: " + placed);
+
+        // Curse 2: REFUSE (Take damage)
+        IO.println("Curse 2: Player chooses REFUSE");
+        hero.refuseCurse();
+        IO.println("Hero took damage from refusal. HP: " + hero.hp());
+
+        hero.clearPendingCurses();
 
         boolean hasSwordAfter = backpack.getEquipments().stream().anyMatch(e -> e.item() instanceof Sword);
         boolean hasCurse = backpack.getEquipments().stream().anyMatch(e -> e.item() instanceof Curse);
 
-        IO.println("Has Sword after curse? " + hasSwordAfter + " (Should be false)");
+        IO.println("Has Sword after curse 1? " + hasSwordAfter + " (Should be false)");
         IO.println("Has Curse? " + hasCurse + " (Should be true)");
         IO.println("------------------------------------------------");
     }
