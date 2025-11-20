@@ -1,10 +1,12 @@
 package backpackhero.model;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import backpackhero.model.item.Equipment;
-import backpackhero.model.item.Item;
+
 import backpackhero.model.item.ManaStone;
 
 /**
@@ -29,8 +31,8 @@ public final class Backpack {
   private int rows = INITIAL_ROWS;
   private int cols = INITIAL_COLS;
 
-  /** Équipements posés. */
-  private final List<Equipment> equipments = new ArrayList<>();
+  /** Positions des équipements. */
+  private final Map<Equipment, Position> positions = new HashMap<>();
 
   public Backpack() {
     for (int r = 0; r < MAX_ROWS; r++) {
@@ -40,20 +42,51 @@ public final class Backpack {
     }
   }
 
+  // Visibilité: public, dans Backpack.java
+
+  /** Renvoie l'équipement occupant la case (r,c), ou null si vide. */
+  public Equipment equipmentAt(int r, int c) {
+    if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS)
+      return null;
+    return grid[r][c].getEquipment();
+  }
+
+  /**
+   * 
+   * 
+   * 
+   * La case (r,c) est-elle dans la zone active ? (version actuelle: rectangle
+   * rows×cols).
+   */
+  public boolean isActiveCell(int r, int c) {
+    return (r >= 0 && r < rows && c >= 0 && c < cols); // quand tu passeras au modèle "cellule.active", adapte ici.
+  }
+
+  /** Dimensions maximales (pratique pour la vue). */
+  public int maxRows() {
+    return MAX_ROWS;
+  }
+
+  public int maxCols() {
+    return MAX_COLS;
+  }
+
   /** Place un équipement à (row,col) si possible. */
   public boolean addEquipment(Equipment equipment, int row, int col) {
     Objects.requireNonNull(equipment, "equipment");
-    Equipment placed = equipment.withPosition(row, col);
-    if (!canPlaceEquipment(placed, row, col))
+    Position pos = new Position(row, col);
+    if (!canPlaceEquipment(equipment, row, col))
       return false;
-    placeEquipment(placed);
-    equipments.add(placed);
+    placeEquipment(equipment, pos);
+    positions.put(equipment, pos);
     return true;
+
   }
 
-  public boolean canPlaceEquipment(Equipment equipment, int row, int col) {
+  boolean canPlaceEquipment(Equipment equipment, int row, int col) {
     Objects.requireNonNull(equipment, "equipment");
     Shape shape = equipment.getCurrentShape();
+
     for (Position pos : shape.getOccupiedPositions()) {
       int r = row + pos.row();
       int c = col + pos.col();
@@ -65,11 +98,11 @@ public final class Backpack {
     return true;
   }
 
-  /** Marque les cases occupées par "equipment" déjà positionné. */
-  private void placeEquipment(Equipment equipment) {
+  /** Marque les cases occupées par equipment à la position donnée. */
+  private void placeEquipment(Equipment equipment, Position topLeft) {
     Shape shape = equipment.getCurrentShape();
-    int baseR = equipment.topLeft().row();
-    int baseC = equipment.topLeft().col();
+    int baseR = topLeft.row();
+    int baseC = topLeft.col();
     for (Position pos : shape.getOccupiedPositions()) {
       int r = baseR + pos.row();
       int c = baseC + pos.col();
@@ -81,13 +114,15 @@ public final class Backpack {
   public void removeEquipment(Equipment equipment) {
     Objects.requireNonNull(equipment, "equipment");
     clearEquipmentCells(equipment);
-    equipments.remove(equipment);
+    positions.remove(equipment);
+
   }
 
   /** Libère toutes les cases occupées par un équipement. */
   private void clearEquipmentCells(Equipment equipment) {
     for (int r = 0; r < rows; r++) {
       for (int c = 0; c < cols; c++) {
+
         if (grid[r][c].getEquipment() == equipment) {
           grid[r][c].clear();
         }
@@ -95,7 +130,7 @@ public final class Backpack {
     }
   }
 
-  /**
+  /*
    * Agrandit la zone ACTIVE en ajoutant jusqu’à additionalCells nouvelles cases.
    * Stratégie simple (débutant) :
    * - d’abord on étend les colonnes jusqu’à MAX_COLS,
@@ -122,11 +157,12 @@ public final class Backpack {
    */
   public void applyPassivesTo(Hero hero) {
     Objects.requireNonNull(hero, "hero");
-    int maxMana = equipments.stream()
+    int maxMana = positions.keySet().stream()
         .map(Equipment::item)
         .filter(it -> it instanceof ManaStone)
         .mapToInt(it -> ((ManaStone) it).manaProvided())
         .sum();
+
     hero.setMaxMana(maxMana);
   }
 
@@ -144,13 +180,18 @@ public final class Backpack {
     return cols;
   }
 
+  /** Retourne la position d'un équipement dans le sac. */
+  public Position getPosition(Equipment equipment) {
+    return positions.get(equipment);
+  }
+
   /** Insère une curse (rotation interdite), en recouvrant/jetant ce qui gêne. */
   public boolean insertCurse(backpackhero.model.item.Curse curse) {
     if (curse == null)
       return false;
 
     // rotation = 0 imposée
-    var eqCurse = new Equipment(curse, new Position(0, 0), 0);
+    var eqCurse = new Equipment(curse, 0);
 
     for (int r = 0; r < rows; r++) {
       for (int c = 0; c < cols; c++) {
@@ -207,19 +248,20 @@ public final class Backpack {
       }
     }
 
-    // 3) retire les conflits via l’API existante
+    // 3) retire les conflits via l'API existante
     for (Equipment eq : toRemove) {
       removeEquipment(eq);
     }
 
-    // 4) pose l’équipement
-    Equipment placed = equipment.withPosition(row, col);
-    placeEquipment(placed);
-    equipments.add(placed);
+    // 4) pose l'équipement
+    Position pos = new Position(row, col);
+    placeEquipment(equipment, pos);
+    positions.put(equipment, pos);
     return true;
   }
 
   public List<Equipment> getEquipments() {
-    return List.copyOf(equipments);
+    return List.copyOf(positions.keySet());
   }
+
 }

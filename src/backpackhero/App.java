@@ -20,9 +20,9 @@ public final class App {
         hero.setBackpack(backpack);
 
         // 1. Placement
-        var sword = new Equipment(new Sword(6), new Position(0, 0), 0); // 1x3 vertical
-        var shield = new Equipment(new Shield(8), new Position(0, 1), 0); // 2x2
-        var mana = new Equipment(new ManaStone(3), new Position(2, 1), 0); // 1x1
+        var sword = new Equipment(new Sword(6), 0); // 1x3 vertical
+        var shield = new Equipment(new Shield(8), 0); // 2x2
+        var mana = new Equipment(new ManaStone(3), 0); // 1x1
 
         IO.println("Add Sword (0,0): " + backpack.addEquipment(sword, 0, 0));
         IO.println("Add Shield (0,1): " + backpack.addEquipment(shield, 0, 1));
@@ -101,7 +101,7 @@ public final class App {
 
         // Setup: Fill the backpack (3x3)
         // Sword at (0,0) -> takes (0,0), (1,0), (2,0)
-        var sword = new Equipment(new Sword(10), new Position(0, 0), 0);
+        var sword = new Equipment(new Sword(10), 0);
         backpack.addEquipment(sword, 0, 0);
 
         // Fill the rest with ManaStones
@@ -109,7 +109,7 @@ public final class App {
         IO.println("Filling the rest with ManaStones...");
         for (int r = 0; r < 3; r++) {
             for (int c = 1; c < 3; c++) {
-                backpack.addEquipment(new Equipment(new ManaStone(1), new Position(0, 0), 0), r, c);
+                backpack.addEquipment(new Equipment(new ManaStone(1), 0), r, c);
             }
         }
 
