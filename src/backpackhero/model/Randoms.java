@@ -4,43 +4,52 @@ import java.util.Random;
 
 /** RNG centrale et seedable. Garder ça simple. */
 public final class Randoms {
-  private static final Random RNG = new Random(42L);
-  private Randoms() {}
+	private static final Random RNG = new Random();
 
-  /** Pour des runs reproductibles : appelle-la au lancement. */
-  public static void setSeed(long seed) { RNG.setSeed(seed); }
+	private Randoms() {
+	}
 
-  /** [0, bound). Retourne 0 si bound <= 0. */
-  public static int nextInt(int bound) {
-    if (bound <= 0) return 0;
-    return RNG.nextInt(bound);
-  }
+	/** Pour des runs reproductibles : appelle-la au lancement. */
+	public static void setSeed(long seed) {
+		RNG.setSeed(seed);
+	}
 
-  public static boolean nextBoolean() { return RNG.nextBoolean(); }
+	/** [0, bound). Retourne 0 si bound <= 0. */
+	public static int nextInt(int bound) {
+		if (bound <= 0)
+			return 0;
+		return RNG.nextInt(bound);
+	}
 
-  /** Tirage d'un index selon des poids (négatifs = 0). */
-  public static int pickWeightedIndex(int[] weights) {
-	    if (weights == null || weights.length == 0)
-	        throw new IllegalArgumentException("weights must not be null/empty");
+	public static boolean nextBoolean() {
+		return RNG.nextBoolean();
+	}
 
-	    int total = 0;
-	    for (int w : weights) {
-	        if (w < 0) throw new IllegalArgumentException("weight < 0: " + w);
-	        total += w;
-	    }
+	/** Tirage d'un index selon des poids (négatifs = 0). */
+	public static int pickWeightedIndex(int[] weights) {
+		if (weights == null || weights.length == 0)
+			throw new IllegalArgumentException("weights must not be null/empty");
 
-	    if (total == 0)
-	        throw new IllegalArgumentException("all weights are zero");
+		int total = 0;
+		for (int w : weights) {
+			if (w < 0)
+				throw new IllegalArgumentException("weight < 0: " + w);
+			total += w;
+		}
 
-	    int r = RNG.nextInt(total);
-	    int acc = 0;
+		if (total == 0)
+			throw new IllegalArgumentException("all weights are zero");
 
-	    for (int i = 0; i < weights.length; i++) {
-	        acc += weights[i];
-	        if (r < acc) return i;
-	    }
+		int r = RNG.nextInt(total);
+		int acc = 0;
 
-	    throw new IllegalStateException("unreachable");
+		for (int i = 0; i < weights.length; i++) {
+			acc += weights[i];
+			if (r < acc)
+				return i;
+		}
+
+		throw new IllegalStateException("unreachable");
 	}
 
 }

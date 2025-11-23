@@ -6,9 +6,6 @@ package backpackhero.model;
 public enum GameState {
     EXPLORATION,
     COMBAT,
-    MERCHANT,
-    HEALER,
-    BACKPACK_VIEW,
     GAME_OVER,
     VICTORY
 }

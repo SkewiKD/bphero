@@ -9,8 +9,10 @@ public final class Combat {
   private final Enemy enemy;
 
   public Combat(Hero hero, Enemy enemy) {
-    this.hero = Objects.requireNonNull(hero, "hero is null");
-    this.enemy = Objects.requireNonNull(enemy, "enemy is null");
+    Objects.requireNonNull(hero, "hero is null");
+    Objects.requireNonNull(enemy, "enemy is null");
+    this.hero = hero;
+    this.enemy = enemy;
     hero.resetHeroTurn();
     enemy.resetProtection();
   }

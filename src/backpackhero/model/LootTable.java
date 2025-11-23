@@ -14,57 +14,37 @@ import backpackhero.model.item.Sword;
 
 /** Tirage d’items après combat / coffre. */
 public final class LootTable {
-  private LootTable() {}
+  private LootTable() {
+  }
 
-  // Indices des entrées de pool
-  private static final int IDX_SWORD = 0;
-  private static final int IDX_SHIELD = 1;
-  private static final int IDX_DART = 2;
-  private static final int IDX_MAGIC = 3;
-  private static final int IDX_MANASTONE = 4;
-  private static final int IDX_ARMOR = 5;
-  private static final int IDX_GOLD = 6;
+  // Une entrée de la table de loot : l'objet (immutable) + un poids
+  private record LootEntry(Item item, int weight) {
+  }
 
-  // Poids de tirage (débutant : pondération simple)
-  private static final int[] WEIGHTS = {
-    3, // Sword
-    3, // Shield
-    3, // Dart
-    2, // MagicStuff
-    2, // ManaStone
-    2, // Armor
-    4  // Gold
-  };
+  // La liste des objets possibles avec leurs poids
+  private static final List<LootEntry> ENTRIES = List.of(
+      new LootEntry(new Sword(6), 3),
+      new LootEntry(new Shield(8), 3),
+      new LootEntry(new Dart(3), 3),
+      new LootEntry(new MagicStuff(7, 0, 0, 0, 0, 0), 2),
+      new LootEntry(new ManaStone(3), 2),
+      new LootEntry(new Armor(2), 2),
+      new LootEntry(new Gold(5), 4));
 
   /** Offre 'count' items tirés au hasard (doublons possibles). */
   public static List<Item> offer(int count) {
-    if (count <= 0) count = 1;
+    if (count <= 0)
+      count = 1;
     List<Item> out = new ArrayList<>(count);
+
+    // On prépare le tableau de poids pour Randoms.pickWeightedIndex
+    int[] weights = ENTRIES.stream().mapToInt(LootEntry::weight).toArray();
+
     for (int i = 0; i < count; i++) {
-      out.add(drawOne());
+      int idx = Randoms.pickWeightedIndex(weights);
+      // Les items sont des records (immutables), on peut partager la même instance
+      out.add(ENTRIES.get(idx).item());
     }
     return out;
   }
-
-  // ----- internes -----
-
-  private static Item drawOne() {
-	  int idx = Randoms.pickWeightedIndex(WEIGHTS);
-	  return create(idx);
-	}
-
-
-  private static Item create(int idx) {
-	  return switch (idx) {
-	      case IDX_SWORD     -> new Sword(6);
-	      case IDX_SHIELD    -> new Shield(8);
-	      case IDX_DART      -> new Dart(3);
-	      case IDX_MAGIC     -> new MagicStuff(7, 0, 0, 0, 0, 0);
-	      case IDX_MANASTONE -> new ManaStone(3);
-	      case IDX_ARMOR     -> new Armor(2);
-	      case IDX_GOLD      -> new Gold(5);
-	      default -> throw new IllegalArgumentException("Invalid loot idx: " + idx);
-	    };
-	}
-
 }

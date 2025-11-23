@@ -4,18 +4,13 @@ import backpackhero.model.enemy.Enemy;
 
 /** Shim minimal pour Phase 2 : héros + sac + combat 1-ennemi. */
 public final class Game {
-    public enum State {
-        IDLE, COMBAT
-    }
-
     private final Hero hero;
     private final Backpack backpack;
     private Combat currentCombat;
-    private State state = State.IDLE;
 
     public Game() {
-        this.hero = new Hero();
-        this.backpack = new Backpack();
+        hero = new Hero();
+        backpack = new Backpack();
         hero.setBackpack(backpack);
     }
 
@@ -23,14 +18,12 @@ public final class Game {
     public void startCombat(Enemy enemy) {
         if (enemy == null || (currentCombat != null && !currentCombat.finished()))
             return;
-        this.currentCombat = new Combat(hero, enemy);
-        this.state = State.COMBAT;
+        currentCombat = new Combat(hero, enemy);
     }
 
-    /** Termine le combat en cours (si fini) et repasse à IDLE. */
+    /** Termine le combat en cours (si fini) et repasse à EXPLORATION. */
     public void endCombat() {
-        this.currentCombat = null;
-        this.state = State.IDLE;
+        currentCombat = null;
     }
 
     public boolean isGameOver() {
@@ -50,7 +43,7 @@ public final class Game {
         return currentCombat;
     }
 
-    public State state() {
-        return state;
+    public GameState state() {
+        return (currentCombat != null) ? GameState.COMBAT : GameState.EXPLORATION;
     }
 }
