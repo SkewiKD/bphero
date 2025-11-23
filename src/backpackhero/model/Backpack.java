@@ -22,22 +22,23 @@ public final class Backpack {
   private static final int MAX_COLS = 7;
 
   /**
-   * Grille totale (MAX_ROWS x MAX_COLS), dont on n’active qu’un sous-rectangle
-   * rows x cols.
+   * Grille d'équipements. Null si vide.
    */
-  private final BackPackCell[][] grid = new BackPackCell[MAX_ROWS][MAX_COLS];
+  private final Equipment[][] grid = new Equipment[MAX_ROWS][MAX_COLS];
 
-  /** Hauteur/largeur ACTIVES (zone jouable). */
-  private int rows = INITIAL_ROWS;
-  private int cols = INITIAL_COLS;
+  /**
+   * Grille d'activation (cases débloquées).
+   */
+  private final boolean[][] activeCells = new boolean[MAX_ROWS][MAX_COLS];
 
   /** Positions des équipements. */
   private final Map<Equipment, Position> positions = new HashMap<>();
 
   public Backpack() {
-    for (int r = 0; r < MAX_ROWS; r++) {
-      for (int c = 0; c < MAX_COLS; c++) {
-        grid[r][c] = new BackPackCell();
+    // Initialisation : zone 3x3 active (0,0 à 2,2)
+    for (int r = 0; r < INITIAL_ROWS; r++) {
+      for (int c = 0; c < INITIAL_COLS; c++) {
+        activeCells[r][c] = true;
       }
     }
   }
@@ -48,18 +49,47 @@ public final class Backpack {
   public Equipment equipmentAt(int r, int c) {
     if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS)
       return null;
-    return grid[r][c].getEquipment();
+    return grid[r][c];
   }
 
   /**
-   * 
-   * 
-   * 
-   * La case (r,c) est-elle dans la zone active ? (version actuelle: rectangle
-   * rows×cols).
+   * La case (r,c) est-elle dans la zone active ?
    */
   public boolean isActiveCell(int r, int c) {
-    return (r >= 0 && r < rows && c >= 0 && c < cols); // quand tu passeras au modèle "cellule.active", adapte ici.
+    if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS)
+      return false;
+    return activeCells[r][c];
+  }
+
+  /** Active une case spécifique (pour le level up). */
+  public void activateCell(int r, int c) {
+    if (r >= 0 && c >= 0 && r < MAX_ROWS && c < MAX_COLS) {
+      activeCells[r][c] = true;
+    }
+  }
+
+  /**
+   * Vérifie si la case (r,c) est adjacente (H/B/G/D) à au moins une case active.
+   * Utile pour valider l'expansion.
+   */
+  public boolean isAdjacentToActive(int r, int c) {
+    if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS)
+      return false;
+
+    // Check Up
+    if (isActiveCell(r - 1, c))
+      return true;
+    // Check Down
+    if (isActiveCell(r + 1, c))
+      return true;
+    // Check Left
+    if (isActiveCell(r, c - 1))
+      return true;
+    // Check Right
+    if (isActiveCell(r, c + 1))
+      return true;
+
+    return false;
   }
 
   /** Dimensions maximales (pratique pour la vue). */
@@ -90,9 +120,9 @@ public final class Backpack {
     for (Position pos : shape.getOccupiedPositions()) {
       int r = row + pos.row();
       int c = col + pos.col();
-      if (!insideActive(r, c))
+      if (!isActiveCell(r, c))
         return false;
-      if (grid[r][c].isOccupied())
+      if (grid[r][c] != null) // Occupied check
         return false;
     }
     return true;
@@ -106,7 +136,7 @@ public final class Backpack {
     for (Position pos : shape.getOccupiedPositions()) {
       int r = baseR + pos.row();
       int c = baseC + pos.col();
-      grid[r][c].setEquipment(equipment);
+      grid[r][c] = equipment;
     }
   }
 
@@ -120,36 +150,19 @@ public final class Backpack {
 
   /** Libère toutes les cases occupées par un équipement. */
   private void clearEquipmentCells(Equipment equipment) {
-    for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < cols; c++) {
+    for (int r = 0; r < MAX_ROWS; r++) {
+      for (int c = 0; c < MAX_COLS; c++) {
 
-        if (grid[r][c].getEquipment() == equipment) {
-          grid[r][c].clear();
+        if (grid[r][c] == equipment) {
+          grid[r][c] = null;
         }
       }
     }
   }
 
-  /*
-   * Agrandit la zone ACTIVE en ajoutant jusqu’à additionalCells nouvelles cases.
-   * Stratégie simple (débutant) :
-   * - d’abord on étend les colonnes jusqu’à MAX_COLS,
-   * - puis on étend les lignes jusqu’à MAX_ROWS.
-   * La sélection fine + contiguïté viendront côté UI du level-up.
-   */
-  public void expandBackpack(int additionalCells) {
-    if (additionalCells <= 0)
-      throw new IllegalArgumentException("additionalCells must be > 0");
-    while (additionalCells > 0 && cols < MAX_COLS) {
-      int gain = rows;
-      cols++;
-      additionalCells -= gain;
-    }
-    while (additionalCells > 0 && rows < MAX_ROWS) {
-      int gain = cols;
-      rows++;
-      additionalCells -= gain;
-    }
+  /** Retourne la position d'un équipement dans le sac. */
+  public Position getPosition(Equipment equipment) {
+    return positions.get(equipment);
   }
 
   /**
@@ -166,25 +179,6 @@ public final class Backpack {
     hero.setMaxMana(maxMana);
   }
 
-  // Helpers
-  private boolean insideActive(int r, int c) {
-    return r >= 0 && c >= 0 && r < rows && c < cols;
-  }
-
-  // Getters
-  public int getRows() {
-    return rows;
-  }
-
-  public int getCols() {
-    return cols;
-  }
-
-  /** Retourne la position d'un équipement dans le sac. */
-  public Position getPosition(Equipment equipment) {
-    return positions.get(equipment);
-  }
-
   /**
    * Insère une curse à une position précise (row, col), en écrasant ce qui gêne.
    * 
@@ -194,20 +188,17 @@ public final class Backpack {
     if (curse == null)
       return false;
     var eqCurse = new Equipment(curse, 0);
-
-    if (!fitsInsideActive(eqCurse, row, col)) {
-      return false;
-    }
+    // forceAddEquipment checks bounds internally
     return forceAddEquipment(eqCurse, row, col);
   }
 
-  /** Bornes uniquement (ignore l'occupation), sur la zone active rows x cols. */
+  /** Bornes uniquement (ignore l'occupation), sur la zone active. */
   private boolean fitsInsideActive(Equipment equipment, int baseR, int baseC) {
     var shape = equipment.getCurrentShape();
     for (var pos : shape.getOccupiedPositions()) {
       int r = baseR + pos.row();
       int c = baseC + pos.col();
-      if (!insideActive(r, c))
+      if (!isActiveCell(r, c))
         return false;
     }
     return true;
@@ -220,22 +211,18 @@ public final class Backpack {
     Objects.requireNonNull(equipment, "equipment");
 
     // 1) bornes (rotation déjà fixée dans equipment)
-    Shape shape = equipment.getCurrentShape();
-    for (Position pos : shape.getOccupiedPositions()) {
-      int r = row + pos.row();
-      int c = col + pos.col();
-      if (!insideActive(r, c)) {
-        return false;
-      }
+    if (!fitsInsideActive(equipment, row, col)) {
+      return false;
     }
 
     // 2) équipements à retirer (dédupliqués)
+    Shape shape = equipment.getCurrentShape();
     List<Equipment> toRemove = new ArrayList<>();
     for (Position pos : shape.getOccupiedPositions()) {
       int r = row + pos.row();
       int c = col + pos.col();
-      if (grid[r][c].isOccupied()) {
-        Equipment existing = grid[r][c].getEquipment();
+      if (grid[r][c] != null) {
+        Equipment existing = grid[r][c];
         if (existing != null && !toRemove.contains(existing)) {
           toRemove.add(existing);
         }

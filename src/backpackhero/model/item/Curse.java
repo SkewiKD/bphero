@@ -6,7 +6,7 @@ import backpackhero.model.Shape;
  * Curse given by enemies that takes backpack space and decreases player's
  * statistics.
  */
-public record Curse(int attMalus, int defMalus, Shape curseShape) implements Item {
+public record Curse(Shape curseShape) implements Item {
 
     @Override
     public boolean isUsable() {

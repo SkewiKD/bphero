@@ -52,9 +52,15 @@ public final class Hero {
   }
 
   // --- Défense / Dégâts ---
-  public void addProtection(int amount) {
+  // --- Helper Validation ---
+  private void checkPositive(int amount, String name) {
     if (amount < 0)
-      throw new IllegalArgumentException("protection < 0");
+      throw new IllegalArgumentException(name + " < 0");
+  }
+
+  // --- Défense / Dégâts ---
+  public void addProtection(int amount) {
+    checkPositive(amount, "protection");
     if (amount == 0)
       return;
     protection += amount;
@@ -65,8 +71,7 @@ public final class Hero {
   }
 
   public void takeDamage(int dmg) {
-    if (dmg < 0)
-      throw new IllegalArgumentException("dmg < 0");
+    checkPositive(dmg, "dmg");
     if (dmg == 0)
       return;
     int overflow = Math.max(0, dmg - protection);
@@ -75,8 +80,7 @@ public final class Hero {
   }
 
   public void heal(int amount) {
-    if (amount < 0)
-      throw new IllegalArgumentException("heal < 0");
+    checkPositive(amount, "heal");
     if (amount == 0)
       return;
     hp = Math.min(MAX_HP, hp + amount);
@@ -84,22 +88,16 @@ public final class Hero {
 
   // --- Énergie ---
   public boolean spendEnergy(int cost) {
-    if (cost < 0)
-      throw new IllegalArgumentException("energy cost < 0");
+    checkPositive(cost, "energy cost");
     if (energy < cost)
       return false;
     energy -= cost;
     return true;
   }
 
-  public boolean useEnergy(int amount) {
-    return spendEnergy(amount);
-  }
-
   // --- Mana ---
   public boolean spendMana(int cost) {
-    if (cost < 0)
-      throw new IllegalArgumentException("mana cost < 0");
+    checkPositive(cost, "mana cost");
     if (mana < cost)
       return false;
     mana -= cost;
@@ -107,56 +105,60 @@ public final class Hero {
   }
 
   public void gainMana(int amount) {
-    if (amount < 0)
-      throw new IllegalArgumentException("mana gain < 0");
+    checkPositive(amount, "mana gain");
     if (amount == 0)
       return;
     mana = Math.min(maxMana, mana + amount);
   }
 
   public void setMaxMana(int v) {
-    if (v < 0)
-      throw new IllegalArgumentException("maxMana < 0");
+    checkPositive(v, "maxMana");
     maxMana = v;
     if (mana > maxMana)
       mana = maxMana;
   }
 
-  public boolean useMana(int amount) {
-    return spendMana(amount);
-  }
-
   // --- Or ---
   public void addGold(int amount) {
-    if (amount < 0)
-      throw new IllegalArgumentException("gold gain < 0");
+    checkPositive(amount, "gold gain");
     if (amount == 0)
       return;
     gold += amount;
   }
 
   public boolean spendGold(int amount) {
-    if (amount < 0)
-      throw new IllegalArgumentException("gold cost < 0");
+    checkPositive(amount, "gold cost");
     if (gold < amount)
       return false;
     gold -= amount;
     return true;
   }
 
+  private int expansionPoints = 0;
+
+  public int getExpansionPoints() {
+    return expansionPoints;
+  }
+
+  public boolean spendExpansionPoint() {
+    if (expansionPoints > 0) {
+      expansionPoints--;
+      return true;
+    }
+    return false;
+  }
+
   // --- XP / Level-up ---
   public void addExperience(int xp) {
-    if (xp < 0)
-      throw new IllegalArgumentException("xp < 0");
+    checkPositive(xp, "xp");
     if (xp == 0)
       return;
     experience += xp;
     while (experience >= level * 10) {
       experience -= level * 10;
       level++;
-      if (backpack != null) {
-        backpack.expandBackpack(3);
-      }
+      // Gain 3 or 4 expansion points
+      expansionPoints += 3 + Randoms.nextInt(2);
     }
   }
 

@@ -21,9 +21,9 @@ import backpackhero.model.item.Item;
  */
 public record BackpackView(int xOrigin, int yOrigin, int height, int width, int squareSize) {
 
-  private static final Color ACTIVE_FILL     = new Color(64, 80, 64);
-  private static final Color ACTIVE_BORDER   = new Color(140, 200, 140);
-  private static final Color INACTIVE_FILL   = new Color(40, 40, 40);
+  private static final Color ACTIVE_FILL = new Color(64, 80, 64);
+  private static final Color ACTIVE_BORDER = new Color(140, 200, 140);
+  private static final Color INACTIVE_FILL = new Color(40, 40, 40);
   private static final Color INACTIVE_BORDER = new Color(90, 90, 90);
 
   /**
@@ -46,9 +46,9 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
    * - height = length,
    * - width = nbColonnes * squareSize.
    * 
-   * @param xOrigin abscisse du coin haut-gauche de la zone d'affichage
-   * @param yOrigin ordonnée du coin haut-gauche de la zone d'affichage
-   * @param length  hauteur totale de la zone d'affichage
+   * @param xOrigin  abscisse du coin haut-gauche de la zone d'affichage
+   * @param yOrigin  ordonnée du coin haut-gauche de la zone d'affichage
+   * @param length   hauteur totale de la zone d'affichage
    * @param backpack modèle pour connaître maxRows / maxCols
    * @return une instance de BackpackView
    */
@@ -260,14 +260,14 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
   private static Color colorFor(Item item) {
     String name = item.getClass().getSimpleName();
     return switch (name) {
-      case "Sword"     -> new Color(200, 80, 80);
-      case "Shield"    -> new Color(80, 120, 200);
-      case "Armor"     -> new Color(120, 120, 120);
+      case "Sword" -> new Color(200, 80, 80);
+      case "Shield" -> new Color(80, 120, 200);
+      case "Armor" -> new Color(120, 120, 120);
       case "ManaStone" -> new Color(120, 60, 180);
-      case "Gold"      -> new Color(200, 170, 40);
-      case "Hatchet"   -> new Color(210, 110, 60);
-      case "Curse"     -> new Color(120, 20, 20);
-      default          -> new Color(100, 100, 140);
+      case "Gold" -> new Color(200, 170, 40);
+      case "Hatchet" -> new Color(210, 110, 60);
+      case "Curse" -> new Color(120, 20, 20);
+      default -> new Color(100, 100, 140);
     };
   }
 }

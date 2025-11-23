@@ -19,6 +19,26 @@ public final class App {
         var backpack = new Backpack();
         hero.setBackpack(backpack);
 
+        // --- Test Level Up & Expansion ---
+        IO.println("\n--- Test Level Up & Expansion ---");
+        IO.println("Current Level: " + hero.level() + " XP: " + hero.experience());
+        IO.println("Adding 100 XP...");
+        hero.addExperience(100);
+        IO.println("New Level: " + hero.level());
+        IO.println("Expansion Points: " + hero.getExpansionPoints());
+
+        if (hero.getExpansionPoints() >= 3) {
+            IO.println("Simulating player choosing to expand width (activating column 3)...");
+            for (int r = 0; r < 3; r++) {
+                if (hero.spendExpansionPoint()) {
+                    backpack.activateCell(r, 3);
+                    IO.println("Activated cell (" + r + ", 3)");
+                }
+            }
+        }
+        IO.println("Remaining Expansion Points: " + hero.getExpansionPoints());
+        IO.println("-----------------------------------\n");
+
         // 1. Placement
 
         hero.gainMana(10); // Fill mana
@@ -80,7 +100,19 @@ public final class App {
             }
             IO.println("Combat 2 Finished. Winner: " + (hero.isAlive() ? "Hero" : "Enemy"));
             IO.println("XP After Combat 2: " + hero.experience() + " | Level: " + hero.level());
-            IO.println("Backpack Size: " + backpack.getRows() + "x" + backpack.getCols());
+            IO.println("XP After Combat 2: " + hero.experience() + " | Level: " + hero.level());
+            IO.println("Expansion Points: " + hero.getExpansionPoints());
+
+            // Simulate Player Choice: Expand width (add column 3)
+            if (hero.getExpansionPoints() >= 3) {
+                IO.println("Expanding backpack (activating column 3)...");
+                for (int r = 0; r < 3; r++) {
+                    if (hero.spendExpansionPoint()) {
+                        backpack.activateCell(r, 3);
+                    }
+                }
+            }
+            IO.println("Remaining Expansion Points: " + hero.getExpansionPoints());
         }
         IO.println("------------------------------------------------");
     }
@@ -110,8 +142,8 @@ public final class App {
         IO.println("\nHas Sword before curse? " + hasSwordBefore);
 
         // Simulate Enemy Action: Add TWO pending curses
-        var curse1 = new Curse(0, 0, new Shape(1, 1, new boolean[][] { { true } }));
-        var curse2 = new Curse(0, 0, new Shape(1, 1, new boolean[][] { { true } }));
+        var curse1 = new Curse(new Shape(1, 1, new boolean[][] { { true } }));
+        var curse2 = new Curse(new Shape(1, 1, new boolean[][] { { true } }));
 
         IO.println("Enemy casts 2 Curses (adds to pending)...");
         hero.addPendingCurse(curse1);

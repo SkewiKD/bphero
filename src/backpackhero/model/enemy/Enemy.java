@@ -5,9 +5,8 @@ import backpackhero.model.Randoms;
 import backpackhero.model.Shape;
 import backpackhero.model.item.Curse;
 
-import java.util.Arrays;
+import java.util.Map;
 import java.util.Objects;
-import java.util.stream.IntStream;
 
 public final class Enemy {
   // --- Spécification figée du type d'ennemi ---
@@ -17,9 +16,8 @@ public final class Enemy {
   private final int defendBlock;
   private final int xpReward;
 
-  // Pool d’actions & poids (ex: [ATTACK, DEFEND, CURSE], [3,2,1])
-  private final EnemyAction[] actionPool;
-  private final int[] weights;
+  // Pool d'actions & poids (ex: {ATTACK=3, DEFEND=2, CURSE=1})
+  private final Map<EnemyAction, Integer> actionWeights;
 
   // --- État courant ---
   private int currentHp;
@@ -27,10 +25,10 @@ public final class Enemy {
   private EnemyAction plannedAction;
 
   public Enemy(String name, int maxHp, int attackDamage, int defendBlock, int xpReward,
-      EnemyAction[] actionPool, int[] weights) {
+      Map<EnemyAction, Integer> actionWeights) {
 
-    if (name == null || name.isBlank())
-      throw new IllegalArgumentException("name");
+    Objects.requireNonNull(name, "name");
+    Objects.requireNonNull(actionWeights, "actionWeights");
     if (maxHp <= 0)
       throw new IllegalArgumentException("maxHp <= 0");
     if (attackDamage < 0)
@@ -40,21 +38,18 @@ public final class Enemy {
     if (xpReward <= 0)
       throw new IllegalArgumentException("xpReward <= 0");
 
-    Objects.requireNonNull(actionPool, "actionPool");
-    Objects.requireNonNull(weights, "weights");
-    if (actionPool.length == 0)
-      throw new IllegalArgumentException("actionPool empty");
-    if (weights.length != actionPool.length)
-      throw new IllegalArgumentException("weights length mismatch");
+    if (actionWeights.isEmpty())
+      throw new IllegalArgumentException("actionWeights empty");
 
-    // éléments non nulls + poids >= 0
-    IntStream.range(0, actionPool.length).forEach(i -> {
-      Objects.requireNonNull(actionPool[i], "actionPool[" + i + "]");
-      if (weights[i] < 0)
-        throw new IllegalArgumentException("weights[" + i + "] < 0");
+    // poids >= 0
+    actionWeights.forEach((action, weight) -> {
+      Objects.requireNonNull(action, "action key is null");
+      if (weight < 0)
+        throw new IllegalArgumentException("weight for " + action + " < 0");
     });
 
-    int totalWeight = Arrays.stream(weights)
+    int totalWeight = actionWeights.values().stream()
+        .mapToInt(Integer::intValue)
         .filter(w -> w > 0)
         .sum();
     if (totalWeight == 0)
@@ -65,8 +60,7 @@ public final class Enemy {
     this.attackDamage = attackDamage;
     this.defendBlock = defendBlock;
     this.xpReward = xpReward;
-    this.actionPool = actionPool.clone();
-    this.weights = weights.clone();
+    this.actionWeights = Map.copyOf(actionWeights);
     currentHp = maxHp;
     protection = 0;
   }
@@ -106,18 +100,16 @@ public final class Enemy {
 
   /** Tire une action selon les poids (seed via Randoms). */
   public void planNextAction() {
-    int total = 0;
-    for (int w : weights)
-      total += w; // plus de clamp ici (poids négatifs interdits au ctor)
+    int total = actionWeights.values().stream().mapToInt(Integer::intValue).sum();
     if (total <= 0)
       throw new IllegalStateException("sum(weights) <= 0");
 
     int r = Randoms.nextInt(total); // 0 <= r < total
     int acc = 0;
-    for (int i = 0; i < weights.length; i++) {
-      acc += weights[i];
+    for (var entry : actionWeights.entrySet()) {
+      acc += entry.getValue();
       if (r < acc) {
-        plannedAction = actionPool[i];
+        plannedAction = entry.getKey();
         return;
       }
     }
@@ -132,7 +124,7 @@ public final class Enemy {
       case ATTACK -> hero.takeDamage(attackDamage);
       case DEFEND -> addProtection(defendBlock);
       case CURSE -> {
-        var curse = new Curse(0, 0, new Shape(1, 1, new boolean[][] { { true } }));
+        var curse = new Curse(new Shape(1, 1, new boolean[][] { { true } }));
         // On n'insère plus directement. On ajoute à la liste "en attente".
         hero.addPendingCurse(curse);
       }

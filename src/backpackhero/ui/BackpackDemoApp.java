@@ -5,6 +5,7 @@ import java.awt.Color;
 import com.github.forax.zen.Application;
 import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
+import com.github.forax.zen.PointerEvent;
 
 import backpackhero.model.Backpack;
 import backpackhero.model.Hero;
@@ -29,22 +30,49 @@ public final class BackpackDemoApp {
   /**
    * Une "étape" de la boucle de jeu : récupère un évènement et décide si on
    * continue ou on s'arrête.
-   *
-   * @param context  contexte graphique
-   * @param backpack modèle (pas utilisé pour l'instant, mais prêt pour plus tard)
-   * @param view     vue du backpack
-   * @return true si on continue, false si on doit quitter
    */
-  private static boolean gameLoop(ApplicationContext context, Backpack backpack, BackpackView view) {
+  private static boolean gameLoop(ApplicationContext context, Backpack backpack, BackpackView view, Hero hero) {
     var event = context.pollOrWaitEvent(10);
     switch (event) {
       case null:
         return true;
+      case PointerEvent pe:
+        if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
+          try {
+            int r = view.rowFromY(pe.location().y());
+            int c = view.columnFromX(pe.location().x());
+
+            // Check if cell is inactive, adjacent to active, and we have points
+            if (!backpack.isActiveCell(r, c) &&
+                backpack.isAdjacentToActive(r, c) &&
+                hero.getExpansionPoints() > 0) {
+
+              if (hero.spendExpansionPoint()) {
+                backpack.activateCell(r, c);
+                System.out
+                    .println("Activated cell (" + r + ", " + c + "). Remaining points: " + hero.getExpansionPoints());
+              }
+            } else if (hero.getExpansionPoints() > 0 && !backpack.isActiveCell(r, c)
+                && !backpack.isAdjacentToActive(r, c)) {
+              System.out.println("Invalid move: Cell must be adjacent to an active cell.");
+            }
+          } catch (IllegalArgumentException e) {
+            // Click outside grid, ignore
+          }
+        }
+        return true;
       case KeyboardEvent ke:
-        // même convention que SimpleGameController : Q pour quitter
-        return ke.key() != KeyboardEvent.Key.Q;
+        if (ke.key() == KeyboardEvent.Key.Q) {
+          return false;
+        }
+        if (ke.key() == KeyboardEvent.Key.L && ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
+          System.out.println("Simulating Level Up...");
+          hero.addExperience(10);
+          System.out.println("New Level: " + hero.level() + " | Expansion Points: " + hero.getExpansionPoints());
+          System.out.println("Click on adjacent inactive cells (dark grey) to unlock them!");
+        }
+        return true;
       default:
-        // pour l'instant on ignore les autres événements (souris, etc.)
         return true;
     }
   }
@@ -72,8 +100,8 @@ public final class BackpackDemoApp {
     backpack.addEquipment(sword, 0, 0);
     backpack.addEquipment(shield, 0, 1);
     backpack.addEquipment(mana, 2, 1);
-    var curse = new Curse(1, 2,
-        new Shape(2, 2, new boolean[][] {
+    var curse = new Curse(new Shape(2, 2,
+        new boolean[][] {
             { true, true },
             { true, true }
         }));
@@ -87,16 +115,18 @@ public final class BackpackDemoApp {
     // premier dessin
     BackpackView.draw(context, backpack, view);
 
+    System.out.println("Press 'Q' to quit.");
+    System.out.println("Press 'L' to simulate Level Up and Expansion.");
+
     // boucle principale
     while (true) {
-      if (!gameLoop(context, backpack, view)) {
+      if (!gameLoop(context, backpack, view, hero)) {
         System.out.println("Thank you for quitting!");
         context.dispose();
         return;
       }
-      // pour l’instant, le modèle ne change pas, donc pas besoin de redessiner
-      // si tu ajoutes des interactions (clic, déplacement d’item, etc.),
-      // tu rappelleras simplement : BackpackView.draw(context, backpack, view);
+      // Redessiner à chaque tour pour voir les changements (activations)
+      BackpackView.draw(context, backpack, view);
     }
   }
 
