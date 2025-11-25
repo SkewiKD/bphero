@@ -13,11 +13,28 @@ public class Room {
     private boolean visited;
     private Position position;
 
+    // Doors: up, down, left, right
+    private boolean[] doors;
+
     public Room(RoomType type, Position position) {
         this.type = type;
         this.position = position;
         enemies = new ArrayList<>();
         visited = false;
+        doors = new boolean[4]; // Default: all closed
+    }
+
+    public void setDoors(boolean up, boolean down, boolean left, boolean right) {
+        doors[0] = up;
+        doors[1] = down;
+        doors[2] = left;
+        doors[3] = right;
+    }
+
+    public boolean hasDoor(int direction) {
+        if (direction < 0 || direction >= 4)
+            return false;
+        return doors[direction];
     }
 
     public void addEnemy(Enemy enemy) {
