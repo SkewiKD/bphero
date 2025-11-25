@@ -5,8 +5,10 @@ package backpackhero.model;
  */
 public record Position(int row, int col) {
     public Position {
-        if (row < 0 || col < 0) {
-            throw new IllegalArgumentException("Position coordinates must be non-negative");
-        }
+
+    }
+
+    public Position moved(Direction dir) {
+        return new Position(row + dir.rowOffset(), col + dir.colOffset());
     }
 }

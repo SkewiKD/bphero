@@ -25,16 +25,22 @@ public class Room {
     }
 
     public void setDoors(boolean up, boolean down, boolean left, boolean right) {
-        doors[0] = up;
-        doors[1] = down;
-        doors[2] = left;
-        doors[3] = right;
+        doors[Direction.UP.ordinal()] = up;
+        doors[Direction.DOWN.ordinal()] = down;
+        doors[Direction.LEFT.ordinal()] = left;
+        doors[Direction.RIGHT.ordinal()] = right;
     }
 
-    public boolean hasDoor(int direction) {
-        if (direction < 0 || direction >= 4)
+    public void setDoor(Direction dir, boolean open) {
+        if (dir != null) {
+            doors[dir.ordinal()] = open;
+        }
+    }
+
+    public boolean hasDoor(Direction dir) {
+        if (dir == null)
             return false;
-        return doors[direction];
+        return doors[dir.ordinal()];
     }
 
     public void addEnemy(Enemy enemy) {
@@ -60,4 +66,5 @@ public class Room {
     public Position getPosition() {
         return position;
     }
+    
 }

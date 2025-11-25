@@ -21,8 +21,8 @@ public final class Randoms {
 		return RNG.nextInt(bound);
 	}
 
-	public static boolean nextBoolean() {
-		return RNG.nextBoolean();
+	public static double nextDouble() {
+		return RNG.nextDouble();
 	}
 
 	/** Tirage d'un index selon des poids (négatifs = 0). */
