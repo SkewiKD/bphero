@@ -78,7 +78,12 @@ public class Floor {
     }
 
     private void generateFloor2() {
-        // Floor 2: Loop + branches
+        createFloor2Rooms();
+        connectFloor2Loop();
+        connectFloor2Branches();
+    }
+
+    private void createFloor2Rooms() {
         createRoom(RoomType.CORRIDOR, 2, 2);
         currentRoom = grid[2][2];
         currentRoom.setVisited(true);
@@ -88,48 +93,53 @@ public class Floor {
         createRoom(RoomType.MERCHANT, 2, 3);
         createRoom(RoomType.ENEMY, 3, 3);
         createRoom(RoomType.HEALER, 3, 2);
+        createRoom(RoomType.TREASURE, 2, 1);
+        createRoom(RoomType.ENEMY, 2, 4);
+        createRoom(RoomType.EXIT, 2, 5);
+    }
 
-        // Loop
+    private void connectFloor2Loop() {
         connectRooms(grid[2][2], grid[1][2]);
         connectRooms(grid[1][2], grid[1][3]);
         connectRooms(grid[1][3], grid[2][3]);
         connectRooms(grid[2][3], grid[3][3]);
         connectRooms(grid[3][3], grid[3][2]);
         connectRooms(grid[3][2], grid[2][2]);
+    }
 
-        // Branches
-        createRoom(RoomType.TREASURE, 2, 1);
+    private void connectFloor2Branches() {
         connectRooms(grid[2][2], grid[2][1]);
-
-        createRoom(RoomType.ENEMY, 2, 4);
-        createRoom(RoomType.EXIT, 2, 5);
         connectRooms(grid[2][3], grid[2][4]);
         connectRooms(grid[2][4], grid[2][5]);
     }
 
     private void generateFloor3() {
-        // Floor 3: Cross
+        createFloor3Rooms();
+        connectFloor3Cross();
+    }
+
+    private void createFloor3Rooms() {
         createRoom(RoomType.CORRIDOR, 2, 5);
         currentRoom = grid[2][5];
         currentRoom.setVisited(true);
 
         createRoom(RoomType.ENEMY, 1, 5);
         createRoom(RoomType.TREASURE, 0, 5);
-        connectRooms(grid[2][5], grid[1][5]);
-        connectRooms(grid[1][5], grid[0][5]);
-
         createRoom(RoomType.ENEMY, 3, 5);
         createRoom(RoomType.TREASURE, 4, 5);
-        connectRooms(grid[2][5], grid[3][5]);
-        connectRooms(grid[3][5], grid[4][5]);
-
         createRoom(RoomType.MERCHANT, 2, 4);
         createRoom(RoomType.ENEMY, 2, 3);
-        connectRooms(grid[2][5], grid[2][4]);
-        connectRooms(grid[2][4], grid[2][3]);
-
         createRoom(RoomType.HEALER, 2, 6);
         createRoom(RoomType.EXIT, 2, 7);
+    }
+
+    private void connectFloor3Cross() {
+        connectRooms(grid[2][5], grid[1][5]);
+        connectRooms(grid[1][5], grid[0][5]);
+        connectRooms(grid[2][5], grid[3][5]);
+        connectRooms(grid[3][5], grid[4][5]);
+        connectRooms(grid[2][5], grid[2][4]);
+        connectRooms(grid[2][4], grid[2][3]);
         connectRooms(grid[2][5], grid[2][6]);
         connectRooms(grid[2][6], grid[2][7]);
     }
@@ -209,6 +219,21 @@ public class Floor {
 
     public Room[][] getGrid() {
         return grid;
+    }
+
+    public void clearCurrentRoom() {
+        if (currentRoom == null)
+            return;
+        Room old = currentRoom;
+        Room newRoom = new Room(RoomType.CORRIDOR, old.getPosition());
+        // Preserve doors
+        for (Direction dir : Direction.values()) {
+            newRoom.setDoor(dir, old.hasDoor(dir));
+        }
+        newRoom.setVisited(true);
+        grid[old.getPosition().row()][old.getPosition().col()] = newRoom;
+        rooms.set(rooms.indexOf(old), newRoom);
+        currentRoom = newRoom;
     }
 
     public int getFloorNumber() {

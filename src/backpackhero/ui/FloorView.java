@@ -75,7 +75,6 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         g.fillRect((int) x + gap, (int) y + gap, innerSize, innerSize);
 
         // Connections
-        // Connections
         if (room.hasDoor(Direction.UP))
             g.fillRect((int) x + gap, (int) y, innerSize, gap); // UP /\
         if (room.hasDoor(Direction.DOWN))
@@ -102,7 +101,10 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     private void draw(Graphics2D g, Floor floor) {
+        // Clear entire screen first
         g.setColor(BG_COLOR);
+        g.fill(new Rectangle2D.Float(0, 0, 3000, 2000));
+
         g.fill(new Rectangle2D.Float(xOrigin, yOrigin, width, height));
         drawGrid(g, floor);
     }

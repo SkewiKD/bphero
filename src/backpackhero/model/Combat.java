@@ -15,6 +15,7 @@ public final class Combat {
     this.enemy = enemy;
     hero.resetHeroTurn();
     enemy.resetProtection();
+    enemy.planNextAction(); // Initial telegraph
   }
 
   public Hero hero() {
@@ -45,9 +46,15 @@ public final class Combat {
   public void endHeroTurnAndPlayEnemy() {
     if (!enemy.isAlive())
       return; // ennemi mort : ne joue pas
-    enemy.planNextAction(); // tirage via RNG centrale
-    enemy.executeAction(hero); // applique (et reset sa protection)
-    hero.resetHeroTurn(); // nouveau tour héros (énergie=3, protection=0)
+
+    // 1. L'ennemi exécute l'action prévue
+    enemy.executeAction(hero);
+
+    // 2. Il prépare son intention pour le PROCHAIN tour
+    enemy.planNextAction();
+
+    // 3. Reset du héros (énergie, protection...)
+    hero.resetHeroTurn();
   }
 
   public boolean finished() {

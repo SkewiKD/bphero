@@ -86,6 +86,10 @@ public final class Enemy {
     return attackDamage;
   }
 
+  public int getDefendBlock() {
+    return defendBlock;
+  }
+
   public int getXpReward() {
     return xpReward;
   }
