@@ -49,6 +49,11 @@ public class FloorDemoApp {
             }
 
             if (nextFloor) {
+                if (floorLevel >= 3) {
+                    System.out.println("Congratulations! You have finished the game!");
+                    context.dispose();
+                    return;
+                }
                 floorLevel++;
             }
         }

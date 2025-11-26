@@ -26,104 +26,121 @@ public class Floor {
      * 
      * @param floorNumber Le numéro de l'étage (1, 2, ...).
      */
+    /**
+     * Crée un nouvel étage.
+     * 
+     * @param floorNumber Le numéro de l'étage (1, 2, ...).
+     */
     public Floor(int floorNumber) {
         this.floorNumber = floorNumber;
         grid = new Room[MAX_ROWS][MAX_COLS];
         rooms = new ArrayList<>();
-        generateRandomFloor();
+        generateHardcodedFloor(floorNumber);
     }
 
-    /**
-     * Orchestre la génération complète de l'étage.
-     * 1. Place une salle de départ aléatoire.
-     * 2. Étend le donjon (growDungeon).
-     * 3. Ajoute des connexions supplémentaires (addExtraDoors).
-     * 4. Assigne les types de salles (assignRoomTypes).
-     */
-    private void generateRandomFloor() {
-        int startR = Randoms.nextInt(MAX_ROWS);
-        int startC = Randoms.nextInt(MAX_COLS);
-        createRoom(RoomType.CORRIDOR, startR, startC);
+    private void generateHardcodedFloor(int floorNumber) {
+        int layout = (floorNumber - 1) % 3 + 1;
+        switch (layout) {
+            case 1:
+                generateFloor1();
+                break;
+            case 2:
+                generateFloor2();
+                break;
+            case 3:
+                generateFloor3();
+                break;
+            default:
+                generateFloor1();
+                break;
+        }
+    }
 
-        currentRoom = grid[startR][startC];
+    private void generateFloor1() {
+        // Floor 1: Linear path
+        createRoom(RoomType.CORRIDOR, 2, 1);
+        currentRoom = grid[2][1];
         currentRoom.setVisited(true);
 
-        growDungeon();
-        addExtraDoors();
-        assignRoomTypes();
+        createRoom(RoomType.ENEMY, 2, 2);
+        createRoom(RoomType.CORRIDOR, 2, 3);
+        createRoom(RoomType.TREASURE, 2, 4);
+        createRoom(RoomType.MERCHANT, 2, 5);
+        createRoom(RoomType.ENEMY, 2, 6);
+        createRoom(RoomType.HEALER, 2, 7);
+        createRoom(RoomType.ENEMY, 2, 8);
+        createRoom(RoomType.TREASURE, 2, 9);
+        createRoom(RoomType.EXIT, 2, 10);
+
+        for (int c = 1; c < 10; c++) {
+            connectRooms(grid[2][c], grid[2][c + 1]);
+        }
     }
 
-    /**
-     * Crée et place une salle dans la grille.
-     * Initialise les portes à "fermées".
-     */
+    private void generateFloor2() {
+        // Floor 2: Loop + branches
+        createRoom(RoomType.CORRIDOR, 2, 2);
+        currentRoom = grid[2][2];
+        currentRoom.setVisited(true);
+
+        createRoom(RoomType.ENEMY, 1, 2);
+        createRoom(RoomType.TREASURE, 1, 3);
+        createRoom(RoomType.MERCHANT, 2, 3);
+        createRoom(RoomType.ENEMY, 3, 3);
+        createRoom(RoomType.HEALER, 3, 2);
+
+        // Loop
+        connectRooms(grid[2][2], grid[1][2]);
+        connectRooms(grid[1][2], grid[1][3]);
+        connectRooms(grid[1][3], grid[2][3]);
+        connectRooms(grid[2][3], grid[3][3]);
+        connectRooms(grid[3][3], grid[3][2]);
+        connectRooms(grid[3][2], grid[2][2]);
+
+        // Branches
+        createRoom(RoomType.TREASURE, 2, 1);
+        connectRooms(grid[2][2], grid[2][1]);
+
+        createRoom(RoomType.ENEMY, 2, 4);
+        createRoom(RoomType.EXIT, 2, 5);
+        connectRooms(grid[2][3], grid[2][4]);
+        connectRooms(grid[2][4], grid[2][5]);
+    }
+
+    private void generateFloor3() {
+        // Floor 3: Cross
+        createRoom(RoomType.CORRIDOR, 2, 5);
+        currentRoom = grid[2][5];
+        currentRoom.setVisited(true);
+
+        createRoom(RoomType.ENEMY, 1, 5);
+        createRoom(RoomType.TREASURE, 0, 5);
+        connectRooms(grid[2][5], grid[1][5]);
+        connectRooms(grid[1][5], grid[0][5]);
+
+        createRoom(RoomType.ENEMY, 3, 5);
+        createRoom(RoomType.TREASURE, 4, 5);
+        connectRooms(grid[2][5], grid[3][5]);
+        connectRooms(grid[3][5], grid[4][5]);
+
+        createRoom(RoomType.MERCHANT, 2, 4);
+        createRoom(RoomType.ENEMY, 2, 3);
+        connectRooms(grid[2][5], grid[2][4]);
+        connectRooms(grid[2][4], grid[2][3]);
+
+        createRoom(RoomType.HEALER, 2, 6);
+        createRoom(RoomType.EXIT, 2, 7);
+        connectRooms(grid[2][5], grid[2][6]);
+        connectRooms(grid[2][6], grid[2][7]);
+    }
+
     private void createRoom(RoomType type, int r, int c) {
         Room room = new Room(type, new Position(r, c));
-        // Doors init to false
         room.setDoors(false, false, false, false);
         grid[r][c] = room;
         rooms.add(room);
     }
 
-    /**
-     * Boucle principale de génération (Random Walk).
-     * Tant qu'on n'a pas atteint le nombre cible de salles :
-     * 1. Choisit une salle existante au hasard ("source").
-     * 2. Essaie de créer une nouvelle salle adjacente ("tryExpand").
-     * 3. Si impossible (bloqué), retire la source de la liste active.
-     */
-    private void growDungeon() {
-        int targetRooms = 15 + Randoms.nextInt(15); // 15 to 30 rooms
-        List<Room> active = new ArrayList<>();
-        active.add(currentRoom);
-
-        while (rooms.size() < targetRooms && !active.isEmpty()) {
-            Room source = active.get(Randoms.nextInt(active.size()));
-            if (!tryExpand(source, active)) {
-                active.remove(source);
-            }
-        }
-    }
-
-    /**
-     * Tente d'ajouter une nouvelle salle adjacente à la source.
-     * 
-     * @return true si une salle a été créée, false si aucun espace libre adjacent.
-     */
-    private boolean tryExpand(Room source, List<Room> active) {
-        List<Position> emptyNeighbors = getEmptyNeighbors(source);
-        if (emptyNeighbors.isEmpty())
-            return false;
-
-        Position nextPos = emptyNeighbors.get(Randoms.nextInt(emptyNeighbors.size()));
-        createRoom(RoomType.CORRIDOR, nextPos.row(), nextPos.col());
-        Room newRoom = grid[nextPos.row()][nextPos.col()];
-
-        connectRooms(source, newRoom);
-        active.add(newRoom);
-        return true;
-    }
-
-    /**
-     * Trouve les positions adjacentes libres (sans salle) autour d'une salle.
-     */
-    private List<Position> getEmptyNeighbors(Room room) {
-        List<Position> list = new ArrayList<>();
-        Position currentPos = room.getPosition();
-
-        for (Direction dir : Direction.values()) {
-            Position neighborPos = currentPos.moved(dir);
-            if (isValid(neighborPos) && grid[neighborPos.row()][neighborPos.col()] == null) {
-                list.add(neighborPos);
-            }
-        }
-        return list;
-    }
-
-    /**
-     * Connecte deux salles adjacentes en ouvrant les portes correspondantes.
-     * (Ex: Porte HAUT de r1 et Porte BAS de r2).
-     */
     private void connectRooms(Room r1, Room r2) {
         Direction dir = getDirection(r1.getPosition(), r2.getPosition());
         if (dir != null) {
@@ -132,97 +149,17 @@ public class Floor {
         }
     }
 
-    /**
-     * Détermine la direction pour aller de p1 à p2 (si adjacents).
-     * 
-     * @return La direction ou null si non adjacents.
-     */
     private Direction getDirection(Position p1, Position p2) {
         for (Direction dir : Direction.values()) {
             if (p1.moved(dir).equals(p2)) {
                 return dir;
             }
         }
-        return null; // Should not happen if adjacent
+        return null;
     }
 
-    /**
-     * Ajoute aléatoirement des portes supplémentaires entre salles existantes
-     * pour créer des boucles et éviter un donjon trop linéaire.
-     */
-    private void addExtraDoors() {
-        for (Room room : rooms) {
-            if (Randoms.nextDouble() < 0.2) {
-                tryConnectToExisting(room);
-            }
-        }
-    }
-
-    /**
-     * Essaie de connecter une salle à un voisin existant (non connecté).
-     */
-    private void tryConnectToExisting(Room room) {
-        Position currentPos = room.getPosition();
-        // Pick a random direction
-        Direction[] dirs = Direction.values();
-        Direction dir = dirs[Randoms.nextInt(dirs.length)];
-
-        Position neighborPos = currentPos.moved(dir);
-
-        if (isValid(neighborPos) && grid[neighborPos.row()][neighborPos.col()] != null) {
-            connectRooms(room, grid[neighborPos.row()][neighborPos.col()]);
-        }
-    }
-
-    /**
-     * Assigne les types spéciaux (Sortie, Ennemi, Trésor...) aux salles.
-     * La sortie est placée loin du départ (aléatoirement pour l'instant).
-     */
-    private void assignRoomTypes() {
-        // Ensure Exit is far? Or just random not start
-        Room exit = rooms.get(Randoms.nextInt(rooms.size()));
-        while (exit == currentRoom) {
-            exit = rooms.get(Randoms.nextInt(rooms.size()));
-        }
-        setType(exit, RoomType.EXIT);
-
-        for (Room room : rooms) {
-            if (room != currentRoom && room != exit) {
-                maybeAssignType(room);
-            }
-        }
-    }
-
-    /**
-     * Roule les dés pour déterminer le type d'une salle.
-     */
-    private void maybeAssignType(Room room) {
-        double roll = Randoms.nextDouble();
-        if (roll < 0.15)
-            setType(room, RoomType.ENEMY);
-        else if (roll < 0.25)
-            setType(room, RoomType.TREASURE);
-        else if (roll < 0.30)
-            setType(room, RoomType.MERCHANT);
-        else if (roll < 0.35)
-            setType(room, RoomType.HEALER);
-        else if (roll < 0.40)
-            setType(room, RoomType.SURPRISE);
-        else if (roll < 0.45)
-            setType(room, RoomType.LOCKED_GATE);
-    }
-
-    /**
-     * Remplace une salle par une nouvelle du type donné (en préservant les portes).
-     */
-    private void setType(Room old, RoomType type) {
-        Room newRoom = new Room(type, old.getPosition());
-        // Preserve doors
-        for (Direction dir : Direction.values()) {
-            newRoom.setDoor(dir, old.hasDoor(dir));
-        }
-        grid[old.getPosition().row()][old.getPosition().col()] = newRoom;
-        rooms.set(rooms.indexOf(old), newRoom);
+    private boolean isValid(Position p) {
+        return p.row() >= 0 && p.row() < MAX_ROWS && p.col() >= 0 && p.col() < MAX_COLS;
     }
 
     /**
@@ -240,7 +177,13 @@ public class Floor {
             return false;
         if (target == currentRoom)
             return true;
-        return hasPath(currentRoom, target);
+
+        // Simple adjacency check
+        Direction dir = getDirection(currentRoom.getPosition(), target.getPosition());
+        if (dir != null) {
+            return currentRoom.hasDoor(dir) && target.hasDoor(dir.opposite());
+        }
+        return false;
     }
 
     /**
@@ -254,73 +197,6 @@ public class Floor {
             return true;
         }
         return false;
-    }
-
-    private boolean isValid(Position p) {
-        return p.row() >= 0 && p.row() < MAX_ROWS && p.col() >= 0 && p.col() < MAX_COLS;
-    }
-
-    /**
-     * Vérifie s'il existe un chemin (BFS) entre start et end en passant par des
-     * portes ouvertes.
-     */
-    private boolean hasPath(Room start, Room end) {
-        boolean[][] visited = new boolean[MAX_ROWS][MAX_COLS];
-        List<Room> queue = new ArrayList<>();
-        queue.add(start);
-        visited[start.getPosition().row()][start.getPosition().col()] = true;
-
-        while (!queue.isEmpty()) {
-            Room current = queue.remove(0);
-            if (current == end)
-                return true;
-            processNeighbors(current, end, visited, queue);
-        }
-        return false;
-    }
-
-    private void processNeighbors(Room current, Room end, boolean[][] visited, List<Room> queue) {
-        for (Room neighbor : getNeighbors(current)) {
-            int nr = neighbor.getPosition().row();
-            int nc = neighbor.getPosition().col();
-            if (!visited[nr][nc]) {
-                if (neighbor == end || neighbor.getType() == RoomType.CORRIDOR) {
-                    visited[nr][nc] = true;
-                    queue.add(neighbor);
-                }
-            }
-        }
-    }
-
-    /**
-     * Récupère les voisins connectés (accessibles via une porte).
-     * <p>
-     * Pour chaque direction (HAUT, BAS, GAUCHE, DROITE) :
-     * 1. Vérifie si la pièce actuelle a une porte dans cette direction.
-     * 2. Calcule la position voisine avec `pos.moved(dir)`.
-     * 3. Vérifie si la position est valide et s'il y a une pièce.
-     * 4. Vérifie si la pièce voisine a une porte opposée (connexion
-     * bidirectionnelle).
-     */
-    private List<Room> getNeighbors(Room room) {
-        List<Room> neighbors = new ArrayList<>();
-        Position currentPos = room.getPosition();
-
-        for (Direction dir : Direction.values()) {
-            // On ne peut aller que là où il y a une porte ouverte
-            if (room.hasDoor(dir)) {
-                Position neighborPos = currentPos.moved(dir);
-
-                if (isValid(neighborPos)) {
-                    Room neighbor = grid[neighborPos.row()][neighborPos.col()];
-                    // Si le voisin existe et a une porte en face (connexion valide)
-                    if (neighbor != null && neighbor.hasDoor(dir.opposite())) {
-                        neighbors.add(neighbor);
-                    }
-                }
-            }
-        }
-        return neighbors;
     }
 
     public Room getCurrentRoom() {
