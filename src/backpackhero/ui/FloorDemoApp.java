@@ -57,12 +57,10 @@ public class FloorDemoApp {
         Floor floor = new Floor(level);
         FloorView view = FloorView.initFloorGraphics(margin, margin, w, h, floor);
         FloorView.draw(context, floor, view);
-        System.out.println("--- Floor " + level + " generated ---");
 
         while (true) {
             Result res = gameLoop(context, floor, view, hero);
             if (res == Result.QUIT) {
-                System.out.println("Thank you for playing!");
                 context.dispose();
                 return false;
             }
@@ -119,7 +117,6 @@ public class FloorDemoApp {
     }
 
     private static Result handleCombat(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
-        System.out.println("Encountered Enemy!");
         Enemy enemy = new Enemy("Rat", 20, 5, 5, 10, Map.of(EnemyAction.ATTACK, 2, EnemyAction.DEFEND, 1));
         Combat combat = new Combat(hero, enemy);
 
@@ -133,8 +130,83 @@ public class FloorDemoApp {
             return Result.QUIT;
         }
         System.out.println("Victory!");
+
+        // Level Up Check
+        if (hero.getExpansionPoints() > 0) {
+            if (!handleLevelUp(context, hero)) {
+                return Result.QUIT;
+            }
+        }
+
         floor.clearCurrentRoom();
         FloorView.draw(context, floor, view);
         return Result.CONTINUE;
+    }
+
+    private static boolean handleLevelUp(ApplicationContext context, Hero hero) {
+        // Reuse BackpackView logic but for expansion
+        int bpSize = 300;
+        int bpX = 50;
+        int bpY = 300;
+        BackpackView bpView = BackpackView.initBackpackGraphics(bpX, bpY, bpSize, hero.backpack());
+
+        while (hero.getExpansionPoints() > 0) {
+            // Render
+            context.renderFrame(g -> {
+                g.setColor(Color.GRAY);
+                g.fill(new java.awt.geom.Rectangle2D.Float(0, 0, 1000, 1000)); // Clear screen
+
+                g.setColor(Color.WHITE);
+                g.drawString("LEVEL UP! Choose " + hero.getExpansionPoints() + " cells to unlock.", 50, 50);
+
+                bpView.draw(g, hero.backpack());
+            });
+
+            // Input
+            var event = context.pollOrWaitEvent(10);
+            if (event == null)
+                continue;
+
+            if (event instanceof KeyboardEvent ke && ke.key() == KeyboardEvent.Key.Q) {
+                return false;
+            }
+
+            if (event instanceof PointerEvent pe && pe.action() == PointerEvent.Action.POINTER_DOWN) {
+                float x = pe.location().x();
+                float y = pe.location().y();
+                try {
+                    int row = bpView.rowFromY(y);
+                    int col = bpView.columnFromX(x);
+
+                    // Logic from SimpleBackpackData.clickOnCell
+                    Backpack bp = hero.backpack();
+                    if (!bp.isActiveCell(row, col)) {
+                        // Check adjacency
+                        boolean adjacent = false;
+                        int[] dr = { -1, 1, 0, 0 };
+                        int[] dc = { 0, 0, -1, 1 };
+                        for (int i = 0; i < 4; i++) {
+                            int nr = row + dr[i];
+                            int nc = col + dc[i];
+                            if (nr >= 0 && nr < bp.maxRows() && nc >= 0 && nc < bp.maxCols()
+                                    && bp.isActiveCell(nr, nc)) {
+                                adjacent = true;
+                                break;
+                            }
+                        }
+
+                        if (adjacent) {
+                            if (hero.spendExpansionPoint()) {
+                                bp.activateCell(row, col);
+                            }
+                        } else {
+                        }
+                    }
+                } catch (IllegalArgumentException e) {
+                    // Ignore clicks outside
+                }
+            }
+        }
+        return true;
     }
 }

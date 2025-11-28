@@ -133,6 +133,8 @@ public class CombatView {
         g.drawString("Energy: " + hero.energy() + "/3", x, y);
         y += 20;
         g.drawString("Block: " + hero.protection(), x, y);
+        y += 20;
+        g.drawString("XP: " + hero.experience() + "/" + (hero.level() * 10), x, y);
     }
 
     private static void drawEnemyStats(Graphics2D g, Enemy enemy, int w) {
