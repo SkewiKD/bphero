@@ -15,7 +15,7 @@ import backpackhero.model.enemy.Enemy;
 import backpackhero.model.item.Equipment;
 
 public class CombatView {
-    private static final Color BG_COLOR = Color.WHITE;
+    private static final Color BG_COLOR = Color.GRAY;
     private static final Color TEXT_COLOR = Color.BLACK;
     private static final Color BUTTON_COLOR = Color.LIGHT_GRAY;
 
@@ -55,7 +55,7 @@ public class CombatView {
         context.renderFrame(g -> {
             g.setColor(BG_COLOR);
             g.fill(new Rectangle2D.Float(0, 0, w, h));
-            
+
             drawHUD(g, combat, w);
             bpView.draw(g, combat.hero().backpack());
             drawButton(g, btn);
@@ -73,7 +73,8 @@ public class CombatView {
     private static boolean handleInput(ApplicationContext context, Combat combat, BackpackView bpView,
             Rectangle2D.Float btn, int bpX, int bpY) {
         var event = context.pollOrWaitEvent(10);
-        if (event == null) return true;
+        if (event == null)
+            return true;
 
         if (event instanceof KeyboardEvent ke) {
             if (ke.action() == KeyboardEvent.Action.KEY_PRESSED && ke.key() == KeyboardEvent.Key.Q) {
@@ -86,7 +87,8 @@ public class CombatView {
         return true;
     }
 
-    private static void handlePointer(Combat combat, BackpackView bpView, Rectangle2D.Float btn, PointerEvent pe, int bpX, int bpY) {
+    private static void handlePointer(Combat combat, BackpackView bpView, Rectangle2D.Float btn, PointerEvent pe,
+            int bpX, int bpY) {
         float x = pe.location().x();
         float y = pe.location().y();
 
