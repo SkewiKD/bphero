@@ -120,23 +120,25 @@ public final class Enemy {
   }
 
   /** Exécute l'intention; CURSE/SPECIAL seront branchés plus tard. */
-  public void executeAction(Hero hero) {
+  public Curse executeAction(Hero hero) {
     Objects.requireNonNull(hero, "hero");
     if (plannedAction == null)
       throw new IllegalStateException("plannedAction is null (call planNextAction first)");
+
+    // Règle: block non persistant (reset au début du tour de l'ennemi)
+    resetProtection();
+
+    Curse curse = null;
     switch (plannedAction) {
       case ATTACK -> hero.takeDamage(attackDamage);
       case DEFEND -> addProtection(defendBlock);
       case CURSE -> {
-        var curse = new Curse(new Shape(1, 1, new boolean[][] { { true } }));
-        // On n'insère plus directement. On ajoute à la liste "en attente".
-        hero.addPendingCurse(curse);
+        curse = new Curse(new Shape(1, 1, new boolean[][] { { true } }));
       }
       case SPECIAL -> {
         /* TODO Phase 2: effet spécial */ }
     }
-    // Règle: block non persistant
-    resetProtection();
+    return curse;
   }
 
   public void takeDamage(int dmg) {

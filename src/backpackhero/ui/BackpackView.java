@@ -180,45 +180,45 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
    */
   private void drawItems(Graphics2D graphics, Backpack backpack) {
     graphics.setStroke(new BasicStroke(2f));
-
     for (Equipment equipment : backpack.getEquipments()) {
-      Position topLeft = backpack.getPosition(equipment);
-      if (topLeft == null) {
-        continue;
-      }
-
-      int baseRow = topLeft.row();
-      int baseCol = topLeft.col();
-
-      var shape = equipment.getCurrentShape();
-      var occupied = shape.getOccupiedPositions();
-
-      // color according to item type
-      graphics.setColor(colorFor(equipment.item()));
-      for (var rel : occupied) {
-        int r = baseRow + rel.row();
-        int c = baseCol + rel.col();
-        var x = xFromColumn(c);
-        var y = yFromRow(r);
-        graphics.fill(new Rectangle2D.Float(x, y, squareSize, squareSize));
-      }
-
-      // border
-      graphics.setColor(Color.BLACK);
-      for (var rel : occupied) {
-        int r = baseRow + rel.row();
-        int c = baseCol + rel.col();
-        var x = xFromColumn(c);
-        var y = yFromRow(r);
-        graphics.draw(new Rectangle2D.Float(x, y, squareSize, squareSize));
-      }
-
-      // name (top left of the item's "bounding box")
-      graphics.setColor(Color.WHITE);
-      var textX = xFromColumn(baseCol) + 4;
-      var textY = yFromRow(baseRow) + 14;
-      graphics.drawString(equipment.item().getName(), textX, textY);
+      drawEquipment(graphics, backpack, equipment);
     }
+  }
+
+  private void drawEquipment(Graphics2D graphics, Backpack backpack, Equipment equipment) {
+    Position topLeft = backpack.getPosition(equipment);
+    if (topLeft == null)
+      return;
+
+    int baseRow = topLeft.row();
+    int baseCol = topLeft.col();
+    var occupied = equipment.getCurrentShape().getOccupiedPositions();
+
+    // Fill
+    graphics.setColor(colorFor(equipment.item()));
+    for (var rel : occupied) {
+      fillCell(graphics, baseRow + rel.row(), baseCol + rel.col());
+    }
+
+    // Border
+    graphics.setColor(Color.BLACK);
+    for (var rel : occupied) {
+      drawCellBorder(graphics, baseRow + rel.row(), baseCol + rel.col());
+    }
+
+    // Name
+    graphics.setColor(Color.WHITE);
+    var textX = xFromColumn(baseCol) + 4;
+    var textY = yFromRow(baseRow) + 14;
+    graphics.drawString(equipment.item().getName(), textX, textY);
+  }
+
+  private void fillCell(Graphics2D g, int r, int c) {
+    g.fill(new Rectangle2D.Float(xFromColumn(c), yFromRow(r), squareSize, squareSize));
+  }
+
+  private void drawCellBorder(Graphics2D g, int r, int c) {
+    g.draw(new Rectangle2D.Float(xFromColumn(c), yFromRow(r), squareSize, squareSize));
   }
 
   /**

@@ -1,10 +1,6 @@
 package backpackhero.model;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
-
-import backpackhero.model.item.Curse;
 
 public final class Hero {
   public static final int MAX_HP = 40;
@@ -21,9 +17,6 @@ public final class Hero {
   private int maxMana = 0;
   private int curseRefusals = 0;
   private Backpack backpack;
-
-  /** Malédictions en attente (reçues pendant le combat, à résoudre après). */
-  private final List<Curse> pendingCurses = new ArrayList<>();
 
   public Hero() {
   }
@@ -104,18 +97,15 @@ public final class Hero {
     return true;
   }
 
-  public void gainMana(int amount) {
-    checkPositive(amount, "mana gain");
-    if (amount == 0)
-      return;
-    mana = Math.min(maxMana, mana + amount);
-  }
-
   public void setMaxMana(int v) {
     checkPositive(v, "maxMana");
     maxMana = v;
     if (mana > maxMana)
       mana = maxMana;
+  }
+
+  public void refillMana() {
+    mana = maxMana;
   }
 
   // --- Or ---
@@ -174,21 +164,6 @@ public final class Hero {
   public void refuseCurse() {
     int dmg = incrementCurseRefusals();
     takeDamage(dmg);
-  }
-
-  // --- Gestion des malédictions en attente ---
-
-  public void addPendingCurse(Curse curse) {
-    Objects.requireNonNull(curse);
-    pendingCurses.add(curse);
-  }
-
-  public List<Curse> getPendingCurses() {
-    return List.copyOf(pendingCurses);
-  }
-
-  public void clearPendingCurses() {
-    pendingCurses.clear();
   }
 
   // --- Getters utiles ---

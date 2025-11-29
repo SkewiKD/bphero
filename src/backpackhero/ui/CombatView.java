@@ -13,6 +13,7 @@ import backpackhero.model.Combat;
 import backpackhero.model.Hero;
 import backpackhero.model.enemy.Enemy;
 import backpackhero.model.item.Equipment;
+import backpackhero.model.item.Curse;
 
 public class CombatView {
     private static final Color BG_COLOR = Color.GRAY;
@@ -20,7 +21,7 @@ public class CombatView {
     private static final Color BUTTON_COLOR = Color.LIGHT_GRAY;
 
     private static final int FONT_SIZE = 12;
-    private static final Font MAIN_FONT = new Font("Monospaced", Font.PLAIN, FONT_SIZE);
+    private static final Font MAIN_FONT = new Font("Comic Sans", Font.PLAIN, FONT_SIZE);
 
     public static boolean combatLoop(ApplicationContext context, Combat combat) {
         var screenInfo = context.getScreenInfo();
@@ -82,21 +83,26 @@ public class CombatView {
             }
         }
         if (event instanceof PointerEvent pe && pe.action() == PointerEvent.Action.POINTER_DOWN) {
-            handlePointer(combat, bpView, btn, pe, bpX, bpY);
+            return handlePointer(context, combat, bpView, btn, pe, bpX, bpY);
         }
         return true;
     }
 
-    private static void handlePointer(Combat combat, BackpackView bpView, Rectangle2D.Float btn, PointerEvent pe,
+    private static boolean handlePointer(ApplicationContext context, Combat combat, BackpackView bpView,
+            Rectangle2D.Float btn, PointerEvent pe,
             int bpX, int bpY) {
         float x = pe.location().x();
         float y = pe.location().y();
 
         if (btn.contains(x, y)) {
-            combat.endHeroTurnAndPlayEnemy();
-            return;
+            var curse = combat.endHeroTurnAndPlayEnemy();
+            if (curse != null) {
+                return handleCurseResolution(context, combat, bpView, curse);
+            }
+            return true;
         }
         handleBackpackClick(combat, bpView, x, y, bpX, bpY);
+        return true;
     }
 
     private static void handleBackpackClick(Combat combat, BackpackView bpView, float x, float y, int bpX, int bpY) {
@@ -162,6 +168,77 @@ public class CombatView {
             g.drawString(intent, x, y);
         } else {
             g.drawString("???", x, y);
+        }
+    }
+
+    private static boolean handleCurseResolution(ApplicationContext context, Combat combat, BackpackView bpView,
+            Curse curse) {
+        Hero hero = combat.hero();
+
+        while (true) {
+            // Render choice
+            context.renderFrame(g -> {
+                // Dim background
+
+                g.setColor(Color.RED);
+                g.setFont(MAIN_FONT);
+                g.drawString("CURSE INCOMING!", 300, 200);
+
+                g.setColor(Color.WHITE);
+                g.setFont(MAIN_FONT);
+                g.drawString("Press [A] to Accept (Place in Bag)", 300, 250);
+                g.drawString("Press [R] to Refuse (Take Damage)", 300, 270);
+
+                bpView.draw(g, hero.backpack());
+            });
+
+            var event = context.pollOrWaitEvent(10);
+            if (event instanceof KeyboardEvent ke && ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
+                if (ke.key() == KeyboardEvent.Key.Q)
+                    return false;
+
+                if (ke.key() == KeyboardEvent.Key.R) {
+                    hero.refuseCurse();
+                    return true;
+                }
+
+                if (ke.key() == KeyboardEvent.Key.A) {
+                    return handleCursePlacement(context, combat, bpView, curse);
+                }
+            }
+        }
+    }
+
+    private static boolean handleCursePlacement(ApplicationContext context, Combat combat, BackpackView bpView,
+            Curse curse) {
+        Hero hero = combat.hero();
+        while (true) {
+            context.renderFrame(g -> {
+                g.setColor(new Color(0, 0, 0, 150));
+                g.setFont(MAIN_FONT);
+                g.setColor(Color.WHITE);
+                g.drawString("Click to place the Curse!", 300, 200);
+
+                bpView.draw(g, hero.backpack());
+            });
+
+            var event = context.pollOrWaitEvent(10);
+            if (event instanceof KeyboardEvent ke && ke.key() == KeyboardEvent.Key.Q)
+                return false;
+
+            if (event instanceof PointerEvent pe && pe.action() == PointerEvent.Action.POINTER_DOWN) {
+                try {
+                    int row = bpView.rowFromY(pe.location().y());
+                    int col = bpView.columnFromX(pe.location().x());
+
+                    if (hero.backpack().insertCurse(curse, row, col)) {
+                        hero.backpack().applyPassivesTo(hero);
+                        return true;
+                    }
+                } catch (IllegalArgumentException e) {
+                    // ignore
+                }
+            }
         }
     }
 }

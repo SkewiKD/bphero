@@ -14,6 +14,7 @@ public final class Combat {
     this.hero = hero;
     this.enemy = enemy;
     hero.resetHeroTurn();
+    hero.refillMana();
     enemy.resetProtection();
     enemy.planNextAction(); // Initial telegraph
   }
@@ -43,18 +44,20 @@ public final class Combat {
   }
 
   /** Fin de tour héros → l'ennemi joue son intention, puis nouveau tour héros. */
-  public void endHeroTurnAndPlayEnemy() {
+  public backpackhero.model.item.Curse endHeroTurnAndPlayEnemy() {
     if (!enemy.isAlive())
-      return; // ennemi mort : ne joue pas
+      return null; // ennemi mort : ne joue pas
 
     // 1. L'ennemi exécute l'action prévue
-    enemy.executeAction(hero);
+    var curse = enemy.executeAction(hero);
 
     // 2. Il prépare son intention pour le PROCHAIN tour
     enemy.planNextAction();
 
     // 3. Reset du héros (énergie, protection...)
     hero.resetHeroTurn();
+
+    return curse;
   }
 
   public boolean finished() {

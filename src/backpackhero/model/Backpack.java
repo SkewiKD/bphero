@@ -223,6 +223,10 @@ public final class Backpack {
       int c = col + pos.col();
       if (grid[r][c] != null) {
         Equipment existing = grid[r][c];
+        // Cannot overwrite another Curse
+        if (existing.item() instanceof Curse) {
+          return false;
+        }
         if (existing != null && !toRemove.contains(existing)) {
           toRemove.add(existing);
         }

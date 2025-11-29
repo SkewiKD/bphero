@@ -49,12 +49,7 @@ public class BackpackDemoApp {
           return false;
         }
         if (ke.key() == KeyboardEvent.Key.L && ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
-          System.out.println("Simulating Level Up...");
           data.simulateLevelUp();
-          var hero = data.hero();
-          System.out.println("New Level: " + hero.level()
-              + " | Expansion Points: " + hero.getExpansionPoints());
-          System.out.println("Click on adjacent inactive cells (dark grey) to unlock them!");
         }
         return true;
       case PointerEvent pe:
@@ -68,11 +63,7 @@ public class BackpackDemoApp {
           data.clickOnCell(row, col);
 
           if (data.lastActivationHappened()) {
-            System.out.println("Activated cell (" + data.lastActivatedRow()
-                + ", " + data.lastActivatedCol() + "). Remaining points: "
-                + data.hero().getExpansionPoints());
           } else if (data.lastMoveInvalid()) {
-            System.out.println("Invalid move: Cell must be adjacent to an active cell.");
           }
 
           BackpackView.draw(context, data.backpack(), view);
@@ -113,18 +104,11 @@ public class BackpackDemoApp {
             { true, true }
         }));
     backpack.insertCurse(curse, 1, 1);
-
     backpack.applyPassivesTo(hero);
-
     var data = new SimpleBackpackData(hero, backpack);
-
-    // --- view ---
     var length = (int) Math.min(width, height) - 2 * margin;
     var view = BackpackView.initBackpackGraphics(margin, margin, length, backpack);
     BackpackView.draw(context, data.backpack(), view);
-
-    System.out.println("Press 'Q' to quit.");
-    System.out.println("Press 'L' to simulate Level Up and Expansion.");
 
     while (true) {
       if (!gameLoop(context, data, view)) {
