@@ -90,8 +90,8 @@ public class BackpackDemoApp {
     var backpack = new Backpack();
     hero.setBackpack(backpack);
 
-    var sword = new Equipment(new Sword(6), 0); // 1x3 vertical
-    var shield = new Equipment(new Shield(8), 0); // 2x2
+    var sword = new Equipment(new Sword("Wooden Sword", 6, 1), 0); // 1x3 vertical
+    var shield = new Equipment(new Shield("Wooden Shield", 8, 1), 0); // 2x2
     var mana = new Equipment(new ManaStone(3), 0); // 1x1
 
     backpack.addEquipment(sword, 0, 0);

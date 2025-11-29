@@ -3,6 +3,7 @@ package backpackhero.model;
 import java.util.Objects;
 
 import backpackhero.model.enemy.Enemy;
+import backpackhero.model.item.Curse;
 
 public final class Combat {
   private final Hero hero;
@@ -44,7 +45,7 @@ public final class Combat {
   }
 
   /** Fin de tour héros → l'ennemi joue son intention, puis nouveau tour héros. */
-  public backpackhero.model.item.Curse endHeroTurnAndPlayEnemy() {
+  public Curse endHeroTurnAndPlayEnemy() {
     if (!enemy.isAlive())
       return null; // ennemi mort : ne joue pas
 

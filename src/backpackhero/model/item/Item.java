@@ -11,7 +11,8 @@ import backpackhero.model.Shape;
  * Items are immutable data definitions (stats, shape).
  * Rotation/position state is managed by Equipment wrapper.
  */
-public sealed interface Item permits Sword, Shield, Dart, MagicStuff, ManaStone, Armor, Gold, Curse, Hatchet {
+public sealed interface Item
+    permits Sword, Shield, Dart, MagicStuff, ManaStone, Armor, Gold, Curse, Hatchet, HealthPotion {
 
   boolean isUsable();
 
@@ -51,6 +52,10 @@ public sealed interface Item permits Sword, Shield, Dart, MagicStuff, ManaStone,
         boolean armorEquipped = hero.backpack() != null &&
             hero.backpack().getEquipments().stream().anyMatch(eq -> eq.item() instanceof Armor);
         damage = armorEquipped ? h.damageWithArmor() : h.damage();
+      }
+      case HealthPotion hp -> {
+        hero.heal(hp.healAmount());
+        return true; // Consumed
       }
       case ManaStone _,Armor _,Gold _,Curse _ -> {
         return false;

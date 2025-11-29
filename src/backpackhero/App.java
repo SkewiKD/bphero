@@ -124,7 +124,7 @@ public final class App {
 
         // Setup: Fill the backpack (3x3)
         // Sword at (0,0) -> takes (0,0), (1,0), (2,0)
-        var sword = new Equipment(new Sword(10), 0);
+        var sword = new Equipment(new Sword("Wooden Sword", 10, 1), 0);
         backpack.addEquipment(sword, 0, 0);
 
         // Fill the rest with ManaStones

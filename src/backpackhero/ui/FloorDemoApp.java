@@ -12,7 +12,6 @@ import backpackhero.model.Hero;
 import backpackhero.model.Backpack;
 import backpackhero.model.Combat;
 import backpackhero.model.enemy.Enemy;
-import backpackhero.model.enemy.SmallRatwolf;
 import backpackhero.model.enemy.Ratwolf;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Sword;
@@ -28,8 +27,8 @@ public class FloorDemoApp {
         hero.setBackpack(backpack);
 
         // Add starter items
-        backpack.addEquipment(new Equipment(new Shield(5), 0), 0, 0);
-        backpack.addEquipment(new Equipment(new Sword(7), 0), 0, 2);
+        backpack.addEquipment(new Equipment(new Shield("Wooden Shield", 5, 1), 0), 0, 0);
+        backpack.addEquipment(new Equipment(new Sword("Wooden Sword", 7, 2), 0), 0, 2);
         backpack.addEquipment(new Equipment(new ManaStone(3), 0), 2, 0);
         backpack.applyPassivesTo(hero);
 

@@ -5,11 +5,14 @@ import backpackhero.model.Shape;
 /**
  * Shield providing defense.
  */
-public record Shield(int defense) implements Item {
+public record Shield(String name, int defense, int energyCost) implements Item {
 
     public Shield {
         if (defense <= 0) {
             throw new IllegalArgumentException("Defense must be positive");
+        }
+        if (energyCost < 0) {
+            throw new IllegalArgumentException("Energy cost cannot be negative");
         }
     }
 
@@ -28,7 +31,7 @@ public record Shield(int defense) implements Item {
 
     @Override
     public int getEnergyCost() {
-        return 1;
+        return energyCost;
     }
 
     @Override
@@ -38,6 +41,6 @@ public record Shield(int defense) implements Item {
 
     @Override
     public String getName() {
-        return "Wooden Shield";
+        return name;
     }
 }

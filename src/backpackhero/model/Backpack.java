@@ -76,18 +76,11 @@ public final class Backpack {
     if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS)
       return false;
 
-    // Check Up
-    if (isActiveCell(r - 1, c))
-      return true;
-    // Check Down
-    if (isActiveCell(r + 1, c))
-      return true;
-    // Check Left
-    if (isActiveCell(r, c - 1))
-      return true;
-    // Check Right
-    if (isActiveCell(r, c + 1))
-      return true;
+    for (Direction dir : Direction.values()) {
+      if (isActiveCell(r + dir.rowOffset(), c + dir.colOffset())) {
+        return true;
+      }
+    }
 
     return false;
   }
@@ -223,7 +216,6 @@ public final class Backpack {
       int c = col + pos.col();
       if (grid[r][c] != null) {
         Equipment existing = grid[r][c];
-        // Cannot overwrite another Curse
         if (existing.item() instanceof Curse) {
           return false;
         }

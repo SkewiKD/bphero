@@ -7,11 +7,14 @@ import backpackhero.model.Shape;
  * Deals damage to single enemy target.
  */
 
-public record Sword(int damage) implements Item {
+public record Sword(String name, int damage, int energyCost) implements Item {
 
     public Sword {
         if (damage <= 0) {
             throw new IllegalArgumentException("Damage must be positive: " + damage);
+        }
+        if (energyCost < 0) {
+            throw new IllegalArgumentException("Energy cost cannot be negative");
         }
     }
 
@@ -32,7 +35,7 @@ public record Sword(int damage) implements Item {
 
     @Override
     public int getEnergyCost() {
-        return 1;
+        return energyCost;
     }
 
     @Override
@@ -42,7 +45,7 @@ public record Sword(int damage) implements Item {
 
     @Override
     public String getName() {
-        return "Wooden Sword";
+        return name;
     }
 
     /**
