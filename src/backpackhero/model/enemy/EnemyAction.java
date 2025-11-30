@@ -7,5 +7,4 @@ public enum EnemyAction {
     ATTACK,
     DEFEND,
     CURSE,
-    SPECIAL
 }

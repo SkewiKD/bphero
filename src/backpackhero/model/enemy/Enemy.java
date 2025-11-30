@@ -135,8 +135,6 @@ public final class Enemy {
       case CURSE -> {
         curse = new Curse(new Shape(1, 1, new boolean[][] { { true } }));
       }
-      case SPECIAL -> {
-        /* TODO Phase 2: effet spécial */ }
     }
     return curse;
   }

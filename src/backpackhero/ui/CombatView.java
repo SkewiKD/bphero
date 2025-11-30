@@ -163,7 +163,6 @@ public class CombatView {
                 case ATTACK -> "Attack " + enemy.getAttackDamage();
                 case DEFEND -> "Defend " + enemy.getDefendBlock();
                 case CURSE -> "Curse";
-                case SPECIAL -> "Special";
             };
             g.drawString(intent, x, y);
         } else {

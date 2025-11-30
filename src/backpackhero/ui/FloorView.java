@@ -15,8 +15,12 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     private static final Color BG_COLOR = Color.BLACK;
 
     public FloorView {
-        if (squareSize <= 0)
+        if (squareSize <= 0) {
             throw new IllegalArgumentException("squareSize > 0");
+        }
+        if (height <= 0 || width <= 0) {
+            throw new IllegalArgumentException("invalid grid dimensions");
+        }
     }
 
     public static FloorView initFloorGraphics(int xOrigin, int yOrigin, int maxWidth, int maxHeight, Floor floor) {
@@ -34,12 +38,36 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         return new FloorView(xOrigin, yOrigin, height, width, squareSize);
     }
 
+    private static void checkRange(double min, double value, double max) {
+        if (value < min || value > max) {
+            throw new IllegalArgumentException("Invalid coordinate: " + value);
+        }
+    }
+
+    private int indexFromRealCoord(float coord, int origin) {
+        return (int) ((coord - origin) / squareSize);
+    }
+
+    private float realCoordFromIndex(int index, int origin) {
+        return origin + index * squareSize;
+    }
+
     private float xFromCol(int c) {
-        return xOrigin + c * squareSize;
+        return realCoordFromIndex(c, xOrigin);
     }
 
     private float yFromRow(int r) {
-        return yOrigin + r * squareSize;
+        return realCoordFromIndex(r, yOrigin);
+    }
+
+    public int rowFromY(float y) {
+        checkRange(yOrigin, y, yOrigin + height);
+        return indexFromRealCoord(y, yOrigin);
+    }
+
+    public int columnFromX(float x) {
+        checkRange(xOrigin, x, xOrigin + width);
+        return indexFromRealCoord(x, xOrigin);
     }
 
     private void drawGrid(Graphics2D g, Floor floor) {
@@ -57,7 +85,7 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
 
     private void drawCell(Graphics2D g, Floor floor, Room room, int r, int c) {
         if (room == null)
-            return; // Draw nothing (black background)
+            return;
 
         float x = xFromCol(c);
         float y = yFromRow(r);
@@ -101,11 +129,9 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     private void draw(Graphics2D g, Floor floor) {
-        // Clear entire screen first
         g.setColor(BG_COLOR);
         g.fill(new Rectangle2D.Float(0, 0, 3000, 2000));
 
-        g.fill(new Rectangle2D.Float(xOrigin, yOrigin, width, height));
         drawGrid(g, floor);
     }
 
