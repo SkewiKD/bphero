@@ -68,7 +68,7 @@ public class CombatView {
         g.fill(btn);
         g.setColor(Color.BLACK);
         g.draw(btn);
-        g.drawString("End Turn", (int) btn.x + 10, (int) btn.y + 20);
+        g.drawString("End Turn", btn.x + 10, btn.y + 20);
     }
 
     private static boolean handleInput(ApplicationContext context, Combat combat, BackpackView bpView,
@@ -91,8 +91,8 @@ public class CombatView {
     private static boolean handlePointer(ApplicationContext context, Combat combat, BackpackView bpView,
             Rectangle2D.Float btn, PointerEvent pe,
             int bpX, int bpY) {
-        float x = pe.location().x();
-        float y = pe.location().y();
+        int x = pe.location().x();
+        int y = pe.location().y();
 
         if (btn.contains(x, y)) {
             var curse = combat.endHeroTurnAndPlayEnemy();
@@ -105,7 +105,7 @@ public class CombatView {
         return true;
     }
 
-    private static void handleBackpackClick(Combat combat, BackpackView bpView, float x, float y, int bpX, int bpY) {
+    private static void handleBackpackClick(Combat combat, BackpackView bpView, int x, int y, int bpX, int bpY) {
         try {
             if (x >= bpX && x < bpX + bpView.width() && y >= bpY && y < bpY + bpView.height()) {
                 int col = bpView.columnFromX(x);

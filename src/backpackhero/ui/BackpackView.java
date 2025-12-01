@@ -89,7 +89,7 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
    * @param origin Origin coordinate of the display area.
    * @return Row / column index that was pointed at by coord.
    */
-  private int indexFromRealCoord(float coord, int origin) {
+  private int indexFromRealCoord(int coord, int origin) {
     return (int) ((coord - origin) / squareSize);
   }
 
@@ -100,27 +100,27 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
    * @param origin Base coordinate of the display area.
    * @return Base coordinate of the row / column.
    */
-  private float realCoordFromIndex(int index, int origin) {
+  private int realCoordFromIndex(int index, int origin) {
     return origin + index * squareSize;
   }
 
-  private float xFromColumn(int column) {
+  private int xFromColumn(int column) {
     return realCoordFromIndex(column, xOrigin);
   }
 
-  private float yFromRow(int row) {
+  private int yFromRow(int row) {
     return realCoordFromIndex(row, yOrigin);
   }
 
   /**
    * Transforms a real y-coordinate into the index of the corresponding row.
    *
-   * @param y a float y-coordinate
+   * @param y a int y-coordinate
    * @return the index of the corresponding row.
-   * @throws IllegalArgumentException if the float coordinate does not fit
+   * @throws IllegalArgumentException if the int coordinate does not fit
    *                                  in the view area.
    */
-  public int rowFromY(float y) {
+  public int rowFromY(int y) {
     checkRange(yOrigin, y, yOrigin + height);
     return indexFromRealCoord(y, yOrigin);
   }
@@ -128,12 +128,12 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
   /**
    * Transforms a real x-coordinate into the index of the corresponding column.
    *
-   * @param x a float x-coordinate
+   * @param x a int x-coordinate
    * @return the index of the corresponding column.
-   * @throws IllegalArgumentException if the float coordinate does not fit
+   * @throws IllegalArgumentException if the int coordinate does not fit
    *                                  in the view area.
    */
-  public int columnFromX(float x) {
+  public int columnFromX(int x) {
     checkRange(xOrigin, x, xOrigin + width);
     return indexFromRealCoord(x, xOrigin);
   }

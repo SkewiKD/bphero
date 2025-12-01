@@ -44,28 +44,28 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         }
     }
 
-    private int indexFromRealCoord(float coord, int origin) {
-        return (int) ((coord - origin) / squareSize);
+    private int indexFromRealCoord(int coord, int origin) {
+        return (coord - origin) / squareSize;
     }
 
-    private float realCoordFromIndex(int index, int origin) {
+    private int realCoordFromIndex(int index, int origin) {
         return origin + index * squareSize;
     }
 
-    private float xFromCol(int c) {
+    private int xFromCol(int c) {
         return realCoordFromIndex(c, xOrigin);
     }
 
-    private float yFromRow(int r) {
+    private int yFromRow(int r) {
         return realCoordFromIndex(r, yOrigin);
     }
 
-    public int rowFromY(float y) {
+    public int rowFromY(int y) {
         checkRange(yOrigin, y, yOrigin + height);
         return indexFromRealCoord(y, yOrigin);
     }
 
-    public int columnFromX(float x) {
+    public int columnFromX(int x) {
         checkRange(xOrigin, x, xOrigin + width);
         return indexFromRealCoord(x, xOrigin);
     }
@@ -87,43 +87,43 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         if (room == null)
             return;
 
-        float x = xFromCol(c);
-        float y = yFromRow(r);
+        int x = xFromCol(c);
+        int y = yFromRow(r);
         drawRoomShape(g, room, x, y);
         highlightIfCurrent(g, floor, room, x, y);
         drawLabel(g, room, x, y);
     }
 
-    private void drawRoomShape(Graphics2D g, Room room, float x, float y) {
+    private void drawRoomShape(Graphics2D g, Room room, int x, int y) {
         g.setColor(colorFor(room.getType()));
         int gap = squareSize / 8;
         int innerSize = squareSize - 2 * gap;
 
         // Center
-        g.fillRect((int) x + gap, (int) y + gap, innerSize, innerSize);
+        g.fillRect(x + gap, y + gap, innerSize, innerSize);
 
         // Connections
         if (room.hasDoor(Direction.UP))
-            g.fillRect((int) x + gap, (int) y, innerSize, gap); // UP /\
+            g.fillRect(x + gap, y, innerSize, gap); // UP /\
         if (room.hasDoor(Direction.DOWN))
-            g.fillRect((int) x + gap, (int) y + squareSize - gap, innerSize, gap); // DOWN V
+            g.fillRect(x + gap, y + squareSize - gap, innerSize, gap); // DOWN V
         if (room.hasDoor(Direction.LEFT))
-            g.fillRect((int) x, (int) y + gap, gap, innerSize); // LEFT <--
+            g.fillRect(x, y + gap, gap, innerSize); // LEFT <--
         if (room.hasDoor(Direction.RIGHT))
-            g.fillRect((int) x + squareSize - gap, (int) y + gap, gap, innerSize); // RIGHT -->
+            g.fillRect(x + squareSize - gap, y + gap, gap, innerSize); // RIGHT -->
     }
 
-    private void highlightIfCurrent(Graphics2D g, Floor floor, Room room, float x, float y) {
+    private void highlightIfCurrent(Graphics2D g, Floor floor, Room room, int x, int y) {
         if (room == floor.getCurrentRoom()) {
             g.setColor(Color.WHITE);
             g.setStroke(new BasicStroke(2f));
             int gap = squareSize / 8;
-            g.drawRect((int) x + gap + 2, (int) y + gap + 2, squareSize - 2 * gap - 4, squareSize - 2 * gap - 4);
+            g.drawRect(x + gap + 2, y + gap + 2, squareSize - 2 * gap - 4, squareSize - 2 * gap - 4);
             g.setStroke(new BasicStroke(1f));
         }
     }
 
-    private void drawLabel(Graphics2D g, Room room, float x, float y) {
+    private void drawLabel(Graphics2D g, Room room, int x, int y) {
         g.setColor(Color.WHITE);
         g.drawString(room.getType().name().substring(0, 1), x + squareSize / 2 - 4, y + squareSize / 2 + 4);
     }
