@@ -35,8 +35,12 @@ public class FloorDemoApp {
         backpack.addEquipment(new Equipment(new Shield("Wooden Shield", 5, 1), 0), 0, 0);
         backpack.addEquipment(new Equipment(new Sword("Wooden Sword", 7, 1), 0), 0, 2);
         backpack.addEquipment(new Equipment(new ManaStone(3), 0), 2, 0);
+        backpack.addEquipment(new Equipment(new Gold(10), 0), 2, 1);
+        backpack.addEquipment(new Equipment(new Gold(20), 0), 2, 1);
         backpack.applyPassivesTo(hero);
         return hero;
+
+    
     }
 
     private static void floorGame(ApplicationContext context) {

@@ -210,7 +210,14 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
     graphics.setColor(Color.WHITE);
     var textX = xFromColumn(baseCol) + 4;
     var textY = yFromRow(baseRow) + 14;
-    graphics.drawString(equipment.item().getName(), textX, textY);
+
+    String label = equipment.item().getName();
+    switch (equipment.item()) {
+      case backpackhero.model.item.Gold g -> label += " (" + g.getAmount() + ")";
+      default -> {
+      }
+    }
+    graphics.drawString(label, textX, textY);
   }
 
   private void fillCell(Graphics2D g, int r, int c) {

@@ -174,9 +174,9 @@ public class Floor {
 
     /**
      * Vérifie si le déplacement vers (targetRow, targetCol) est possible.
+     * Utilise un BFS pour trouver un chemin passant uniquement par des couloirs.
      * 
-     * @return true si la case est valide, contient une salle, et est accessible
-     *         (chemin ou adjacence).
+     * @return true si la case est valide, contient une salle, et est accessible.
      */
     public boolean canMoveTo(int targetRow, int targetCol) {
         Position targetPos = new Position(targetRow, targetCol);
@@ -188,10 +188,35 @@ public class Floor {
         if (target == currentRoom)
             return true;
 
-        // Simple adjacency check
-        Direction dir = getDirection(currentRoom.getPosition(), target.getPosition());
-        if (dir != null) {
-            return currentRoom.hasDoor(dir) && target.hasDoor(dir.opposite());
+        // BFS
+        java.util.Queue<Room> queue = new java.util.LinkedList<>();
+        java.util.Set<Room> visited = new java.util.HashSet<>();
+
+        queue.add(currentRoom);
+        visited.add(currentRoom);
+
+        while (!queue.isEmpty()) {
+            Room curr = queue.poll();
+
+            for (Direction dir : Direction.values()) {
+                if (curr.hasDoor(dir)) {
+                    Position nextPos = curr.getPosition().moved(dir);
+                    if (isValid(nextPos)) {
+                        Room next = grid[nextPos.row()][nextPos.col()];
+                        if (next != null && next.hasDoor(dir.opposite())) {
+                            // Connexion valide
+                            if (next == target) {
+                                return true;
+                            }
+                            // On ne peut traverser que les couloirs
+                            if (next.getType() == RoomType.CORRIDOR && !visited.contains(next)) {
+                                visited.add(next);
+                                queue.add(next);
+                            }
+                        }
+                    }
+                }
+            }
         }
         return false;
     }

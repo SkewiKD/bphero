@@ -97,13 +97,98 @@ public final class Backpack {
   /** Place un équipement à (row,col) si possible. */
   public boolean addEquipment(Equipment equipment, int row, int col) {
     Objects.requireNonNull(equipment, "equipment");
+    // Cas spécial : l'équipement est de l'or
+    switch (equipment.item()) {
+      case backpackhero.model.item.Gold g -> {
+        if (addGoldAmount(g.getAmount())) {
+          return true;
+        }
+      }
+      default -> {
+      }
+    }
+
     Position pos = new Position(row, col);
     if (!canPlaceEquipment(equipment, row, col))
       return false;
     placeEquipment(equipment, pos);
     positions.put(equipment, pos);
     return true;
+  }
 
+  /**
+   * Tente de collecter de l'or automatiquement.
+   * 
+   * @param amount Montant à ajouter.
+   * @return true si fusionné avec une pile existante, false sinon (nécessite une
+   *         place).
+   */
+  public boolean collectGold(int amount) {
+    if (amount <= 0)
+      return false;
+
+    for (Equipment existing : positions.keySet()) {
+      switch (existing.item()) {
+        case backpackhero.model.item.Gold g -> {
+          replaceGoldStack(existing, g.getAmount() + amount);
+          return true;
+        }
+        default -> {
+        }
+      }
+    }
+    return false;
+  }
+
+  private boolean addGoldAmount(int amount) {
+    if (amount <= 0) {
+      return false;
+    }
+
+    Equipment goldEq = findGoldEquipment();
+    if (goldEq == null) {
+      return false; // aucune pile d'or existante
+    }
+
+    // On sait que goldEq.item() est un Gold, on refait un switch pour respecter la
+    // contrainte
+    switch (goldEq.item()) {
+      case backpackhero.model.item.Gold existingGold -> {
+        int total = existingGold.getAmount() + amount; // ou existingGold.amount()
+        replaceGoldStack(goldEq, total);
+        return true;
+      }
+      default -> {
+        // théoriquement impossible si findGoldEquipment est correct
+        return false;
+      }
+    }
+  }
+
+  private void replaceGoldStack(Equipment existingEq, int newAmount) {
+    Position pos = positions.get(existingEq);
+    removeEquipment(existingEq);
+    
+    var newGold = new backpackhero.model.item.Gold(newAmount);
+    var newEq = new Equipment(newGold, existingEq.rotation());
+    
+    // On réinsère directement (on sait que la place est libre car on vient de l'enlever)
+    placeEquipment(newEq, pos);
+    positions.put(newEq, pos);
+  }
+
+  private Equipment findGoldEquipment() {
+    for (Equipment existing : positions.keySet()) {
+      switch (existing.item()) {
+        case backpackhero.model.item.Gold _ -> {
+          return existing;
+        }
+        default -> {
+          // on continue
+        }
+      }
+    }
+    return null;
   }
 
   boolean canPlaceEquipment(Equipment equipment, int row, int col) {
