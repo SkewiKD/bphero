@@ -1,6 +1,7 @@
 package backpackhero.ui;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 
@@ -185,19 +186,25 @@ public class CombatView {
         Hero hero = combat.hero();
         var screen = context.getScreenInfo();
         int centerX = screen.width() / 2;
-        int centerY = screen.height() / 2;
 
         while (true) {
             // Render choice
             context.renderFrame(g -> {
-                // Dim background
 
                 g.setColor(Color.RED);
-                g.drawString("CURSE INCOMING!", centerX - 50, centerY - 50);
+                // Top center position
+                String title = "CURSE INCOMING!";
+                int titleWidth = g.getFontMetrics().stringWidth(title);
+                g.drawString(title, centerX - titleWidth / 2, 100);
 
                 g.setColor(Color.WHITE);
-                g.drawString("Press [A] to Accept (Place in Bag)", centerX - 100, centerY);
-                g.drawString("Press [R] to Refuse (Take Damage)", centerX - 100, centerY + 20);
+                String msg1 = "Press [A] to Accept (Place in Bag)";
+                String msg2 = "Press [R] to Refuse (Take Damage)";
+                int msg1Width = g.getFontMetrics().stringWidth(msg1);
+                int msg2Width = g.getFontMetrics().stringWidth(msg2);
+
+                g.drawString(msg1, centerX - msg1Width / 2, 130);
+                g.drawString(msg2, centerX - msg2Width / 2, 150);
 
                 bpView.draw(g, hero.backpack());
             });
@@ -224,13 +231,14 @@ public class CombatView {
         Hero hero = combat.hero();
         var screen = context.getScreenInfo();
         int centerX = screen.width() / 2;
-        int centerY = screen.height() / 2;
 
         while (true) {
             context.renderFrame(g -> {
-                g.setColor(new Color(0, 0, 0, 150));
+
                 g.setColor(Color.WHITE);
-                g.drawString("Click to place the Curse!", centerX - 60, centerY - 100);
+                String msg = "Click to place the Curse!";
+                int msgWidth = g.getFontMetrics().stringWidth(msg);
+                g.drawString(msg, centerX - msgWidth / 2, 50);
 
                 bpView.draw(g, hero.backpack());
             });

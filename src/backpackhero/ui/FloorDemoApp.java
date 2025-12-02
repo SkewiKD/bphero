@@ -15,6 +15,7 @@ import backpackhero.model.Combat;
 import backpackhero.model.enemy.Ratwolf;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Sword;
+import backpackhero.model.item.Gold;
 import backpackhero.model.item.Shield;
 import backpackhero.model.item.ManaStone;
 import java.awt.geom.Rectangle2D;
@@ -40,7 +41,6 @@ public class FloorDemoApp {
         backpack.applyPassivesTo(hero);
         return hero;
 
-    
     }
 
     private static void floorGame(ApplicationContext context) {
