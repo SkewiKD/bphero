@@ -156,10 +156,22 @@ public class FloorDemoApp {
     }
 
     private static boolean handleLevelUp(ApplicationContext context, Hero hero) {
-        int bpSize = 300;
-        int bpX = 50;
-        int bpY = 300;
-        BackpackView bpView = BackpackView.initBackpackGraphics(bpX, bpY, bpSize, hero.backpack());
+        var screenInfo = context.getScreenInfo();
+        int width = screenInfo.width();
+        int height = screenInfo.height();
+
+        // Calculate backpack size and position (same logic as CombatView)
+        int bpHeight = (int) (Math.min(width, height) * 0.5);
+
+        // Create a temporary view to get the width
+        var tempView = BackpackView.initBackpackGraphics(0, 0, bpHeight, hero.backpack());
+        int bpWidth = tempView.width();
+
+        // Center horizontally, place at bottom with some padding
+        int bpX = (width - bpWidth) / 2;
+        int bpY = height - bpHeight - 50;
+
+        BackpackView bpView = BackpackView.initBackpackGraphics(bpX, bpY, bpHeight, hero.backpack());
 
         while (hero.getExpansionPoints() > 0) {
             renderLevelUp(context, hero, bpView);
@@ -195,7 +207,12 @@ public class FloorDemoApp {
             g.fill(new Rectangle2D.Float(0, 0, screen.width(), screen.height()));
 
             g.setColor(Color.WHITE);
-            g.drawString("LEVEL UP! Choose " + hero.getExpansionPoints() + " cells to unlock.", 50, 50);
+            String msg = "LEVEL UP! Choose " + hero.getExpansionPoints() + " cells to unlock.";
+            // Simple centering estimation (since we don't have FontMetrics easily
+            // accessible in this context without more setup)
+            // We'll just center it roughly based on screen width
+            int textX = (screen.width() / 2) - (msg.length() * 3);
+            g.drawString(msg, textX, 100);
 
             bpView.draw(g, hero.backpack());
         });

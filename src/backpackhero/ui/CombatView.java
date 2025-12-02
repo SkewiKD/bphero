@@ -1,7 +1,6 @@
 package backpackhero.ui;
 
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 
@@ -20,9 +19,6 @@ public class CombatView {
     private static final Color TEXT_COLOR = Color.BLACK;
     private static final Color BUTTON_COLOR = Color.LIGHT_GRAY;
 
-    private static final int FONT_SIZE = 12;
-    private static final Font MAIN_FONT = new Font("Comic Sans", Font.PLAIN, FONT_SIZE);
-
     public static boolean combatLoop(ApplicationContext context, Combat combat) {
         var screenInfo = context.getScreenInfo();
         int width = screenInfo.width();
@@ -31,16 +27,25 @@ public class CombatView {
         if (combat.hero().backpack() == null)
             return true;
 
-        int bpSize = 300;
-        int bpX = 50;
-        int bpY = 300;
-        BackpackView bpView = BackpackView.initBackpackGraphics(bpX, bpY, bpSize, combat.hero().backpack());
+        // Calculate backpack size and position
+        // We want it to be roughly 50% of the screen height
+        int bpHeight = (int) (Math.min(width, height) * 0.5);
+
+        // Create a temporary view to get the width
+        var tempView = BackpackView.initBackpackGraphics(0, 0, bpHeight, combat.hero().backpack());
+        int bpWidth = tempView.width();
+
+        // Center horizontally, place at bottom with some padding
+        int bpX = (width - bpWidth) / 2;
+        int bpY = height - bpHeight - 50;
+
+        BackpackView bpView = BackpackView.initBackpackGraphics(bpX, bpY, bpHeight, combat.hero().backpack());
 
         Rectangle2D.Float endTurnBtn = createEndTurnButton(width, height);
 
         while (!combat.finished()) {
             renderCombat(context, combat, bpView, endTurnBtn, width, height);
-            if (!handleInput(context, combat, bpView, endTurnBtn, bpX, bpY)) {
+            if (!handleInput(context, combat, bpView, endTurnBtn)) {
                 return false;
             }
         }
@@ -57,7 +62,7 @@ public class CombatView {
             g.setColor(BG_COLOR);
             g.fill(new Rectangle2D.Float(0, 0, w, h));
 
-            drawHUD(g, combat, w);
+            drawHUD(g, combat, w, h);
             bpView.draw(g, combat.hero().backpack());
             drawButton(g, btn);
         });
@@ -72,7 +77,7 @@ public class CombatView {
     }
 
     private static boolean handleInput(ApplicationContext context, Combat combat, BackpackView bpView,
-            Rectangle2D.Float btn, int bpX, int bpY) {
+            Rectangle2D.Float btn) {
         var event = context.pollOrWaitEvent(10);
         if (event == null)
             return true;
@@ -83,14 +88,13 @@ public class CombatView {
             }
         }
         if (event instanceof PointerEvent pe && pe.action() == PointerEvent.Action.POINTER_DOWN) {
-            return handlePointer(context, combat, bpView, btn, pe, bpX, bpY);
+            return handlePointer(context, combat, bpView, btn, pe);
         }
         return true;
     }
 
     private static boolean handlePointer(ApplicationContext context, Combat combat, BackpackView bpView,
-            Rectangle2D.Float btn, PointerEvent pe,
-            int bpX, int bpY) {
+            Rectangle2D.Float btn, PointerEvent pe) {
         int x = pe.location().x();
         int y = pe.location().y();
 
@@ -101,12 +105,16 @@ public class CombatView {
             }
             return true;
         }
-        handleBackpackClick(combat, bpView, x, y, bpX, bpY);
+        handleBackpackClick(combat, bpView, x, y);
         return true;
     }
 
-    private static void handleBackpackClick(Combat combat, BackpackView bpView, int x, int y, int bpX, int bpY) {
+    private static void handleBackpackClick(Combat combat, BackpackView bpView, int x, int y) {
         try {
+            // Use bpView's origin and dimensions for bounds check
+            int bpX = bpView.xOrigin();
+            int bpY = bpView.yOrigin();
+
             if (x >= bpX && x < bpX + bpView.width() && y >= bpY && y < bpY + bpView.height()) {
                 int col = bpView.columnFromX(x);
                 int row = bpView.rowFromY(y);
@@ -120,16 +128,20 @@ public class CombatView {
         }
     }
 
-    private static void drawHUD(Graphics2D g, Combat combat, int w) {
-        g.setFont(MAIN_FONT);
+    private static void drawHUD(Graphics2D g, Combat combat, int w, int h) {
         g.setColor(TEXT_COLOR);
-        drawHeroStats(g, combat.hero());
-        drawEnemyStats(g, combat.enemy(), w);
+
+        // Calculate positions for stats
+        // Hero on the left (25% width), Enemy on the right (75% width)
+        int heroX = (int) (w * 0.25) - 50;
+        int enemyX = (int) (w * 0.75) - 50;
+        int startY = 50;
+
+        drawHeroStats(g, combat.hero(), heroX, startY);
+        drawEnemyStats(g, combat.enemy(), enemyX, startY);
     }
 
-    private static void drawHeroStats(Graphics2D g, Hero hero) {
-        int x = 50;
-        int y = 50;
+    private static void drawHeroStats(Graphics2D g, Hero hero, int x, int y) {
         g.drawString("Hero Stats:", x, y);
         y += 20;
         g.drawString("HP: " + hero.hp() + "/" + Hero.MAX_HP, x, y);
@@ -143,9 +155,7 @@ public class CombatView {
         g.drawString("XP: " + hero.experience() + "/" + (hero.level() * 10), x, y);
     }
 
-    private static void drawEnemyStats(Graphics2D g, Enemy enemy, int w) {
-        int x = 300;
-        int y = 50;
+    private static void drawEnemyStats(Graphics2D g, Enemy enemy, int x, int y) {
         g.drawString("Enemy: " + enemy.getName(), x, y);
         y += 20;
         g.drawString("HP: " + enemy.hp() + "/" + enemy.maxHp(), x, y);
@@ -173,6 +183,9 @@ public class CombatView {
     private static boolean handleCurseResolution(ApplicationContext context, Combat combat, BackpackView bpView,
             Curse curse) {
         Hero hero = combat.hero();
+        var screen = context.getScreenInfo();
+        int centerX = screen.width() / 2;
+        int centerY = screen.height() / 2;
 
         while (true) {
             // Render choice
@@ -180,13 +193,11 @@ public class CombatView {
                 // Dim background
 
                 g.setColor(Color.RED);
-                g.setFont(MAIN_FONT);
-                g.drawString("CURSE INCOMING!", 300, 200);
+                g.drawString("CURSE INCOMING!", centerX - 50, centerY - 50);
 
                 g.setColor(Color.WHITE);
-                g.setFont(MAIN_FONT);
-                g.drawString("Press [A] to Accept (Place in Bag)", 300, 250);
-                g.drawString("Press [R] to Refuse (Take Damage)", 300, 270);
+                g.drawString("Press [A] to Accept (Place in Bag)", centerX - 100, centerY);
+                g.drawString("Press [R] to Refuse (Take Damage)", centerX - 100, centerY + 20);
 
                 bpView.draw(g, hero.backpack());
             });
@@ -211,12 +222,15 @@ public class CombatView {
     private static boolean handleCursePlacement(ApplicationContext context, Combat combat, BackpackView bpView,
             Curse curse) {
         Hero hero = combat.hero();
+        var screen = context.getScreenInfo();
+        int centerX = screen.width() / 2;
+        int centerY = screen.height() / 2;
+
         while (true) {
             context.renderFrame(g -> {
                 g.setColor(new Color(0, 0, 0, 150));
-                g.setFont(MAIN_FONT);
                 g.setColor(Color.WHITE);
-                g.drawString("Click to place the Curse!", 300, 200);
+                g.drawString("Click to place the Curse!", centerX - 60, centerY - 100);
 
                 bpView.draw(g, hero.backpack());
             });
