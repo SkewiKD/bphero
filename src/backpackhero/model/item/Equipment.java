@@ -26,4 +26,9 @@ public record Equipment(Item item, int rotation) {
   public Equipment withRotation(int newRotation) {
     return new Equipment(item, newRotation);
   }
+
+  /** Retourne une nouvelle instance pivotée de 90 degrés. */
+  public Equipment rotate() {
+    return withRotation((rotation + 1) % 4);
+  }
 }

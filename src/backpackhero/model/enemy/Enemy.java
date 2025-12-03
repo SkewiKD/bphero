@@ -133,7 +133,7 @@ public final class Enemy {
       case ATTACK -> hero.takeDamage(attackDamage);
       case DEFEND -> addProtection(defendBlock);
       case CURSE -> {
-        curse = new Curse(new Shape(1, 1, new boolean[][] { { true } }));
+        curse = new Curse(new Shape(1, 2, new boolean[][] { { true }, { true } }));
       }
     }
     return curse;

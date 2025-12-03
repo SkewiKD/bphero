@@ -25,7 +25,8 @@ public record Shape(int width, int height, boolean[][] pattern) {
   }
 
   /** Defensive accessor: returns a deep copy to preserve immutability. */
-  @Override public boolean[][] pattern() {
+  @Override
+  public boolean[][] pattern() {
     boolean[][] out = new boolean[height][width];
     for (int i = 0; i < height; i++) {
       System.arraycopy(pattern[i], 0, out[i], 0, width);
@@ -48,16 +49,20 @@ public record Shape(int width, int height, boolean[][] pattern) {
   public Shape rotated(int quarterTurns) {
     int t = Math.floorMod(quarterTurns, 4);
     Shape s = this;
-    for (int k = 0; k < t; k++) s = s.rotate90();
+    for (int k = 0; k < t; k++)
+      s = s.rotate90();
     return s;
   }
 
-  /** Coordonnées relatives (row,col) des cellules occupées (vue non modifiable). */
+  /**
+   * Coordonnées relatives (row,col) des cellules occupées (vue non modifiable).
+   */
   public List<Position> getOccupiedPositions() {
     List<Position> positions = new ArrayList<>();
     for (int i = 0; i < height; i++) {
       for (int j = 0; j < width; j++) {
-        if (pattern[i][j]) positions.add(new Position(i, j));
+        if (pattern[i][j])
+          positions.add(new Position(i, j));
       }
     }
     return List.copyOf(positions);

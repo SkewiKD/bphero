@@ -94,6 +94,11 @@ public class FloorDemoApp {
                     if (ke.key() == KeyboardEvent.Key.Q) {
                         return Result.QUIT;
                     }
+                    if (ke.key() == KeyboardEvent.Key.I) {
+                        InventoryView.openInventory(context, hero);
+                        FloorView.draw(context, floor, view);
+                        return Result.CONTINUE;
+                    }
                 }
                 return Result.CONTINUE;
 

@@ -9,19 +9,19 @@ import java.util.List;
 public class Dungeon {
     private List<Floor> floors;
     private int currentFloorIndex;
-    
+
     public Dungeon(int numFloors) {
-        this.floors = new ArrayList<>();
+        floors = new ArrayList<>();
         for (int i = 0; i < numFloors; i++) {
-            floors.add(new Floor(i));
+            floors.add(new Floor(i + 1));
         }
-        this.currentFloorIndex = 0;
+        currentFloorIndex = 0;
     }
-    
+
     public Floor getCurrentFloor() {
         return floors.get(currentFloorIndex);
     }
-    
+
     public boolean goToNextFloor() {
         if (currentFloorIndex < floors.size() - 1) {
             currentFloorIndex++;
@@ -29,11 +29,11 @@ public class Dungeon {
         }
         return false;
     }
-    
+
     public boolean isLastFloor() {
         return currentFloorIndex == floors.size() - 1;
     }
-    
+
     public int getCurrentFloorIndex() {
         return currentFloorIndex;
     }

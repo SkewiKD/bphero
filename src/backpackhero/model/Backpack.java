@@ -168,11 +168,12 @@ public final class Backpack {
   private void replaceGoldStack(Equipment existingEq, int newAmount) {
     Position pos = positions.get(existingEq);
     removeEquipment(existingEq);
-    
+
     var newGold = new backpackhero.model.item.Gold(newAmount);
     var newEq = new Equipment(newGold, existingEq.rotation());
-    
-    // On réinsère directement (on sait que la place est libre car on vient de l'enlever)
+
+    // On réinsère directement (on sait que la place est libre car on vient de
+    // l'enlever)
     placeEquipment(newEq, pos);
     positions.put(newEq, pos);
   }
@@ -191,7 +192,7 @@ public final class Backpack {
     return null;
   }
 
-  boolean canPlaceEquipment(Equipment equipment, int row, int col) {
+  public boolean canPlaceEquipment(Equipment equipment, int row, int col) {
     Objects.requireNonNull(equipment, "equipment");
     Shape shape = equipment.getCurrentShape();
 

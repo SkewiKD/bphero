@@ -100,15 +100,19 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
    * @param origin Base coordinate of the display area.
    * @return Base coordinate of the row / column.
    */
+  public int cellSize() {
+    return squareSize;
+  }
+
   private int realCoordFromIndex(int index, int origin) {
     return origin + index * squareSize;
   }
 
-  private int xFromColumn(int column) {
+  public int xFromColumn(int column) {
     return realCoordFromIndex(column, xOrigin);
   }
 
-  private int yFromRow(int row) {
+  public int yFromRow(int row) {
     return realCoordFromIndex(row, yOrigin);
   }
 
@@ -264,7 +268,7 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
   /**
    * Simple map item type -> color.
    */
-  private static Color colorFor(Item item) {
+  public static Color colorFor(Item item) {
     String name = item.getClass().getSimpleName();
     return switch (name) {
       case "Sword" -> new Color(200, 80, 80);

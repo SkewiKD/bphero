@@ -32,4 +32,9 @@ public record Curse(Shape curseShape) implements Item {
     public String getName() {
         return "Curse";
     }
+
+    @Override
+    public boolean canRotate() {
+        return false;
+    }
 }

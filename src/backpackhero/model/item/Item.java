@@ -25,6 +25,14 @@ public sealed interface Item
   String getName();
 
   /**
+   * Indique si l'item peut être pivoté.
+   * Par défaut true, sauf pour les malédictions.
+   */
+  default boolean canRotate() {
+    return true;
+  }
+
+  /**
    * Usage par défaut d’un item.
    * - Détermine l’effet selon le type concret (pattern switch JDK 25)
    * - Vérifie et paie les coûts (énergie/mana) via Hero
