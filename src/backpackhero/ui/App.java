@@ -20,11 +20,11 @@ import backpackhero.model.item.Shield;
 import backpackhero.model.item.ManaStone;
 import java.awt.geom.Rectangle2D;
 
-public class FloorDemoApp {
+public class App {
 
     public static void main(String[] args) {
         // entry point: starts the application with a black background
-        Application.run(Color.BLACK, FloorDemoApp::floorGame);
+        Application.run(Color.BLACK, App::floorGame);
     }
 
     private static Hero initHero() {
