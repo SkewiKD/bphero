@@ -152,7 +152,19 @@ public class Floor {
 
         if (type == RoomType.MERCHANT) {
             initMerchantInventory(room);
+        } else if (type == RoomType.TREASURE) {
+            initTreasureInventory(room);
         }
+    }
+
+    private void initTreasureInventory(Room room) {
+        var list = new ArrayList<backpackhero.model.item.Equipment>();
+        // Get 1 random item from LootTable
+        List<backpackhero.model.item.Item> items = LootTable.offer(1);
+        if (!items.isEmpty()) {
+            list.add(new backpackhero.model.item.Equipment(items.get(0), 0));
+        }
+        room.setShopInventory(list);
     }
 
     private void initMerchantInventory(Room room) {

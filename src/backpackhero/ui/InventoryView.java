@@ -69,6 +69,10 @@ public final class InventoryView {
         return new Rectangle2D.Float(width - 120, 70, 100, 40);
     }
 
+    private static Rectangle2D.Float getTrashButton(int width, int height) {
+        return new Rectangle2D.Float(width - 120, 120, 100, 40);
+    }
+
     private static Result inventoryLoop(ApplicationContext context, Hero hero,
             Layout layout, InventoryState state, Equipment originalItem) {
         while (true) {
@@ -79,6 +83,14 @@ public final class InventoryView {
             if (event instanceof KeyboardEvent ke && ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
                 if (ke.key() == KeyboardEvent.Key.Q) {
                     return Result.QUIT;
+                }
+                if (ke.key() == KeyboardEvent.Key.R) {
+                    if (state.heldItem != null && state.heldItem.item().canRotate()) {
+                        state.heldItem = state.heldItem.rotate();
+                    }
+                }
+                if (ke.key() == KeyboardEvent.Key.D) {
+                    trashHeldItem(state);
                 }
             }
 
@@ -112,7 +124,8 @@ public final class InventoryView {
 
             // Buttons
             drawButton(g, getCloseButton(width, height), "Close");
-            drawButton(g, getRotateButton(width, height), "Rotate");
+            drawButton(g, getRotateButton(width, height), "Rotate (R)");
+            drawButton(g, getTrashButton(width, height), "Trash (D)");
 
             bpView.draw(g, hero.backpack());
 
@@ -161,6 +174,11 @@ public final class InventoryView {
             if (state.heldItem != null && state.heldItem.item().canRotate()) {
                 state.heldItem = state.heldItem.rotate();
             }
+            return null;
+        }
+
+        if (getTrashButton(width, height).contains(x, y)) {
+            trashHeldItem(state);
             return null;
         }
 
@@ -319,6 +337,12 @@ public final class InventoryView {
         if (valid) {
             g.setColor(Color.WHITE);
             g.drawString(item.item().getName(), drawX, drawY - 5);
+        }
+    }
+
+    private static void trashHeldItem(InventoryState state) {
+        if (state.heldItem != null) {
+            state.heldItem = null;
         }
     }
 }

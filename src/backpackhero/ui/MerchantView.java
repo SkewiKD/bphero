@@ -69,6 +69,10 @@ public class MerchantView {
         return new Rectangle2D.Float(startX + index * 150, startY, 120, 160);
     }
 
+    private static Rectangle2D.Float getTrashButton(int width, int height) {
+        return new Rectangle2D.Float(width - 120, height - 160, 100, 40);
+    }
+
     private static Result handleInput(ApplicationContext context, Hero hero, List<Equipment> shopInventory,
             MerchantState state, BackpackView bpView, int width, int height) {
         var event = context.pollOrWaitEvent(10);
@@ -82,6 +86,9 @@ public class MerchantView {
             }
             if (ke.key() == KeyboardEvent.Key.R) {
                 rotateHeldItem(state);
+            }
+            if (ke.key() == KeyboardEvent.Key.D) {
+                trashHeldItem(state);
             }
         }
 
@@ -109,6 +116,10 @@ public class MerchantView {
         }
         if (getRotateButton(width, height).contains(x, y)) {
             rotateHeldItem(state);
+            return null;
+        }
+        if (getTrashButton(width, height).contains(x, y)) {
+            trashHeldItem(state);
             return null;
         }
 
@@ -161,6 +172,17 @@ public class MerchantView {
     private static void rotateHeldItem(MerchantState state) {
         if (state.heldItem != null && state.heldItem.item().canRotate()) {
             state.heldItem = state.heldItem.rotate();
+        }
+    }
+
+    private static void trashHeldItem(MerchantState state) {
+        if (state.heldItem != null) {
+            // If it was from shop, maybe we should refund?
+            // "Trash" usually implies destroying.
+            // But if user accidentally trashes a just-bought item, they might be mad.
+            // However, "D" for drop/trash.
+            // Let's just destroy it. If they want refund, they should drop in shop area.
+            state.heldItem = null;
         }
     }
 
@@ -272,7 +294,7 @@ public class MerchantView {
             g.setColor(Color.WHITE);
             drawCenteredString(g, "THE MERCHANT", w / 2, 30);
             drawCenteredString(g, "Your Gold: " + hero.backpack().getGoldAmount(), w / 2, 50);
-            drawCenteredString(g, "Drag items to buy (" + ITEM_PRICE + " Gold)", w / 2, 70);
+            drawCenteredString(g, "Drag items to buy (" + ITEM_PRICE + " Gold). 'D' to Trash.", w / 2, 70);
 
             // Draw Shop Items
             int shopStartX = (w - (shopInventory.size() * 150)) / 2;
@@ -291,7 +313,8 @@ public class MerchantView {
 
             // Draw Buttons
             drawButton(g, getLeaveButton(w, h), "Leave");
-            drawButton(g, getRotateButton(w, h), "Rotate");
+            drawButton(g, getRotateButton(w, h), "Rotate (R)");
+            drawButton(g, getTrashButton(w, h), "Trash (D)");
 
             // Draw Held Item
             if (state.heldItem != null) {

@@ -151,9 +151,20 @@ public class FloorDemoApp {
             return handleHealer(context, floor, view, hero);
         if (type == RoomType.MERCHANT)
             return handleMerchant(context, floor, view, hero);
+        if (type == RoomType.TREASURE)
+            return handleTreasure(context, floor, view, hero);
         if (type == RoomType.EXIT)
             return Result.NEXT_FLOOR;
 
+        return Result.CONTINUE;
+    }
+
+    private static Result handleTreasure(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
+        Result res = TreasureView.treasureLoop(context, hero, floor.getCurrentRoom());
+        if (res == Result.QUIT) {
+            return Result.QUIT;
+        }
+        FloorView.draw(context, floor, view);
         return Result.CONTINUE;
     }
 

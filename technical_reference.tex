@@ -1,0 +1,180 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows}
+
+\geometry{a4paper, margin=2.5cm}
+
+\title{Référence Technique Détaillée - Flux d'Exécution}
+\author{Généré par Antigravity}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\section{Introduction}
+Ce document détaille le fonctionnement interne du code, en se concentrant sur les chaînes d'appels de méthodes (\textit{Call Graphs}) et les interactions entre les classes. Il est destiné à comprendre "qui appelle qui" et comment les données circulent.
+
+\section{Flux Principal : \texttt{FloorDemoApp}}
+La classe \texttt{FloorDemoApp} est le chef d'orchestre. Elle maintient l'état global (le Héros, l'étage courant).
+
+\subsection{Démarrage}
+\begin{enumerate}
+    \item \texttt{main(String[] args)} : Point d'entrée.
+    \begin{itemize}
+        \item Appelle \texttt{Application.run(..., FloorDemoApp::floorGame)}.
+    \end{itemize}
+    \item \texttt{floorGame(ApplicationContext)} : Boucle principale de gestion des étages.
+    \begin{itemize}
+        \item Initialise le héros via \texttt{initHero()}.
+        \item Boucle \texttt{while(true)} pour enchaîner les étages :
+        \begin{itemize}
+            \item Appelle \texttt{playFloor(...)} pour jouer un étage entier.
+            \item Si \texttt{playFloor} renvoie \texttt{true}, on incrémente le niveau (\texttt{floorLevel++}).
+            \item Si \texttt{playFloor} renvoie \texttt{false} (mort ou quitter), on termine.
+        \end{itemize}
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Gestion d'un Étage (\texttt{playFloor})}
+Cette méthode initialise la carte (\texttt{Floor}) et la vue (\texttt{FloorView}).
+\begin{enumerate}
+    \item Instanciation de \texttt{new Floor(level)}.
+    \item Initialisation graphique : \texttt{FloorView.initFloorGraphics(...)}.
+    \item Boucle d'événements locale :
+    \begin{itemize}
+        \item Appelle \texttt{gameLoop(...)} à chaque itération.
+        \item Gère les retours : \texttt{Result.NEXT\_FLOOR} (sortie atteinte) ou \texttt{Result.QUIT}.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Boucle de Jeu (\texttt{gameLoop})}
+Gère les entrées utilisateur sur la carte.
+\begin{itemize}
+    \item \texttt{context.pollOrWaitEvent(10)} : Récupère les clics ou touches.
+    \item Si Clavier : \texttt{handleKeyboard} (touche Q pour quitter).
+    \item Si Souris : \texttt{handlePointer} $\rightarrow$ \texttt{handleClick}.
+\end{itemize}
+
+\subsubsection{Déplacement et Interactions (\texttt{handleClick})}
+C'est ici que la logique de déplacement se trouve.
+\begin{enumerate}
+    \item Convertit les coordonnées (x, y) en (row, col) via \texttt{view.rowFromY} / \texttt{view.columnFromX}.
+    \item Appelle \texttt{handleMovement(...)}.
+\end{enumerate}
+
+\textbf{Détail de \texttt{handleMovement} :}
+\begin{enumerate}
+    \item Appelle \texttt{floor.moveToRoom(r, c)} pour vérifier la validité et mettre à jour la position.
+    \item Si le mouvement est valide, vérifie le type de salle (\texttt{floor.getCurrentRoom().getType()}) et délègue à la vue appropriée :
+    \begin{itemize}
+        \item \texttt{RoomType.ENEMY} $\rightarrow$ appelle \texttt{handleCombat}.
+        \item \texttt{RoomType.MERCHANT} $\rightarrow$ appelle \texttt{handleMerchant}.
+        \item \texttt{RoomType.TREASURE} $\rightarrow$ appelle \texttt{handleTreasure}.
+        \item \texttt{RoomType.HEALER} $\rightarrow$ appelle \texttt{handleHealer}.
+        \item \texttt{RoomType.EXIT} $\rightarrow$ retourne \texttt{Result.NEXT\_FLOOR}.
+    \end{itemize}
+\end{enumerate}
+
+\section{Système de Combat (\texttt{CombatView})}
+Le combat est une boucle autonome lancée par \texttt{handleCombat}.
+
+\subsection{Initialisation}
+\begin{itemize}
+    \item Création d'un ennemi (ex: \texttt{Ratwolf.spawn()}).
+    \item Création du modèle \texttt{Combat(hero, enemy)}.
+    \item Appel de \texttt{CombatView.combatLoop(context, combat)}.
+\end{itemize}
+
+\subsection{Boucle de Combat (\texttt{combatLoop})}
+\begin{enumerate}
+    \item \texttt{renderCombat} : Affiche le héros, l'ennemi, et le sac à dos.
+    \item \texttt{handleInput} : Gère les clics sur les objets.
+    \begin{itemize}
+        \item Si clic sur un objet du sac $\rightarrow$ \texttt{tryUseItem}.
+        \item \texttt{tryUseItem} appelle \texttt{item.use(combat)}.
+        \item L'objet applique ses effets (dégâts, blocage, etc.) via les méthodes de \texttt{Combat} (ex: \texttt{combat.heroAttack(dmg)}).
+    \end{itemize}
+    \item \texttt{combat.update()} : Appelé après l'action du joueur pour faire jouer l'ennemi.
+\end{enumerate}
+
+\section{Gestion de l'Inventaire et Drag \& Drop}
+Cette logique est dupliquée (avec des variantes) dans \texttt{InventoryView}, \texttt{MerchantView} et \texttt{TreasureView}. Prenons \texttt{InventoryView} comme référence.
+
+\subsection{État Local}
+Chaque vue maintient un état (\texttt{InventoryState}) contenant :
+\begin{itemize}
+    \item \texttt{heldItem} : L'équipement actuellement "tenu" par la souris.
+    \item \texttt{floatingItems} : Liste d'objets temporairement hors du sac (si on lâche un objet sur une case invalide).
+\end{itemize}
+
+\subsection{Logique de Manipulation (\texttt{handlePointerEvent})}
+\begin{enumerate}
+    \item \textbf{Prendre un objet} (\texttt{tryPickUp}) :
+    \begin{itemize}
+        \item Convertit (x, y) en (row, col) via \texttt{BackpackView}.
+        \item Appelle \texttt{backpack.equipmentAt(row, col)}.
+        \item Si un objet est trouvé :
+        \begin{itemize}
+            \item \texttt{backpack.removeEquipment(eq)} : Le retire du modèle.
+            \item \texttt{state.heldItem = eq} : Le met dans la "main" virtuelle.
+        \end{itemize}
+    \end{itemize}
+    
+    \item \textbf{Déposer un objet} (\texttt{tryDrop}) :
+    \begin{itemize}
+        \item Appelle \texttt{backpack.canPlaceEquipment(item, row, col)}.
+        \item Cette méthode vérifie :
+        \begin{itemize}
+            \item Les limites de la grille.
+            \item Si les cases sont actives (\texttt{isActiveCell}).
+            \item Si les cases sont libres (pas de chevauchement).
+        \end{itemize}
+        \item Si \texttt{true} $\rightarrow$ \texttt{backpack.addEquipment(...)}.
+        \item Si \texttt{false} $\rightarrow$ Ajoute l'objet à \texttt{floatingItems} (il "flotte" au dessus du sac).
+    \end{itemize}
+    
+    \item \textbf{Rotation} (Touche R ou Bouton) :
+    \begin{itemize}
+        \item Appelle \texttt{heldItem.rotate()}.
+        \item Crée une \textit{nouvelle} instance de \texttt{Equipment} avec une rotation mise à jour (les records sont immuables).
+    \end{itemize}
+    
+    \item \textbf{Suppression} (Touche D ou Bouton Trash) :
+    \begin{itemize}
+        \item Met simplement \texttt{heldItem = null}. L'objet est perdu (Garbage Collected).
+    \end{itemize}
+\end{enumerate}
+
+\section{Modèle de Données (\texttt{backpackhero.model})}
+
+\subsection{Backpack}
+C'est la structure de données centrale.
+\begin{itemize}
+    \item \texttt{cells[row][col]} : Matrice d'objets \texttt{Cell} (contient l'état actif/inactif et la référence vers l'équipement présent).
+    \item \texttt{equipments} : Liste de tous les équipements pour itération rapide.
+    \item \textbf{Méthode clé} : \texttt{canPlaceEquipment}
+    \begin{itemize}
+        \item Récupère la \texttt{Shape} de l'objet.
+        \item Applique la rotation.
+        \item Vérifie pour chaque point de la forme si la case correspondante dans la grille est valide et libre.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Item et Shape}
+\begin{itemize}
+    \item \texttt{Item} : Classe abstraite (nom, description).
+    \item \texttt{Shape} : Définit la géométrie. Utilise un tableau \texttt{boolean[][] pattern}.
+    \item \texttt{Shape.rotated(n)} : Effectue une rotation matricielle du pattern.
+\end{itemize}
+
+\end{document}
