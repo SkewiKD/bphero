@@ -26,11 +26,6 @@ public class Floor {
      * 
      * @param floorNumber the floor number (1, 2, ...).
      */
-    /**
-     * creates a new floor.
-     * 
-     * @param floorNumber the floor number (1, 2, ...).
-     */
     public Floor(int floorNumber) {
         // initializes the floor grid and generates the layout
         this.floorNumber = floorNumber;
@@ -43,18 +38,10 @@ public class Floor {
         // selects a floor layout based on the floor number
         int layout = (floorNumber - 1) % 3 + 1;
         switch (layout) {
-            case 1:
-                generateFloor1();
-                break;
-            case 2:
-                generateFloor2();
-                break;
-            case 3:
-                generateFloor3();
-                break;
-            default:
-                generateFloor1();
-                break;
+            case 1 -> generateFloor1();
+            case 2 -> generateFloor2();
+            case 3 -> generateFloor3();
+            default -> generateFloor1();
         }
     }
 

@@ -7,7 +7,6 @@ import com.github.forax.zen.KeyboardEvent;
 import com.github.forax.zen.PointerEvent;
 
 import backpackhero.model.Floor;
-import backpackhero.model.RoomType;
 import backpackhero.model.Hero;
 import backpackhero.model.Backpack;
 import backpackhero.model.Combat;
@@ -161,18 +160,14 @@ public class App {
 
     private static Result handleRoomType(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
         // triggers events based on room type
-        var type = floor.getCurrentRoom().getType();
-        if (type == RoomType.ENEMY)
-            return handleCombat(context, floor, view, hero);
-        if (type == RoomType.HEALER)
-            return handleHealer(context, floor, view, hero);
-        if (type == RoomType.MERCHANT)
-            return handleMerchant(context, floor, view, hero);
-        if (type == RoomType.TREASURE)
-            return handleTreasure(context, floor, view, hero);
-        if (type == RoomType.EXIT)
-            return Result.NEXT_FLOOR;
-        return Result.CONTINUE;
+        return switch (floor.getCurrentRoom().getType()) {
+            case ENEMY -> handleCombat(context, floor, view, hero);
+            case HEALER -> handleHealer(context, floor, view, hero);
+            case MERCHANT -> handleMerchant(context, floor, view, hero);
+            case TREASURE -> handleTreasure(context, floor, view, hero);
+            case EXIT -> Result.NEXT_FLOOR;
+            default -> Result.CONTINUE;
+        };
     }
 
     private static Result handleTreasure(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
