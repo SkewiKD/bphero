@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** Geometric shape pattern for items in backpack (immutable, value-based). */
+/** geometric shape pattern for items in backpack (immutable, value-based). */
 public record Shape(int width, int height, boolean[][] pattern) {
 
   public Shape {
@@ -24,7 +24,7 @@ public record Shape(int width, int height, boolean[][] pattern) {
     pattern = copy; // store defensive copy
   }
 
-  /** Defensive accessor: returns a deep copy to preserve immutability. */
+  /** defensive accessor: returns a deep copy to preserve immutability. */
   @Override
   public boolean[][] pattern() {
     boolean[][] out = new boolean[height][width];
@@ -34,8 +34,9 @@ public record Shape(int width, int height, boolean[][] pattern) {
     return out;
   }
 
-  /** Rotation 90° horaire. */
+  /** 90° clockwise rotation. */
   public Shape rotate90() {
+    // rotates the shape 90 degrees clockwise
     boolean[][] rotated = new boolean[width][height];
     for (int i = 0; i < height; i++) {
       for (int j = 0; j < width; j++) {
@@ -45,7 +46,7 @@ public record Shape(int width, int height, boolean[][] pattern) {
     return new Shape(height, width, rotated);
   }
 
-  /** Retourne une nouvelle Shape après 0..3 quarts de tour. */
+  /** returns a new Shape after 0..3 quarter turns. */
   public Shape rotated(int quarterTurns) {
     int t = Math.floorMod(quarterTurns, 4);
     Shape s = this;
@@ -55,7 +56,7 @@ public record Shape(int width, int height, boolean[][] pattern) {
   }
 
   /**
-   * Coordonnées relatives (row,col) des cellules occupées (vue non modifiable).
+   * relative coordinates (row,col) of occupied cells (unmodifiable view).
    */
   public List<Position> getOccupiedPositions() {
     List<Position> positions = new ArrayList<>();

@@ -5,8 +5,8 @@ import java.util.Objects;
 import backpackhero.model.Shape;
 
 /**
- * État d'un item dans le sac : rotation (0..3 quarts de tour).
- * La position est gérée par Backpack.
+ * item state in backpack: rotation (0..3 quarter turns).
+ * position is managed by Backpack.
  */
 public record Equipment(Item item, int rotation) {
 
@@ -17,17 +17,17 @@ public record Equipment(Item item, int rotation) {
     }
   }
 
-  /** Shape courante après rotation. */
+  /** current shape after rotation. */
   public Shape getCurrentShape() {
     return item.getShape().rotated(rotation);
   }
 
-  /** Nouvelle instance avec une autre rotation (0..3). */
+  /** new instance with another rotation (0..3). */
   public Equipment withRotation(int newRotation) {
     return new Equipment(item, newRotation);
   }
 
-  /** Retourne une nouvelle instance pivotée de 90 degrés. */
+  /** returns a new instance rotated by 90 degrees. */
   public Equipment rotate() {
     return withRotation((rotation + 1) % 4);
   }

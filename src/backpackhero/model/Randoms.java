@@ -2,19 +2,19 @@ package backpackhero.model;
 
 import java.util.Random;
 
-/** RNG centrale et seedable. Garder ça simple. */
+/** central and seedable RNG. keep it simple. */
 public final class Randoms {
 	private static final Random RNG = new Random();
 
 	private Randoms() {
 	}
 
-	/** Pour des runs reproductibles : appelle-la au lancement. */
+	/** for reproducible runs: call it at launch. */
 	public static void setSeed(long seed) {
 		RNG.setSeed(seed);
 	}
 
-	/** [0, bound). Retourne 0 si bound <= 0. */
+	/** [0, bound). returns 0 if bound <= 0. */
 	public static int nextInt(int bound) {
 		if (bound <= 0)
 			return 0;
@@ -25,8 +25,9 @@ public final class Randoms {
 		return RNG.nextDouble();
 	}
 
-	/** Tirage d'un index selon des poids (négatifs = 0). */
+	/** draws an index according to weights (negatives = 0). */
 	public static int pickWeightedIndex(int[] weights) {
+		// selects an index based on weights
 		if (weights == null || weights.length == 0)
 			throw new IllegalArgumentException("weights must not be null/empty");
 

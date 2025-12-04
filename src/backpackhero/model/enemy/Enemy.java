@@ -9,17 +9,17 @@ import java.util.Map;
 import java.util.Objects;
 
 public final class Enemy {
-  // --- Spécification figée du type d'ennemi ---
+  // --- fixed enemy type specification ---
   private final String name;
   private final int maxHp;
   private final int attackDamage;
   private final int defendBlock;
   private final int xpReward;
 
-  // Pool d'actions & poids (ex: {ATTACK=3, DEFEND=2, CURSE=1})
+  // action pool & weights (e.g. {ATTACK=3, DEFEND=2, CURSE=1})
   private final Map<EnemyAction, Integer> actionWeights;
 
-  // --- État courant ---
+  // --- current state ---
   private int currentHp;
   private int protection;
   private EnemyAction plannedAction;
@@ -41,7 +41,7 @@ public final class Enemy {
     if (actionWeights.isEmpty())
       throw new IllegalArgumentException("actionWeights empty");
 
-    // poids >= 0
+    // weights >= 0
     actionWeights.forEach((action, weight) -> {
       Objects.requireNonNull(action, "action key is null");
       if (weight < 0)
@@ -65,7 +65,7 @@ public final class Enemy {
     protection = 0;
   }
 
-  // ---------- API publique ----------
+  // ---------- public api ----------
   public String getName() {
     return name;
   }
@@ -102,8 +102,9 @@ public final class Enemy {
     return plannedAction;
   }
 
-  /** Tire une action selon les poids (seed via Randoms). */
+  /** draws an action according to weights (seed via Randoms). */
   public void planNextAction() {
+    // selects the next action based on weights
     int total = actionWeights.values().stream().mapToInt(Integer::intValue).sum();
     if (total <= 0)
       throw new IllegalStateException("sum(weights) <= 0");
@@ -119,13 +120,14 @@ public final class Enemy {
     }
   }
 
-  /** Exécute l'intention; CURSE/SPECIAL seront branchés plus tard. */
+  /** executes intent; CURSE/SPECIAL will be hooked later. */
   public Curse executeAction(Hero hero) {
+    // performs the planned action
     Objects.requireNonNull(hero, "hero");
     if (plannedAction == null)
       throw new IllegalStateException("plannedAction is null (call planNextAction first)");
 
-    // Règle: block non persistant (reset au début du tour de l'ennemi)
+    // rule: non-persistent block (reset at start of enemy turn)
     resetProtection();
 
     Curse curse = null;
@@ -140,6 +142,7 @@ public final class Enemy {
   }
 
   public void takeDamage(int dmg) {
+    // applies damage to the enemy
     if (dmg < 0)
       throw new IllegalArgumentException("dmg < 0");
     if (dmg == 0)
@@ -150,10 +153,12 @@ public final class Enemy {
   }
 
   public void resetProtection() {
+    // resets protection to zero
     protection = 0;
   }
 
   public void addProtection(int amount) {
+    // adds protection points
     if (amount < 0)
       throw new IllegalArgumentException("protection < 0");
     if (amount == 0)

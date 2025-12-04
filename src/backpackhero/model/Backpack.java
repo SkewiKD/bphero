@@ -11,9 +11,9 @@ import backpackhero.model.item.ManaStone;
 
 /**
  * Hero's backpack with grid-based storage.
- * - Zone active rectangulaire : démarre en 3x3, peut grandir jusqu'à 5x7.
- * - Occupation via Equipment -> getCurrentShape() (rotation incluse).
- * - Fournit applyPassivesTo(Hero) pour recalculer les passifs (ex: mana max).
+ * - rectangular active zone: starts at 3x3, can grow up to 5x7.
+ * - occupation via Equipment -> getCurrentShape() (rotation included).
+ * - provides applyPassivesTo(Hero) to recalculate passives (e.g. max mana).
  */
 public final class Backpack {
   private static final int INITIAL_ROWS = 3;
@@ -22,20 +22,20 @@ public final class Backpack {
   private static final int MAX_COLS = 7;
 
   /**
-   * Grille d'équipements. Null si vide.
+   * equipment grid. null if empty.
    */
   private final Equipment[][] grid = new Equipment[MAX_ROWS][MAX_COLS];
 
   /**
-   * Grille d'activation (cases débloquées).
+   * activation grid (unlocked cells).
    */
   private final boolean[][] activeCells = new boolean[MAX_ROWS][MAX_COLS];
 
-  /** Positions des équipements. */
+  /** equipment positions. */
   private final Map<Equipment, Position> positions = new HashMap<>();
 
   public Backpack() {
-    // Initialisation : zone 3x3 active (0,0 à 2,2)
+    // initialization: 3x3 active zone (0,0 to 2,2)
     for (int r = 0; r < INITIAL_ROWS; r++) {
       for (int c = 0; c < INITIAL_COLS; c++) {
         activeCells[r][c] = true;
@@ -43,9 +43,9 @@ public final class Backpack {
     }
   }
 
-  // Visibilité: public, dans Backpack.java
+  // visibility: public, in Backpack.java
 
-  /** Renvoie l'équipement occupant la case (r,c), ou null si vide. */
+  /** returns the equipment at (r,c), or null if empty. */
   public Equipment equipmentAt(int r, int c) {
     if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS)
       return null;
@@ -53,15 +53,16 @@ public final class Backpack {
   }
 
   /**
-   * La case (r,c) est-elle dans la zone active ?
+   * is cell (r,c) in the active zone?
    */
   public boolean isActiveCell(int r, int c) {
+    // checks if cell (r,c) is in the active zone
     if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS)
       return false;
     return activeCells[r][c];
   }
 
-  /** Active une case spécifique (pour le level up). */
+  /** activates a specific cell (for level up). */
   public void activateCell(int r, int c) {
     if (r >= 0 && c >= 0 && r < MAX_ROWS && c < MAX_COLS) {
       activeCells[r][c] = true;
@@ -69,10 +70,12 @@ public final class Backpack {
   }
 
   /**
-   * Vérifie si la case (r,c) est adjacente (H/B/G/D) à au moins une case active.
-   * Utile pour valider l'expansion.
+   * checks if cell (r,c) is adjacent (up/down/left/right) to at least one active
+   * cell.
+   * useful to validate expansion.
    */
   public boolean isAdjacentToActive(int r, int c) {
+    // checks if cell (r,c) is adjacent to at least one active cell
     if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS)
       return false;
 
@@ -85,7 +88,7 @@ public final class Backpack {
     return false;
   }
 
-  /** Dimensions maximales (pratique pour la vue). */
+  /** max dimensions (useful for the view). */
   public int maxRows() {
     return MAX_ROWS;
   }
@@ -94,10 +97,11 @@ public final class Backpack {
     return MAX_COLS;
   }
 
-  /** Place un équipement à (row,col) si possible. */
+  /** places an equipment at (row,col) if possible. */
   public boolean addEquipment(Equipment equipment, int row, int col) {
+    // places an equipment at (row,col) if possible
     Objects.requireNonNull(equipment, "equipment");
-    // Cas spécial : l'équipement est de l'or
+    // special case: the equipment is gold
     switch (equipment.item()) {
       case backpackhero.model.item.Gold g -> {
         if (addGoldAmount(g.getAmount())) {
@@ -117,13 +121,14 @@ public final class Backpack {
   }
 
   /**
-   * Tente de collecter de l'or automatiquement.
+   * tries to collect gold automatically.
    * 
-   * @param amount Montant à ajouter.
-   * @return true si fusionné avec une pile existante, false sinon (nécessite une
+   * @param amount amount to add.
+   * @return true if merged with existing stack, false otherwise (needs a
    *         place).
    */
   public boolean collectGold(int amount) {
+    // tries to collect gold automatically by merging with existing stack
     if (amount <= 0)
       return false;
 
@@ -141,25 +146,26 @@ public final class Backpack {
   }
 
   private boolean addGoldAmount(int amount) {
+    // adds gold to an existing stack if found
     if (amount <= 0) {
       return false;
     }
 
     Equipment goldEq = findGoldEquipment();
     if (goldEq == null) {
-      return false; // aucune pile d'or existante
+      return false; // no existing gold stack
     }
 
-    // On sait que goldEq.item() est un Gold, on refait un switch pour respecter la
-    // contrainte
+    // we know goldEq.item() is Gold, we do a switch to respect the
+    // constraint
     switch (goldEq.item()) {
       case backpackhero.model.item.Gold existingGold -> {
-        int total = existingGold.getAmount() + amount; // ou existingGold.amount()
+        int total = existingGold.getAmount() + amount; // or existingGold.amount()
         replaceGoldStack(goldEq, total);
         return true;
       }
       default -> {
-        // théoriquement impossible si findGoldEquipment est correct
+        // theoretically impossible if findGoldEquipment is correct
         return false;
       }
     }
@@ -172,8 +178,8 @@ public final class Backpack {
     var newGold = new backpackhero.model.item.Gold(newAmount);
     var newEq = new Equipment(newGold, existingEq.rotation());
 
-    // On réinsère directement (on sait que la place est libre car on vient de
-    // l'enlever)
+    // we reinsert directly (we know the place is free because we just
+    // removed it)
     placeEquipment(newEq, pos);
     positions.put(newEq, pos);
   }
@@ -185,7 +191,7 @@ public final class Backpack {
           return existing;
         }
         default -> {
-          // on continue
+          // we continue
         }
       }
     }
@@ -193,6 +199,7 @@ public final class Backpack {
   }
 
   public boolean canPlaceEquipment(Equipment equipment, int row, int col) {
+    // checks if an item can be placed at the specified position
     Objects.requireNonNull(equipment, "equipment");
     Shape shape = equipment.getCurrentShape();
 
@@ -201,13 +208,13 @@ public final class Backpack {
       int c = col + pos.col();
       if (!isActiveCell(r, c))
         return false;
-      if (grid[r][c] != null) // Occupied check
+      if (grid[r][c] != null) // occupied check
         return false;
     }
     return true;
   }
 
-  /** Marque les cases occupées par equipment à la position donnée. */
+  /** marks cells occupied by equipment at the given position. */
   private void placeEquipment(Equipment equipment, Position topLeft) {
     Shape shape = equipment.getCurrentShape();
     int baseR = topLeft.row();
@@ -219,15 +226,16 @@ public final class Backpack {
     }
   }
 
-  /** Retire un équipement (et libère les cases). */
+  /** removes an equipment (and frees cells). */
   public void removeEquipment(Equipment equipment) {
+    // removes an equipment (and frees cells)
     Objects.requireNonNull(equipment, "equipment");
     clearEquipmentCells(equipment);
     positions.remove(equipment);
 
   }
 
-  /** Libère toutes les cases occupées par un équipement. */
+  /** frees all cells occupied by an equipment. */
   private void clearEquipmentCells(Equipment equipment) {
     for (int r = 0; r < MAX_ROWS; r++) {
       for (int c = 0; c < MAX_COLS; c++) {
@@ -239,15 +247,16 @@ public final class Backpack {
     }
   }
 
-  /** Retourne la position d'un équipement dans le sac. */
+  /** returns the position of an equipment in the bag. */
   public Position getPosition(Equipment equipment) {
     return positions.get(equipment);
   }
 
   /**
-   * Recompute des passifs en fonction des items posés (à appeler après modif).
+   * recomputes passives based on placed items (call after modification).
    */
   public void applyPassivesTo(Hero hero) {
+    // recomputes passives based on placed items (call after modification)
     Objects.requireNonNull(hero, "hero");
     int maxMana = positions.keySet().stream()
         .map(Equipment::item)
@@ -259,9 +268,9 @@ public final class Backpack {
   }
 
   /**
-   * Insère une curse à une position précise (row, col), en écrasant ce qui gêne.
+   * inserts a curse at a specific position (row, col), overwriting obstacles.
    * 
-   * @return true si posé, false si hors bornes.
+   * @return true if placed, false if out of bounds.
    */
   public boolean insertCurse(Curse curse, int row, int col) {
     if (curse == null)
@@ -271,7 +280,7 @@ public final class Backpack {
     return forceAddEquipment(eqCurse, row, col);
   }
 
-  /** Bornes uniquement (ignore l'occupation), sur la zone active. */
+  /** bounds only (ignores occupation), on the active zone. */
   private boolean fitsInsideActive(Equipment equipment, int baseR, int baseC) {
     var shape = equipment.getCurrentShape();
     for (var pos : shape.getOccupiedPositions()) {
@@ -284,17 +293,19 @@ public final class Backpack {
   }
 
   /**
-   * Pose forcée à (row,col) : vérifie bornes, supprime les collisions, puis pose.
+   * forced placement at (row,col): checks bounds, removes collisions, then
+   * places.
    */
   private boolean forceAddEquipment(Equipment equipment, int row, int col) {
+    // forced placement at (row,col): checks bounds, removes collisions, then places
     Objects.requireNonNull(equipment, "equipment");
 
-    // 1) bornes (rotation déjà fixée dans equipment)
+    // 1) bounds (rotation already fixed in equipment)
     if (!fitsInsideActive(equipment, row, col)) {
       return false;
     }
 
-    // 2) équipements à retirer (dédupliqués)
+    // 2) equipment to remove (deduplicated)
     Shape shape = equipment.getCurrentShape();
     List<Equipment> toRemove = new ArrayList<>();
     for (Position pos : shape.getOccupiedPositions()) {
@@ -311,12 +322,12 @@ public final class Backpack {
       }
     }
 
-    // 3) retire les conflits via l'API existante
+    // 3) removes conflicts via existing API
     for (Equipment eq : toRemove) {
       removeEquipment(eq);
     }
 
-    // 4) pose l'équipement
+    // 4) places the equipment
     Position pos = new Position(row, col);
     placeEquipment(equipment, pos);
     positions.put(equipment, pos);
@@ -332,6 +343,7 @@ public final class Backpack {
   }
 
   public boolean payGold(int amount) {
+    // attempts to pay a gold amount using gold items in the backpack
     if (amount <= 0)
       return true;
     int current = getGoldAmount();
@@ -339,7 +351,7 @@ public final class Backpack {
       return false;
 
     Equipment goldEq = findGoldEquipment();
-    // Should not be null if current >= amount > 0
+    // should not be null if current >= amount > 0
     if (goldEq != null && goldEq.item() instanceof backpackhero.model.item.Gold) {
       int newAmount = current - amount;
       if (newAmount == 0) {

@@ -9,6 +9,7 @@ public record Position(int row, int col) {
     }
 
     public Position moved(Direction dir) {
+        // returns a new position moved in the given direction
         return new Position(row + dir.rowOffset(), col + dir.colOffset());
     }
 }

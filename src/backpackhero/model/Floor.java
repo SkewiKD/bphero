@@ -4,13 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Représente un étage du donjon (grille de salles).
+ * represents a dungeon floor (room grid).
  * <p>
- * La génération est procédurale (Random Walk) :
- * 1. On part d'une salle centrale.
- * 2. On "pousse" des couloirs aléatoirement jusqu'à avoir assez de salles.
- * 3. On ajoute des portes supplémentaires (boucles).
- * 4. On assigne les types de salles (Ennemi, Trésor, etc.).
+ * procedural generation (random walk):
+ * 1. starts from a central room.
+ * 2. "pushes" corridors randomly until enough rooms.
+ * 3. adds extra doors (loops).
+ * 4. assigns room types (enemy, treasure, etc.).
  */
 public class Floor {
     private static final int MAX_ROWS = 5;
@@ -22,16 +22,17 @@ public class Floor {
     private int floorNumber;
 
     /**
-     * Crée un nouvel étage.
+     * creates a new floor.
      * 
-     * @param floorNumber Le numéro de l'étage (1, 2, ...).
+     * @param floorNumber the floor number (1, 2, ...).
      */
     /**
-     * Crée un nouvel étage.
+     * creates a new floor.
      * 
-     * @param floorNumber Le numéro de l'étage (1, 2, ...).
+     * @param floorNumber the floor number (1, 2, ...).
      */
     public Floor(int floorNumber) {
+        // initializes the floor grid and generates the layout
         this.floorNumber = floorNumber;
         grid = new Room[MAX_ROWS][MAX_COLS];
         rooms = new ArrayList<>();
@@ -39,6 +40,7 @@ public class Floor {
     }
 
     private void generateHardcodedFloor(int floorNumber) {
+        // selects a floor layout based on the floor number
         int layout = (floorNumber - 1) % 3 + 1;
         switch (layout) {
             case 1:
@@ -57,7 +59,7 @@ public class Floor {
     }
 
     private void generateFloor1() {
-        // Floor 1: Linear path
+        // floor 1: linear path
         createRoom(RoomType.CORRIDOR, 2, 1);
         currentRoom = grid[2][1];
         currentRoom.setVisited(true);
@@ -134,6 +136,7 @@ public class Floor {
     }
 
     private void connectFloor3Cross() {
+        // connects rooms in a cross pattern for floor 3
         connectRooms(grid[2][5], grid[1][5]);
         connectRooms(grid[1][5], grid[0][5]);
         connectRooms(grid[2][5], grid[3][5]);
@@ -145,6 +148,7 @@ public class Floor {
     }
 
     private void createRoom(RoomType type, int r, int c) {
+        // creates a room at the specified position
         Room room = new Room(type, new Position(r, c));
         room.setDoors(false, false, false, false);
         grid[r][c] = room;
@@ -158,8 +162,9 @@ public class Floor {
     }
 
     private void initTreasureInventory(Room room) {
+        // populates treasure room with a random item
         var list = new ArrayList<backpackhero.model.item.Equipment>();
-        // Get 1 random item from LootTable
+        // get 1 random item from LootTable
         List<backpackhero.model.item.Item> items = LootTable.offer(1);
         if (!items.isEmpty()) {
             list.add(new backpackhero.model.item.Equipment(items.get(0), 0));
@@ -168,8 +173,9 @@ public class Floor {
     }
 
     private void initMerchantInventory(Room room) {
+        // populates merchant shop with specific items
         var list = new ArrayList<backpackhero.model.item.Equipment>();
-        // Add some random items
+        // add some random items
         list.add(new backpackhero.model.item.Equipment(new backpackhero.model.item.Sword("Iron Sword", 10, 1), 0));
         list.add(new backpackhero.model.item.Equipment(new backpackhero.model.item.Shield("Iron Shield", 8, 1), 0));
         list.add(
@@ -180,6 +186,7 @@ public class Floor {
     }
 
     private void connectRooms(Room r1, Room r2) {
+        // creates a two-way door connection between adjacent rooms
         Direction dir = getDirection(r1.getPosition(), r2.getPosition());
         if (dir != null) {
             r1.setDoor(dir, true);
@@ -201,12 +208,14 @@ public class Floor {
     }
 
     /**
-     * Vérifie si le déplacement vers (targetRow, targetCol) est possible.
-     * Utilise un BFS pour trouver un chemin passant uniquement par des couloirs.
+     * checks if movement to (targetRow, targetCol) is possible.
+     * uses a bfs to find a path passing only through corridors.
      * 
-     * @return true si la case est valide, contient une salle, et est accessible.
+     * @return true if the cell is valid, contains a room, and is accessible.
      */
     public boolean canMoveTo(int targetRow, int targetCol) {
+        // checks if movement to (targetRow, targetCol) is possible.
+        // uses a bfs to find a path passing only through corridors.
         Position targetPos = new Position(targetRow, targetCol);
         if (!isValid(targetPos))
             return false;
@@ -221,6 +230,7 @@ public class Floor {
     }
 
     private boolean isPathPossible(Room start, Room end) {
+        // BFS to check connectivity through corridors
         java.util.Queue<Room> queue = new java.util.LinkedList<>();
         java.util.Set<Room> visited = new java.util.HashSet<>();
 
@@ -267,8 +277,8 @@ public class Floor {
     }
 
     /**
-     * Déplace le joueur vers la salle (row, col) si possible.
-     * Marque la salle comme visitée.
+     * moves the player to room (row, col) if possible.
+     * marks the room as visited.
      */
     public boolean moveToRoom(int row, int col) {
         if (canMoveTo(row, col)) {
@@ -292,11 +302,12 @@ public class Floor {
     }
 
     public void clearCurrentRoom() {
+        // replaces the current room with a visited corridor
         if (currentRoom == null)
             return;
         Room old = currentRoom;
         Room newRoom = new Room(RoomType.CORRIDOR, old.getPosition());
-        // Preserve doors
+        // preserve doors
         for (Direction dir : Direction.values()) {
             newRoom.setDoor(dir, old.hasDoor(dir));
         }

@@ -25,7 +25,7 @@ public record Sword(String name, int damage, int energyCost) implements Item {
 
     @Override
     public Shape getShape() {
-        // Sword is 1×3 (vertical)
+        // returns the shape of the sword (1x3 vertical)
         return new Shape(1, 3, new boolean[][] {
                 { true },
                 { true },
@@ -54,6 +54,7 @@ public record Sword(String name, int damage, int energyCost) implements Item {
      * @return base damage
      */
     public int damage() {
+        // returns the damage value
         return damage;
     }
 }

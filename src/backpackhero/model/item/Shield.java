@@ -23,6 +23,7 @@ public record Shield(String name, int defense, int energyCost) implements Item {
 
     @Override
     public Shape getShape() {
+        // returns the shape of the shield
         return new Shape(2, 2, new boolean[][] {
                 { true, true },
                 { true, true }

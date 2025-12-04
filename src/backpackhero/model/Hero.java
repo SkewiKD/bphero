@@ -21,7 +21,7 @@ public final class Hero {
   public Hero() {
   }
 
-  // --- Accesseurs essentiels ---
+  // --- essential accessors ---
   public int hp() {
     return hp;
   }
@@ -38,20 +38,21 @@ public final class Hero {
     return hp > 0;
   }
 
-  // --- Cycle de tour ---
+  // --- turn cycle ---
   public void resetHeroTurn() {
+    // resets hero stats for the new turn
     energy = BASE_ENERGY;
     protection = 0;
   }
 
-  // --- Défense / Dégâts ---
-  // --- Helper Validation ---
+  // --- defense / damage ---
+  // --- helper validation ---
   private void checkPositive(int amount, String name) {
     if (amount < 0)
       throw new IllegalArgumentException(name + " < 0");
   }
 
-  // --- Défense / Dégâts ---
+  // --- defense / damage ---
   public void addProtection(int amount) {
     checkPositive(amount, "protection");
     if (amount == 0)
@@ -64,6 +65,7 @@ public final class Hero {
   }
 
   public void takeDamage(int dmg) {
+    // applies damage to the hero
     checkPositive(dmg, "dmg");
     if (dmg == 0)
       return;
@@ -73,14 +75,16 @@ public final class Hero {
   }
 
   public void heal(int amount) {
+    // restores hero health
     checkPositive(amount, "heal");
     if (amount == 0)
       return;
     hp = Math.min(MAX_HP, hp + amount);
   }
 
-  // --- Énergie ---
+  // --- energy ---
   public boolean spendEnergy(int cost) {
+    // consumes energy if sufficient
     checkPositive(cost, "energy cost");
     if (energy < cost)
       return false;
@@ -88,8 +92,9 @@ public final class Hero {
     return true;
   }
 
-  // --- Mana ---
+  // --- mana ---
   public boolean spendMana(int cost) {
+    // consumes mana if sufficient
     checkPositive(cost, "mana cost");
     if (mana < cost)
       return false;
@@ -108,8 +113,9 @@ public final class Hero {
     mana = maxMana;
   }
 
-  // --- Or ---
+  // --- gold ---
   public void addGold(int amount) {
+    // adds gold to the hero
     checkPositive(amount, "gold gain");
     if (amount == 0)
       return;
@@ -117,6 +123,7 @@ public final class Hero {
   }
 
   public boolean spendGold(int amount) {
+    // spends gold if sufficient
     checkPositive(amount, "gold cost");
     if (gold < amount)
       return false;
@@ -138,8 +145,9 @@ public final class Hero {
     return false;
   }
 
-  // --- XP / Level-up ---
+  // --- xp / level-up ---
   public void addExperience(int xp) {
+    // adds experience and handles level up
     checkPositive(xp, "xp");
     if (xp == 0)
       return;
@@ -147,12 +155,12 @@ public final class Hero {
     while (experience >= level * 10) {
       experience -= level * 10;
       level++;
-      // Gain 3 or 4 expansion points
+      // gain 3 or 4 expansion points
       expansionPoints += 3 + Randoms.nextInt(2);
     }
   }
 
-  // --- Curses ---
+  // --- curses ---
   public void resetCurseRefusals() {
     curseRefusals = 0;
   }
@@ -166,7 +174,7 @@ public final class Hero {
     takeDamage(dmg);
   }
 
-  // --- Getters utiles ---
+  // --- useful getters ---
   public int level() {
     return level;
   }

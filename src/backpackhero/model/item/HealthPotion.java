@@ -20,7 +20,7 @@ public record HealthPotion(String name, int healAmount) implements Item {
 
     @Override
     public Shape getShape() {
-        // Potion is 1x1
+        // returns the shape of the potion (1x1)
         return new Shape(1, 1, new boolean[][] {
                 { true }
         });
@@ -42,6 +42,7 @@ public record HealthPotion(String name, int healAmount) implements Item {
     }
 
     public int healAmount() {
+        // returns the amount of health restored
         return healAmount;
     }
 }

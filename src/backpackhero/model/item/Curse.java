@@ -3,7 +3,7 @@ package backpackhero.model.item;
 import backpackhero.model.Shape;
 
 /**
- * Curse given by enemies that takes backpack space and decreases player's
+ * curse given by enemies that takes backpack space and decreases player's
  * statistics.
  */
 public record Curse(Shape curseShape) implements Item {

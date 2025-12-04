@@ -23,52 +23,62 @@ import java.awt.geom.Rectangle2D;
 public class FloorDemoApp {
 
     public static void main(String[] args) {
-
+        // entry point: starts the application with a black background
         Application.run(Color.BLACK, FloorDemoApp::floorGame);
     }
 
     private static Hero initHero() {
+        // creates the hero and initializes their backpack
         var hero = new Hero();
         var backpack = new Backpack();
         hero.setBackpack(backpack);
 
-        // items de départ
+        // starting items
         backpack.addEquipment(new Equipment(new Shield("Wooden Shield", 5, 1), 0), 0, 0);
         backpack.addEquipment(new Equipment(new Sword("Wooden Sword", 7, 1), 0), 0, 2);
         backpack.addEquipment(new Equipment(new ManaStone(3), 0), 2, 0);
         backpack.addEquipment(new Equipment(new Gold(10), 0), 2, 1);
         backpack.addEquipment(new Equipment(new Gold(20), 0), 2, 1);
-        backpack.applyPassivesTo(hero);
+        backpack.applyPassivesTo(hero); // updates stats based on items
         return hero;
 
     }
 
     private static void floorGame(ApplicationContext context) {
+        // main game loop managing floors
         var screenInfo = context.getScreenInfo();
         var margin = 50;
         var availW = screenInfo.width() - 2 * margin;
         var availH = screenInfo.height() - 2 * margin;
 
         var hero = initHero();
-
         int floorLevel = 1;
         while (true) {
+            // play the current floor
             if (!playFloor(context, hero, floorLevel, margin, availW, availH)) {
-                // soit Q, soit mort
                 IO.println("Thank you for playing!");
                 context.dispose();
                 return;
             }
             floorLevel++;
-            if (floorLevel > 3) {
-                IO.println("Congratulations! You have finished the game!");
-                context.dispose();
+            // check if game is won
+            if (checkVictory(floorLevel, context)) {
                 return;
             }
         }
     }
 
+    private static boolean checkVictory(int floorLevel, ApplicationContext context) {
+        if (floorLevel > 3) {
+            IO.println("Congratulations! You have finished the game!");
+            context.dispose();
+            return true;
+        }
+        return false;
+    }
+
     private static boolean playFloor(ApplicationContext context, Hero hero, int level, int margin, int w, int h) {
+        // initializes a new floor and handles the loop for that floor
         var floor = new Floor(level);
         var view = FloorView.initFloorGraphics(margin, margin, w, h, floor);
         FloorView.draw(context, floor, view);
@@ -84,6 +94,7 @@ public class FloorDemoApp {
     }
 
     private static Result gameLoop(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
+        // handles events for the floor view
         var event = context.pollOrWaitEvent(10);
         if (event == null)
             return Result.CONTINUE;
@@ -122,12 +133,14 @@ public class FloorDemoApp {
         var screenInfo = context.getScreenInfo();
         var invBtn = FloorView.getInventoryButton(screenInfo.width(), screenInfo.height());
 
+        // check inventory button click
         if (invBtn.contains(location.x(), location.y())) {
             InventoryView.openInventory(context, hero);
             FloorView.draw(context, floor, view);
             return Result.CONTINUE;
         }
 
+        // check room click for movement
         try {
             int row = view.rowFromY(location.y());
             int col = view.columnFromX(location.x());
@@ -143,8 +156,12 @@ public class FloorDemoApp {
             return Result.CONTINUE;
 
         FloorView.draw(context, floor, view);
-        var type = floor.getCurrentRoom().getType();
+        return handleRoomType(context, floor, view, hero);
+    }
 
+    private static Result handleRoomType(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
+        // triggers events based on room type
+        var type = floor.getCurrentRoom().getType();
         if (type == RoomType.ENEMY)
             return handleCombat(context, floor, view, hero);
         if (type == RoomType.HEALER)
@@ -155,7 +172,6 @@ public class FloorDemoApp {
             return handleTreasure(context, floor, view, hero);
         if (type == RoomType.EXIT)
             return Result.NEXT_FLOOR;
-
         return Result.CONTINUE;
     }
 
@@ -187,6 +203,7 @@ public class FloorDemoApp {
     }
 
     private static Result handleCombat(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
+        // starts combat with a ratwolf
         var enemy = Ratwolf.spawn();
         var combat = new Combat(hero, enemy);
 
@@ -204,6 +221,7 @@ public class FloorDemoApp {
     }
 
     private static Result handlePostCombat(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
+        // handles level up and clears the room
         if (hero.getExpansionPoints() > 0) {
             if (!handleLevelUp(context, hero)) {
                 return Result.QUIT;
@@ -215,6 +233,7 @@ public class FloorDemoApp {
     }
 
     private static boolean handleLevelUp(ApplicationContext context, Hero hero) {
+        // loop for spending expansion points
         var screenInfo = context.getScreenInfo();
         int bpHeight = (int) (Math.min(screenInfo.width(), screenInfo.height()) * 0.5);
         int bpWidth = BackpackView.initBackpackGraphics(0, 0, bpHeight, hero.backpack()).width();

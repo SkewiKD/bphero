@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A room in the dungeon.
+ * a room in the dungeon.
  */
 public class Room {
     private RoomType type;
@@ -13,18 +13,20 @@ public class Room {
     private boolean visited;
     private Position position;
 
-    // Doors: up, down, left, right
+    // doors: up, down, left, right
     private boolean[] doors;
 
     public Room(RoomType type, Position position) {
+        // initializes a room with type and position
         this.type = type;
         this.position = position;
         enemies = new ArrayList<>();
         visited = false;
-        doors = new boolean[4]; // Default: all closed
+        doors = new boolean[4]; // default: all closed
     }
 
     public void setDoors(boolean up, boolean down, boolean left, boolean right) {
+        // sets the state of all four doors
         doors[Direction.UP.ordinal()] = up;
         doors[Direction.DOWN.ordinal()] = down;
         doors[Direction.LEFT.ordinal()] = left;
@@ -32,12 +34,14 @@ public class Room {
     }
 
     public void setDoor(Direction dir, boolean open) {
+        // sets the state of a specific door
         if (dir != null) {
             doors[dir.ordinal()] = open;
         }
     }
 
     public boolean hasDoor(Direction dir) {
+        // checks if a specific door is open
         if (dir == null)
             return false;
         return doors[dir.ordinal()];

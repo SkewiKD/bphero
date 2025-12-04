@@ -17,7 +17,7 @@ public final class Combat {
     hero.resetHeroTurn();
     hero.refillMana();
     enemy.resetProtection();
-    enemy.planNextAction(); // Initial telegraph
+    enemy.planNextAction(); // initial telegraph
   }
 
   public Hero hero() {
@@ -29,11 +29,12 @@ public final class Combat {
   }
 
   /**
-   * Point d'entrée UNIQUE pour infliger des dégâts côté héros (items,
-   * attaques...).
-   * Attribue l'XP si l'ennemi meurt. Ne dépense aucune ressource.
+   * unique entry point to deal damage from hero side (items,
+   * attacks...).
+   * awards xp if the enemy dies. spends no resources.
    */
   public void heroDealDamage(int dmg) {
+    // deals damage from hero to enemy
     if (dmg < 0)
       throw new IllegalArgumentException("dmg < 0");
     if (dmg == 0 || !enemy.isAlive())
@@ -44,18 +45,19 @@ public final class Combat {
     }
   }
 
-  /** Fin de tour héros → l'ennemi joue son intention, puis nouveau tour héros. */
+  /** end of hero turn -> enemy plays intent, then new hero turn. */
   public Curse endHeroTurnAndPlayEnemy() {
+    // ends hero turn and executes enemy action
     if (!enemy.isAlive())
-      return null; // ennemi mort : ne joue pas
+      return null; // enemy dead: does not play
 
-    // 1. L'ennemi exécute l'action prévue
+    // 1. enemy executes planned action
     var curse = enemy.executeAction(hero);
 
-    // 2. Il prépare son intention pour le PROCHAIN tour
+    // 2. prepares intent for next turn
     enemy.planNextAction();
 
-    // 3. Reset du héros (énergie, protection...)
+    // 3. hero reset (energy, protection...)
     hero.resetHeroTurn();
 
     return curse;

@@ -13,16 +13,16 @@ import backpackhero.model.item.ManaStone;
 import backpackhero.model.item.Shield;
 import backpackhero.model.item.Sword;
 
-/** Tirage d’items après combat / coffre. */
+/** item draw after combat / chest. */
 public final class LootTable {
   private LootTable() {
   }
 
-  // Une entrée de la table de loot : l'objet (immutable) + un poids
+  // a loot table entry: the item (immutable) + a weight
   private record LootEntry(Item item, int weight) {
   }
 
-  // La liste des objets possibles avec leurs poids
+  // the list of possible items with their weights
   private static final List<LootEntry> ENTRIES = List.of(
       new LootEntry(new Sword("Wooden Sword", 6, 1), 3),
       new LootEntry(new Sword("Iron Sword", 10, 1), 2),
@@ -35,18 +35,19 @@ public final class LootTable {
       new LootEntry(new HealthPotion("Small Potion", 15), 3),
       new LootEntry(new Gold(5), 4));
 
-  /** Offre 'count' items tirés au hasard (doublons possibles). */
+  /** offers 'count' items drawn randomly (duplicates possible). */
   public static List<Item> offer(int count) {
+    // returns a list of random items
     if (count <= 0)
       count = 1;
     List<Item> out = new ArrayList<>(count);
 
-    // On prépare le tableau de poids pour Randoms.pickWeightedIndex
+    // we prepare the weight array for Randoms.pickWeightedIndex
     int[] weights = ENTRIES.stream().mapToInt(LootEntry::weight).toArray();
 
     for (int i = 0; i < count; i++) {
       int idx = Randoms.pickWeightedIndex(weights);
-      // Les items sont des records (immutables), on peut partager la même instance
+      // items are records (immutable), we can share the same instance
       out.add(ENTRIES.get(idx).item());
     }
     return out;

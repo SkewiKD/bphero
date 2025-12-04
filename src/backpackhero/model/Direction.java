@@ -18,14 +18,17 @@ public enum Direction {
     }
 
     public int rowOffset() {
+        // returns the row offset
         return rowOffset;
     }
 
     public int colOffset() {
+        // returns the column offset
         return colOffset;
-    } 
+    }
 
     public Direction opposite() {
+        // returns the opposite direction
         return switch (this) {
             case UP -> DOWN;
             case DOWN -> UP;

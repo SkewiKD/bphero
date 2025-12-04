@@ -25,20 +25,20 @@ public sealed interface Item
   String getName();
 
   /**
-   * Indique si l'item peut être pivoté.
-   * Par défaut true, sauf pour les malédictions.
+   * indicates if the item can be rotated.
+   * default true, except for curses.
    */
   default boolean canRotate() {
     return true;
   }
 
   /**
-   * Usage par défaut d’un item.
-   * - Détermine l’effet selon le type concret (pattern switch JDK 25)
-   * - Vérifie et paie les coûts (énergie/mana) via Hero
-   * - Applique l’effet : dégâts via Combat.heroDealDamage(...), block via
+   * default usage of an item.
+   * - determines effect by concrete type (pattern switch JDK 25)
+   * - checks and pays costs (energy/mana) via Hero
+   * - applies effect: damage via Combat.heroDealDamage(...), block via
    * Hero.addProtection(...)
-   * Retourne true si un effet a été appliqué.
+   * returns true if an effect was applied.
    */
   default boolean use(Combat combat, Hero hero) {
     Objects.requireNonNull(combat, "combat");
@@ -50,7 +50,7 @@ public sealed interface Item
     int damage = 0;
     int block = 0;
 
-    // Effet actif selon le type (exhaustif grâce à `sealed`)
+    // active effect by type (exhaustive thanks to `sealed`)
     switch (this) {
       case Sword s -> damage = s.damage();
       case Shield sh -> block = sh.defense();
@@ -63,7 +63,7 @@ public sealed interface Item
       }
       case HealthPotion hp -> {
         hero.heal(hp.healAmount());
-        return true; // Consumed
+        return true; // consumed
       }
       case ManaStone _,Armor _,Gold _,Curse _ -> {
         return false;
@@ -78,21 +78,21 @@ public sealed interface Item
     if (mCost < 0)
       throw new IllegalStateException("mana cost < 0 for item " + getName());
 
-    // Ressources suffisantes ?
+    // sufficient resources?
     if (eCost > 0 && hero.energy() < eCost)
       return false;
     if (mCost > 0 && hero.mana() < mCost)
       return false;
 
-    // Paiement (préconditions sur les négatifs déjà gérées côté Hero)
+    // payment (preconditions on negatives already handled in Hero)
     if (eCost > 0 && !hero.spendEnergy(eCost))
       return false;
     if (mCost > 0 && !hero.spendMana(mCost))
       return false;
 
-    // Application
+    // application
     if (damage > 0)
-      combat.heroDealDamage(damage); // attribue l'XP si kill
+      combat.heroDealDamage(damage); // awards xp if kill
     if (block > 0)
       hero.addProtection(block);
 

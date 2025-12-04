@@ -22,6 +22,7 @@ public record MagicStuff(int att, int attBonus, int def, int defBonus, int heal,
 
     @Override
     public Shape getShape() {
+        // returns the shape of the magic staff
         return new Shape(2, 2, new boolean[][] {
                 { true, false },
                 { true, true }
@@ -35,6 +36,7 @@ public record MagicStuff(int att, int attBonus, int def, int defBonus, int heal,
 
     @Override
     public int getManaCost() {
+        // returns the mana cost
         return 2;
     }
 

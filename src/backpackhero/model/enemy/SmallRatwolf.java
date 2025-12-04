@@ -13,6 +13,7 @@ public final class SmallRatwolf {
   }
 
   public static Enemy spawn() {
+    // creates a new instance of this enemy type
     return new Enemy(NAME, MAX_HP, ATK, DEF_BLOCK, XP, ACTION_WEIGHTS);
   }
 }

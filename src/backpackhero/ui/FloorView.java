@@ -24,6 +24,7 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     public static FloorView initFloorGraphics(int xOrigin, int yOrigin, int maxWidth, int maxHeight, Floor floor) {
+        // initializes the floor graphics
         Objects.requireNonNull(floor);
         int rows = floor.getGrid().length;
         int cols = floor.getGrid()[0].length;
@@ -71,6 +72,7 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     private void drawGrid(Graphics2D g, Floor floor) {
+        // draws the floor grid
         Room[][] grid = floor.getGrid();
         for (int r = 0; r < grid.length; r++) {
             drawRow(g, floor, grid, r);
@@ -78,12 +80,14 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     private void drawRow(Graphics2D g, Floor floor, Room[][] grid, int r) {
+        // draws a row of rooms
         for (int c = 0; c < grid[0].length; c++) {
             drawCell(g, floor, grid[r][c], r, c);
         }
     }
 
     private void drawCell(Graphics2D g, Floor floor, Room room, int r, int c) {
+        // draws a single room cell
         if (room == null)
             return;
 
@@ -95,25 +99,27 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     private void drawRoomShape(Graphics2D g, Room room, int x, int y) {
+        // draws the visual representation of a room
         g.setColor(colorFor(room.getType()));
         int gap = squareSize / 8;
         int innerSize = squareSize - 2 * gap;
 
-        // Center
+        // center
         g.fillRect(x + gap, y + gap, innerSize, innerSize);
 
-        // Connections
+        // connections
         if (room.hasDoor(Direction.UP))
-            g.fillRect(x + gap, y, innerSize, gap); // UP /\
+            g.fillRect(x + gap, y, innerSize, gap); // up /\
         if (room.hasDoor(Direction.DOWN))
-            g.fillRect(x + gap, y + squareSize - gap, innerSize, gap); // DOWN V
+            g.fillRect(x + gap, y + squareSize - gap, innerSize, gap); // down V
         if (room.hasDoor(Direction.LEFT))
-            g.fillRect(x, y + gap, gap, innerSize); // LEFT <--
+            g.fillRect(x, y + gap, gap, innerSize); // left <--
         if (room.hasDoor(Direction.RIGHT))
-            g.fillRect(x + squareSize - gap, y + gap, gap, innerSize); // RIGHT -->
+            g.fillRect(x + squareSize - gap, y + gap, gap, innerSize); // right -->
     }
 
     private void highlightIfCurrent(Graphics2D g, Floor floor, Room room, int x, int y) {
+        // highlights the current room
         if (room == floor.getCurrentRoom()) {
             g.setColor(Color.WHITE);
             g.setStroke(new BasicStroke(2f));
@@ -133,6 +139,7 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     private void draw(Graphics2D g, Floor floor) {
+        // renders the floor view
         g.setColor(BG_COLOR);
         g.fill(new Rectangle2D.Float(0, 0, 3000, 2000));
 
