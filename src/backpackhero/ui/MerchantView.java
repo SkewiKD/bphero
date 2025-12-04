@@ -19,9 +19,6 @@ public class MerchantView {
     private static final Color BG_COLOR = new Color(70, 50, 30); // brownish
     private static final int ITEM_PRICE = 10;
 
-    private record FloatingItem(Equipment equipment, int row, int col) {
-    }
-
     private static final class MerchantState {
         Equipment heldItem;
         boolean heldItemFromShop;
@@ -34,28 +31,22 @@ public class MerchantView {
     }
 
     public static Result merchantLoop(ApplicationContext context, Hero hero, Room room) {
-        // main loop for the merchant interface
         var screenInfo = context.getScreenInfo();
-        BackpackView bpView = createBackpackView(screenInfo.width(), screenInfo.height(), hero);
+        BackpackView bpView = ViewUtils.createCenteredBackpackView(
+                screenInfo.width(), screenInfo.height(), hero.backpack(), 0.45, 20);
+
         MerchantState state = new MerchantState();
         List<Equipment> shopInventory = room.getShopInventory();
 
         while (true) {
-            renderMerchant(context, hero, shopInventory, state, bpView, screenInfo.width(), screenInfo.height());
-            Result res = handleInput(context, hero, shopInventory, state, bpView, screenInfo.width(),
-                    screenInfo.height());
-            if (res != null)
+            renderMerchant(context, hero, shopInventory, state, bpView,
+                    screenInfo.width(), screenInfo.height());
+            Result res = handleInput(context, hero, shopInventory, state, bpView,
+                    screenInfo.width(), screenInfo.height());
+            if (res != null) {
                 return res;
+            }
         }
-    }
-
-    private static BackpackView createBackpackView(int width, int height, Hero hero) {
-        int bpHeight = (int) (Math.min(width, height) * 0.45);
-        var tempView = BackpackView.initBackpackGraphics(0, 0, bpHeight, hero.backpack());
-        int bpWidth = tempView.width();
-        int bpX = (width - bpWidth) / 2;
-        int bpY = height - bpHeight - 20;
-        return BackpackView.initBackpackGraphics(bpX, bpY, bpHeight, hero.backpack());
     }
 
     private static Rectangle2D.Float getLeaveButton(int width, int height) {
@@ -74,8 +65,14 @@ public class MerchantView {
         return new Rectangle2D.Float(width - 120, height - 160, 100, 40);
     }
 
-    private static Result handleInput(ApplicationContext context, Hero hero, List<Equipment> shopInventory,
-            MerchantState state, BackpackView bpView, int width, int height) {
+    // ---------------------------------------------------------------------------
+    // Input
+    // ---------------------------------------------------------------------------
+
+    private static Result handleInput(ApplicationContext context, Hero hero,
+            List<Equipment> shopInventory,
+            MerchantState state, BackpackView bpView,
+            int width, int height) {
         var event = context.pollOrWaitEvent(10);
         if (event == null)
             return null;
@@ -89,72 +86,88 @@ public class MerchantView {
         return null;
     }
 
-    private static Result handlePointer(Hero hero, List<Equipment> shopInventory, MerchantState state,
-            BackpackView bpView, int width, int height, PointerEvent pe) {
+    private static Result handlePointer(Hero hero, List<Equipment> shopInventory,
+            MerchantState state, BackpackView bpView,
+            int width, int height, PointerEvent pe) {
         state.pointerX = pe.location().x();
         state.pointerY = pe.location().y();
+
         if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
             return handleClick(hero, shopInventory, state, bpView, width, height, pe);
         }
         return null;
     }
 
-    private static Result handleKeyboard(KeyboardEvent ke, Hero hero, List<Equipment> shopInventory,
+    private static Result handleKeyboard(KeyboardEvent ke, Hero hero,
+            List<Equipment> shopInventory,
             MerchantState state) {
         if (ke.action() != KeyboardEvent.Action.KEY_PRESSED)
             return null;
+
         if (ke.key() == KeyboardEvent.Key.Q) {
             cancelHeldItem(hero, shopInventory, state);
             return Result.QUIT;
         }
-        if (ke.key() == KeyboardEvent.Key.R)
+        if (ke.key() == KeyboardEvent.Key.R) {
             rotateHeldItem(state);
-        if (ke.key() == KeyboardEvent.Key.D)
+        }
+        if (ke.key() == KeyboardEvent.Key.D) {
             trashHeldItem(state);
+        }
         return null;
     }
 
-    private static Result handleClick(Hero hero, List<Equipment> shopInventory, MerchantState state,
-            BackpackView bpView,
+    private static Result handleClick(Hero hero, List<Equipment> shopInventory,
+            MerchantState state, BackpackView bpView,
             int width, int height, PointerEvent pe) {
         int x = pe.location().x();
         int y = pe.location().y();
 
+        // Boutons (Leave / Rotate / Trash)
         Result btnRes = handleButtons(hero, shopInventory, state, width, height, x, y);
         if (btnRes != null || getRotateButton(width, height).contains(x, y)
-                || getTrashButton(width, height).contains(x, y))
+                || getTrashButton(width, height).contains(x, y)) {
             return btnRes;
+        }
 
+        // Interaction boutique / sac
         return handleShopInteraction(hero, shopInventory, state, bpView, width, height, x, y);
     }
 
-    private static Result handleButtons(Hero hero, List<Equipment> shopInventory, MerchantState state, int w, int h,
+    private static Result handleButtons(Hero hero, List<Equipment> shopInventory,
+            MerchantState state, int w, int h,
             int x, int y) {
-        // handles button clicks (leave, rotate, trash)
         if (getLeaveButton(w, h).contains(x, y)) {
+            // On annule ce qui est en main (refund ou retour sac),
+            // puis on revalide les flottants. On ne quitte que si tout est nettoyé.
             cancelHeldItem(hero, shopInventory, state);
-            return Result.CONTINUE;
+            ViewUtils.revalidateFloatingItems(hero.backpack(), state.floatingItems);
+            if (state.heldItem == null && state.floatingItems.isEmpty()) {
+                return Result.CONTINUE;
+            }
+            return null;
         }
-        if (getRotateButton(w, h).contains(x, y))
+        if (getRotateButton(w, h).contains(x, y)) {
             rotateHeldItem(state);
-        if (getTrashButton(w, h).contains(x, y))
+        }
+        if (getTrashButton(w, h).contains(x, y)) {
             trashHeldItem(state);
+        }
         return null;
     }
 
-    private static Result handleShopInteraction(Hero hero, List<Equipment> shopInventory, MerchantState state,
-            BackpackView bpView, int w, int h, int x, int y) {
-        // handles buying or interacting with items
+    private static Result handleShopInteraction(Hero hero, List<Equipment> shopInventory,
+            MerchantState state, BackpackView bpView,
+            int w, int height, int x, int y) {
         if (state.heldItem == null) {
             return tryPickUpOrBuy(hero, shopInventory, state, bpView, w, x, y);
-        } else {
-            return tryPlaceOrCancel(hero, shopInventory, state, bpView, x, y);
         }
+        return tryPlaceOrCancel(hero, shopInventory, state, bpView, x, y);
     }
 
-    private static Result tryPickUpOrBuy(Hero hero, List<Equipment> shopInventory, MerchantState state,
-            BackpackView bpView, int w, int x, int y) {
-        // attempts to buy from shop or pick up from backpack
+    private static Result tryPickUpOrBuy(Hero hero, List<Equipment> shopInventory,
+            MerchantState state, BackpackView bpView,
+            int w, int x, int y) {
         if (tryBuyFromShop(hero, shopInventory, state, w, x, y))
             return null;
         if (tryPickUpFromBackpack(state, bpView, hero.backpack(), x, y))
@@ -164,9 +177,30 @@ public class MerchantView {
         return null;
     }
 
-    private static boolean tryBuyFromShop(Hero hero, List<Equipment> shopInventory, MerchantState state, int w, int x,
-            int y) {
-        // checks if click is on a shop item and buys it if affordable
+    private static Result tryPlaceOrCancel(Hero hero, List<Equipment> shopInventory,
+            MerchantState state, BackpackView bpView,
+            int x, int y) {
+        // Si on relâche au-dessus de la zone du shop (au-dessus du sac), on annule
+        if (y < bpView.yOrigin() - 20) {
+            cancelHeldItem(hero, shopInventory, state);
+            return null;
+        }
+
+        boolean dropped = ViewUtils.tryDrop(bpView, hero.backpack(), state.heldItem,
+                x, y, state.floatingItems);
+        if (dropped) {
+            state.heldItem = null;
+        }
+        ViewUtils.revalidateFloatingItems(hero.backpack(), state.floatingItems);
+        return null;
+    }
+
+    // ---------------------------------------------------------------------------
+    // Logique métier (achat / annulation / rotation / trash)
+    // ---------------------------------------------------------------------------
+
+    private static boolean tryBuyFromShop(Hero hero, List<Equipment> shopInventory,
+            MerchantState state, int w, int x, int y) {
         int shopStartX = (w - (shopInventory.size() * 150)) / 2;
         int shopStartY = 100;
         for (int i = 0; i < shopInventory.size(); i++) {
@@ -181,21 +215,6 @@ public class MerchantView {
         return false;
     }
 
-    private static Result tryPlaceOrCancel(Hero hero, List<Equipment> shopInventory, MerchantState state,
-            BackpackView bpView, int x, int y) {
-        // attempts to place held item or cancel transaction
-        if (y < bpView.yOrigin() - 20) {
-            cancelHeldItem(hero, shopInventory, state);
-            return null;
-        }
-        boolean dropped = tryDrop(bpView, hero.backpack(), state.heldItem, x, y, state.floatingItems);
-        if (dropped) {
-            state.heldItem = null;
-        }
-        revalidateFloatingItems(hero.backpack(), state.floatingItems);
-        return null;
-    }
-
     private static void rotateHeldItem(MerchantState state) {
         if (state.heldItem != null && state.heldItem.item().canRotate()) {
             state.heldItem = state.heldItem.rotate();
@@ -208,139 +227,99 @@ public class MerchantView {
         }
     }
 
-    private static void cancelHeldItem(Hero hero, List<Equipment> shopInventory, MerchantState state) {
-        // returns item to shop (refund) or backpack
+    private static void cancelHeldItem(Hero hero, List<Equipment> shopInventory,
+            MerchantState state) {
         if (state.heldItem == null)
             return;
 
         if (state.heldItemFromShop) {
+            // Refund or + retour en shop
             hero.backpack().collectGold(ITEM_PRICE);
             shopInventory.add(state.heldItem);
         } else {
-            returnToOriginalPos(hero, state);
+            // Item venant du sac : on essaie de le remettre à sa position d’origine
+            if (hero.backpack().canPlaceEquipment(state.heldItem, state.originalRow, state.originalCol)) {
+                hero.backpack().addEquipment(state.heldItem, state.originalRow, state.originalCol);
+            } else {
+                state.floatingItems.add(
+                        new FloatingItem(state.heldItem, state.originalRow, state.originalCol));
+            }
         }
         state.heldItem = null;
     }
 
-    private static void returnToOriginalPos(Hero hero, MerchantState state) {
-        if (hero.backpack().canPlaceEquipment(state.heldItem, state.originalRow, state.originalCol)) {
-            hero.backpack().addEquipment(state.heldItem, state.originalRow, state.originalCol);
-        } else {
-            state.floatingItems.add(new FloatingItem(state.heldItem, state.originalRow, state.originalCol));
-        }
-    }
+    // ---------------------------------------------------------------------------
+    // Logique backpack (pickup / floating)
+    // ---------------------------------------------------------------------------
 
-    // --- backpack logic ---
-
-    private static boolean tryPickUpFromBackpack(MerchantState state, BackpackView bpView, Backpack backpack, int x,
-            int y) {
+    private static boolean tryPickUpFromBackpack(MerchantState state, BackpackView bpView,
+            Backpack backpack, int x, int y) {
         try {
             int row = bpView.rowFromY(y);
             int col = bpView.columnFromX(x);
             Equipment eq = backpack.equipmentAt(row, col);
             if (eq != null) {
-                setHeldItemFromBackpack(state, backpack, eq);
+                var pos = backpack.getPosition(eq);
+                state.originalRow = pos.row();
+                state.originalCol = pos.col();
+                state.heldItemFromShop = false;
+                backpack.removeEquipment(eq);
+                state.heldItem = eq;
                 return true;
             }
         } catch (IllegalArgumentException e) {
+            // hors sac
         }
         return false;
     }
 
-    private static void setHeldItemFromBackpack(MerchantState state, Backpack backpack, Equipment eq) {
-        var pos = backpack.getPosition(eq);
-        state.originalRow = pos.row();
-        state.originalCol = pos.col();
-        state.heldItemFromShop = false;
-        backpack.removeEquipment(eq);
-        state.heldItem = eq;
-    }
-
-    private static boolean tryPickUpFloating(MerchantState state, BackpackView bpView, int x, int y) {
+    private static boolean tryPickUpFloating(MerchantState state, BackpackView bpView,
+            int x, int y) {
         try {
             int row = bpView.rowFromY(y);
             int col = bpView.columnFromX(x);
-            return checkFloatingItems(state, row, col);
-        } catch (IllegalArgumentException e) {
-        }
-        return false;
-    }
-
-    private static boolean checkFloatingItems(MerchantState state, int row, int col) {
-        for (int i = 0; i < state.floatingItems.size(); i++) {
-            FloatingItem fi = state.floatingItems.get(i);
-            if (isClickOnFloatingItem(fi, row, col)) {
-                pickUpFloatingItem(state, i, fi);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static void pickUpFloatingItem(MerchantState state, int index, FloatingItem fi) {
-        state.originalRow = fi.row();
-        state.originalCol = fi.col();
-        state.heldItemFromShop = false;
-        state.floatingItems.remove(index);
-        state.heldItem = fi.equipment();
-    }
-
-    private static boolean isClickOnFloatingItem(FloatingItem fi, int row, int col) {
-        var shape = fi.equipment().getCurrentShape();
-        for (var pos : shape.getOccupiedPositions()) {
-            if (fi.row() + pos.row() == row && fi.col() + pos.col() == col) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean tryDrop(BackpackView bpView, Backpack backpack, Equipment item, int x, int y,
-            List<FloatingItem> floatingItems) {
-        try {
-            int row = bpView.rowFromY(y);
-            int col = bpView.columnFromX(x);
-
-            if (backpack.canPlaceEquipment(item, row, col)) {
-                backpack.addEquipment(item, row, col);
-                return true;
-            }
-            if (isValidGridPos(backpack, row, col)) {
-                floatingItems.add(new FloatingItem(item, row, col));
-                return true;
+            for (int i = 0; i < state.floatingItems.size(); i++) {
+                FloatingItem fi = state.floatingItems.get(i);
+                if (fi.containsClick(row, col)) {
+                    state.originalRow = fi.row();
+                    state.originalCol = fi.col();
+                    state.heldItemFromShop = false;
+                    state.floatingItems.remove(i);
+                    state.heldItem = fi.equipment();
+                    return true;
+                }
             }
         } catch (IllegalArgumentException e) {
+            // hors sac
         }
         return false;
     }
 
-    private static boolean isValidGridPos(Backpack backpack, int row, int col) {
-        return row >= 0 && row < backpack.maxRows() && col >= 0 && col < backpack.maxCols();
-    }
+    // ---------------------------------------------------------------------------
+    // Rendu
+    // ---------------------------------------------------------------------------
 
-    private static void revalidateFloatingItems(Backpack backpack, List<FloatingItem> floatingItems) {
-        for (int i = floatingItems.size() - 1; i >= 0; i--) {
-            FloatingItem fi = floatingItems.get(i);
-            if (backpack.canPlaceEquipment(fi.equipment(), fi.row(), fi.col())) {
-                backpack.addEquipment(fi.equipment(), fi.row(), fi.col());
-                floatingItems.remove(i);
-            }
-        }
-    }
-
-    // --- rendering ---
-
-    private static void renderMerchant(ApplicationContext context, Hero hero, List<Equipment> shopInventory,
-            MerchantState state, BackpackView bpView, int w, int h) {
+    private static void renderMerchant(ApplicationContext context, Hero hero,
+            List<Equipment> shopInventory,
+            MerchantState state, BackpackView bpView,
+            int w, int h) {
         context.renderFrame(g -> {
             drawBackground(g, w, h);
             drawText(g, hero, w);
             drawShopItems(g, shopInventory, w);
             bpView.draw(g, hero.backpack());
-            drawFloatingItems(g, bpView, state.floatingItems);
+
+            // Items flottants
+            for (FloatingItem fi : state.floatingItems) {
+                ViewUtils.drawFloatingItem(g, bpView, fi);
+            }
+
             drawButtons(g, w, h);
+
+            // Item tenu
             if (state.heldItem != null) {
-                drawHeldItem(g, bpView, state.heldItem, state.pointerX, state.pointerY, hero.backpack());
+                drawHeldItem(g, bpView, state.heldItem,
+                        state.pointerX, state.pointerY, hero.backpack());
             }
         });
     }
@@ -352,9 +331,11 @@ public class MerchantView {
 
     private static void drawText(Graphics2D g, Hero hero, int w) {
         g.setColor(Color.WHITE);
-        drawCenteredString(g, "THE MERCHANT", w / 2, 30);
-        drawCenteredString(g, "Your Gold: " + hero.backpack().getGoldAmount(), w / 2, 50);
-        drawCenteredString(g, "Drag items to buy (" + ITEM_PRICE + " Gold). 'D' to Trash.", w / 2, 70);
+        ViewUtils.drawCenteredString(g, "THE MERCHANT", w / 2, 30);
+        ViewUtils.drawCenteredString(g,
+                "Your Gold: " + hero.backpack().getGoldAmount(), w / 2, 50);
+        ViewUtils.drawCenteredString(g,
+                "Drag items to buy (" + ITEM_PRICE + " Gold). 'D' to Trash.", w / 2, 70);
     }
 
     private static void drawShopItems(Graphics2D g, List<Equipment> shopInventory, int w) {
@@ -365,19 +346,14 @@ public class MerchantView {
         }
     }
 
-    private static void drawFloatingItems(Graphics2D g, BackpackView bpView, List<FloatingItem> items) {
-        for (FloatingItem fi : items) {
-            drawFloatingItem(g, bpView, fi);
-        }
-    }
-
     private static void drawButtons(Graphics2D g, int w, int h) {
-        drawButton(g, getLeaveButton(w, h), "Leave");
-        drawButton(g, getRotateButton(w, h), "Rotate (R)");
-        drawButton(g, getTrashButton(w, h), "Trash (D)");
+        ViewUtils.drawButton(g, getLeaveButton(w, h), "Leave");
+        ViewUtils.drawButton(g, getRotateButton(w, h), "Rotate (R)");
+        ViewUtils.drawButton(g, getTrashButton(w, h), "Trash (D)");
     }
 
-    private static void drawShopItem(Graphics2D g, Equipment eq, int startX, int startY, int index) {
+    private static void drawShopItem(Graphics2D g, Equipment eq,
+            int startX, int startY, int index) {
         var bounds = getShopItemBounds(startX, startY, index);
         g.setColor(Color.DARK_GRAY);
         g.fill(bounds);
@@ -397,67 +373,39 @@ public class MerchantView {
         g.fillRect(x, y, 3 * cellSize, 3 * cellSize);
         g.setColor(BackpackView.colorFor(eq.item()));
         for (var pos : shape.getOccupiedPositions()) {
-            g.fillRect(x + pos.col() * cellSize, y + pos.row() * cellSize, cellSize - 2, cellSize - 2);
+            g.fillRect(x + pos.col() * cellSize, y + pos.row() * cellSize,
+                    cellSize - 2, cellSize - 2);
         }
     }
 
-    private static void drawFloatingItem(Graphics2D g, BackpackView bpView, FloatingItem fi) {
-        int drawX = bpView.xFromColumn(fi.col());
-        int drawY = bpView.yFromRow(fi.row());
-        drawItemShape(g, bpView, fi.equipment(), drawX, drawY, false);
-    }
-
-    private static void drawHeldItem(Graphics2D g, BackpackView bpView, Equipment item, int x, int y,
+    private static void drawHeldItem(Graphics2D g, BackpackView bpView,
+            Equipment item, int x, int y,
             Backpack backpack) {
-        boolean valid = isValidDrop(bpView, backpack, item, x, y);
+        int row = -1;
+        int col = -1;
+        boolean valid = false;
+
+        try {
+            row = bpView.rowFromY(y);
+            col = bpView.columnFromX(x);
+            if (ViewUtils.isValidGridPos(backpack, row, col)) {
+                valid = backpack.canPlaceEquipment(item, row, col);
+            } else {
+                row = -1;
+                col = -1;
+            }
+        } catch (IllegalArgumentException e) {
+            // hors sac => prévisualisation libre
+        }
+
         int drawX = x;
         int drawY = y;
-        if (valid) {
-            int row = bpView.rowFromY(y);
-            int col = bpView.columnFromX(x);
+        // Snap sur la grille si on est dans le sac, comme InventoryView
+        if (row != -1 && col != -1) {
             drawX = bpView.xFromColumn(col);
             drawY = bpView.yFromRow(row);
         }
 
-        drawItemShape(g, bpView, item, drawX, drawY, valid);
-    }
-
-    private static boolean isValidDrop(BackpackView bpView, Backpack backpack, Equipment item, int x, int y) {
-        try {
-            int row = bpView.rowFromY(y);
-            int col = bpView.columnFromX(x);
-            return isValidGridPos(backpack, row, col) && backpack.canPlaceEquipment(item, row, col);
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
-    }
-
-    private static void drawItemShape(Graphics2D g, BackpackView bpView, Equipment item, int x, int y, boolean valid) {
-        var occupied = item.getCurrentShape().getOccupiedPositions();
-        int cellSize = bpView.cellSize();
-        Color baseColor = valid ? BackpackView.colorFor(item.item()) : new Color(255, 0, 0, 150);
-
-        for (var rel : occupied) {
-            int cellX = x + rel.col() * cellSize;
-            int cellY = y + rel.row() * cellSize;
-            g.setColor(baseColor);
-            g.fillRect(cellX, cellY, cellSize - 2, cellSize - 2);
-            g.setColor(Color.WHITE);
-            g.drawRect(cellX, cellY, cellSize - 2, cellSize - 2);
-        }
-    }
-
-    private static void drawButton(Graphics2D g, Rectangle2D.Float btn, String text) {
-        g.setColor(Color.LIGHT_GRAY);
-        g.fill(btn);
-        g.setColor(Color.BLACK);
-        g.draw(btn);
-        int textW = g.getFontMetrics().stringWidth(text);
-        g.drawString(text, btn.x + (btn.width - textW) / 2, btn.y + 25);
-    }
-
-    private static void drawCenteredString(Graphics2D g, String text, int x, int y) {
-        int width = g.getFontMetrics().stringWidth(text);
-        g.drawString(text, x - width / 2, y);
+        ViewUtils.drawItemShape(g, bpView, item, drawX, drawY, valid);
     }
 }
