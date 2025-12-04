@@ -128,11 +128,25 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         g.drawString(room.getType().name().substring(0, 1), x + squareSize / 2 - 4, y + squareSize / 2 + 4);
     }
 
+    public static Rectangle2D.Float getInventoryButton(int width, int height) {
+        return new Rectangle2D.Float(width - 150, 50, 100, 30);
+    }
+
     private void draw(Graphics2D g, Floor floor) {
         g.setColor(BG_COLOR);
         g.fill(new Rectangle2D.Float(0, 0, 3000, 2000));
 
         drawGrid(g, floor);
+        drawInventoryButton(g);
+    }
+
+    private void drawInventoryButton(Graphics2D g) {
+        var btn = getInventoryButton(width + 2 * xOrigin, height + 2 * yOrigin);
+        g.setColor(Color.LIGHT_GRAY);
+        g.fill(btn);
+        g.setColor(Color.BLACK);
+        g.draw(btn);
+        g.drawString("Inventory", btn.x + 20, btn.y + 20);
     }
 
     public static void draw(ApplicationContext ctx, Floor floor, FloorView view) {

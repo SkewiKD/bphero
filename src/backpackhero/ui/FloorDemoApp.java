@@ -85,34 +85,49 @@ public class FloorDemoApp {
 
     private static Result gameLoop(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
         var event = context.pollOrWaitEvent(10);
-        switch (event) {
-            case null:
-                return Result.CONTINUE;
+        if (event == null)
+            return Result.CONTINUE;
 
-            case KeyboardEvent ke:
-                if (ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
-                    if (ke.key() == KeyboardEvent.Key.Q) {
-                        return Result.QUIT;
-                    }
-                    if (ke.key() == KeyboardEvent.Key.I) {
-                        InventoryView.openInventory(context, hero);
-                        FloorView.draw(context, floor, view);
-                        return Result.CONTINUE;
-                    }
-                }
-                return Result.CONTINUE;
-
-            case PointerEvent pe:
-                if (pe.action() != PointerEvent.Action.POINTER_DOWN) {
-                    return Result.CONTINUE;
-                }
-                return handleClick(context, floor, view, pe, hero);
+        if (event instanceof KeyboardEvent ke) {
+            return handleKeyboard(context, floor, view, hero, ke);
         }
+        if (event instanceof PointerEvent pe) {
+            return handlePointer(context, floor, view, hero, pe);
+        }
+        return Result.CONTINUE;
+    }
+
+    private static Result handleKeyboard(ApplicationContext context, Floor floor, FloorView view, Hero hero,
+            KeyboardEvent ke) {
+        if (ke.action() != KeyboardEvent.Action.KEY_PRESSED)
+            return Result.CONTINUE;
+
+        if (ke.key() == KeyboardEvent.Key.Q) {
+            return Result.QUIT;
+        }
+        return Result.CONTINUE;
+    }
+
+    private static Result handlePointer(ApplicationContext context, Floor floor, FloorView view, Hero hero,
+            PointerEvent pe) {
+        if (pe.action() != PointerEvent.Action.POINTER_DOWN) {
+            return Result.CONTINUE;
+        }
+        return handleClick(context, floor, view, pe, hero);
     }
 
     private static Result handleClick(ApplicationContext context, Floor floor, FloorView view, PointerEvent pe,
             Hero hero) {
         var location = pe.location();
+        var screenInfo = context.getScreenInfo();
+        var invBtn = FloorView.getInventoryButton(screenInfo.width(), screenInfo.height());
+
+        if (invBtn.contains(location.x(), location.y())) {
+            InventoryView.openInventory(context, hero);
+            FloorView.draw(context, floor, view);
+            return Result.CONTINUE;
+        }
+
         try {
             int row = view.rowFromY(location.y());
             int col = view.columnFromX(location.x());
@@ -130,12 +145,33 @@ public class FloorDemoApp {
         FloorView.draw(context, floor, view);
         var type = floor.getCurrentRoom().getType();
 
-        if (type == RoomType.ENEMY) {
+        if (type == RoomType.ENEMY)
             return handleCombat(context, floor, view, hero);
-        }
-        if (type == RoomType.EXIT) {
+        if (type == RoomType.HEALER)
+            return handleHealer(context, floor, view, hero);
+        if (type == RoomType.MERCHANT)
+            return handleMerchant(context, floor, view, hero);
+        if (type == RoomType.EXIT)
             return Result.NEXT_FLOOR;
+
+        return Result.CONTINUE;
+    }
+
+    private static Result handleMerchant(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
+        Result res = MerchantView.merchantLoop(context, hero, floor.getCurrentRoom());
+        if (res == Result.QUIT) {
+            return Result.QUIT;
         }
+        FloorView.draw(context, floor, view);
+        return Result.CONTINUE;
+    }
+
+    private static Result handleHealer(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
+        Result res = HealerView.healerLoop(context, hero);
+        if (res == Result.QUIT) {
+            return Result.QUIT;
+        }
+        FloorView.draw(context, floor, view);
         return Result.CONTINUE;
     }
 
@@ -152,13 +188,16 @@ public class FloorDemoApp {
             context.dispose();
             return Result.QUIT;
         }
-        // Level Up Check
+
+        return handlePostCombat(context, floor, view, hero);
+    }
+
+    private static Result handlePostCombat(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
         if (hero.getExpansionPoints() > 0) {
             if (!handleLevelUp(context, hero)) {
                 return Result.QUIT;
             }
         }
-
         floor.clearCurrentRoom();
         FloorView.draw(context, floor, view);
         return Result.CONTINUE;
@@ -166,44 +205,32 @@ public class FloorDemoApp {
 
     private static boolean handleLevelUp(ApplicationContext context, Hero hero) {
         var screenInfo = context.getScreenInfo();
-        int width = screenInfo.width();
-        int height = screenInfo.height();
-
-        // Calculate backpack size and position (same logic as CombatView)
-        int bpHeight = (int) (Math.min(width, height) * 0.5);
-
-        // Create a temporary view to get the width
-        var tempView = BackpackView.initBackpackGraphics(0, 0, bpHeight, hero.backpack());
-        int bpWidth = tempView.width();
-
-        // Center horizontally, place at bottom with some padding
-        int bpX = (width - bpWidth) / 2;
-        int bpY = height - bpHeight - 50;
+        int bpHeight = (int) (Math.min(screenInfo.width(), screenInfo.height()) * 0.5);
+        int bpWidth = BackpackView.initBackpackGraphics(0, 0, bpHeight, hero.backpack()).width();
+        int bpX = (screenInfo.width() - bpWidth) / 2;
+        int bpY = screenInfo.height() - bpHeight - 50;
 
         BackpackView bpView = BackpackView.initBackpackGraphics(bpX, bpY, bpHeight, hero.backpack());
 
         while (hero.getExpansionPoints() > 0) {
             renderLevelUp(context, hero, bpView);
-
-            var event = context.pollOrWaitEvent(10);
-            if (event == null) {
-                continue;
+            if (!processLevelUpEvents(context, hero, bpView)) {
+                return false;
             }
+        }
+        return true;
+    }
 
-            switch (event) {
-                case KeyboardEvent ke -> {
-                    if (ke.key() == KeyboardEvent.Key.Q) {
-                        return false;
-                    }
-                }
-                case PointerEvent pe -> {
-                    if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
-                        handleLevelUpClick(pe, hero, bpView);
-                    }
-                }
-                default -> {
-                }
-            }
+    private static boolean processLevelUpEvents(ApplicationContext context, Hero hero, BackpackView bpView) {
+        var event = context.pollOrWaitEvent(10);
+        if (event == null)
+            return true;
+
+        if (event instanceof KeyboardEvent ke && ke.key() == KeyboardEvent.Key.Q) {
+            return false;
+        }
+        if (event instanceof PointerEvent pe && pe.action() == PointerEvent.Action.POINTER_DOWN) {
+            handleLevelUpClick(pe, hero, bpView);
         }
         return true;
     }
@@ -211,15 +238,11 @@ public class FloorDemoApp {
     private static void renderLevelUp(ApplicationContext context, Hero hero, BackpackView bpView) {
         context.renderFrame(g -> {
             var screen = context.getScreenInfo();
-
             g.setColor(Color.GRAY);
             g.fill(new Rectangle2D.Float(0, 0, screen.width(), screen.height()));
 
             g.setColor(Color.WHITE);
             String msg = "LEVEL UP! Choose " + hero.getExpansionPoints() + " cells to unlock.";
-            // Simple centering estimation (since we don't have FontMetrics easily
-            // accessible in this context without more setup)
-            // We'll just center it roughly based on screen width
             int textX = (screen.width() / 2) - (msg.length() * 3);
             g.drawString(msg, textX, 100);
 
@@ -233,7 +256,7 @@ public class FloorDemoApp {
             int col = bpView.columnFromX(pe.location().x());
             tryActivateCell(hero, row, col);
         } catch (IllegalArgumentException e) {
-
+            // ignore
         }
     }
 

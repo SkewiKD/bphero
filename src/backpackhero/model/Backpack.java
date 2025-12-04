@@ -323,6 +323,35 @@ public final class Backpack {
     return true;
   }
 
+  public int getGoldAmount() {
+    Equipment goldEq = findGoldEquipment();
+    if (goldEq != null && goldEq.item() instanceof backpackhero.model.item.Gold g) {
+      return g.getAmount();
+    }
+    return 0;
+  }
+
+  public boolean payGold(int amount) {
+    if (amount <= 0)
+      return true;
+    int current = getGoldAmount();
+    if (current < amount)
+      return false;
+
+    Equipment goldEq = findGoldEquipment();
+    // Should not be null if current >= amount > 0
+    if (goldEq != null && goldEq.item() instanceof backpackhero.model.item.Gold) {
+      int newAmount = current - amount;
+      if (newAmount == 0) {
+        removeEquipment(goldEq);
+      } else {
+        replaceGoldStack(goldEq, newAmount);
+      }
+      return true;
+    }
+    return false;
+  }
+
   public List<Equipment> getEquipments() {
     return List.copyOf(positions.keySet());
   }

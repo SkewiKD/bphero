@@ -21,35 +21,27 @@ public class CombatView {
 
     public static boolean combatLoop(ApplicationContext context, Combat combat) {
         var screenInfo = context.getScreenInfo();
-        int width = screenInfo.width();
-        int height = screenInfo.height();
-
         if (combat.hero().backpack() == null)
             return true;
 
-        // Calculate backpack size and position
-        // We want it to be roughly 50% of the screen height
-        int bpHeight = (int) (Math.min(width, height) * 0.5);
-
-        // Create a temporary view to get the width
-        var tempView = BackpackView.initBackpackGraphics(0, 0, bpHeight, combat.hero().backpack());
-        int bpWidth = tempView.width();
-
-        // Center horizontally, place at bottom with some padding
-        int bpX = (width - bpWidth) / 2;
-        int bpY = height - bpHeight - 50;
-
-        BackpackView bpView = BackpackView.initBackpackGraphics(bpX, bpY, bpHeight, combat.hero().backpack());
-
-        Rectangle2D.Float endTurnBtn = createEndTurnButton(width, height);
+        BackpackView bpView = createBackpackView(screenInfo.width(), screenInfo.height(), combat.hero());
+        Rectangle2D.Float endTurnBtn = createEndTurnButton(screenInfo.width(), screenInfo.height());
 
         while (!combat.finished()) {
-            renderCombat(context, combat, bpView, endTurnBtn, width, height);
+            renderCombat(context, combat, bpView, endTurnBtn, screenInfo.width(), screenInfo.height());
             if (!handleInput(context, combat, bpView, endTurnBtn)) {
                 return false;
             }
         }
         return true;
+    }
+
+    private static BackpackView createBackpackView(int width, int height, Hero hero) {
+        int bpHeight = (int) (Math.min(width, height) * 0.5);
+        int bpWidth = BackpackView.initBackpackGraphics(0, 0, bpHeight, hero.backpack()).width();
+        int bpX = (width - bpWidth) / 2;
+        int bpY = height - bpHeight - 50;
+        return BackpackView.initBackpackGraphics(bpX, bpY, bpHeight, hero.backpack());
     }
 
     private static Rectangle2D.Float createEndTurnButton(int width, int height) {
@@ -111,7 +103,6 @@ public class CombatView {
 
     private static void handleBackpackClick(Combat combat, BackpackView bpView, int x, int y) {
         try {
-            // Use bpView's origin and dimensions for bounds check
             int bpX = bpView.xOrigin();
             int bpY = bpView.yOrigin();
 
@@ -130,9 +121,6 @@ public class CombatView {
 
     private static void drawHUD(Graphics2D g, Combat combat, int w, int h) {
         g.setColor(TEXT_COLOR);
-
-        // Calculate positions for stats
-        // Hero on the left (25% width), Enemy on the right (75% width)
         int heroX = (int) (w * 0.25) - 50;
         int enemyX = (int) (w * 0.75) - 50;
         int startY = 50;
@@ -180,85 +168,122 @@ public class CombatView {
         }
     }
 
+    private static Rectangle2D.Float getAcceptButton(int width, int height) {
+        int centerX = width / 2;
+        return new Rectangle2D.Float(centerX - 150, 130, 140, 40);
+    }
+
+    private static Rectangle2D.Float getRefuseButton(int width, int height) {
+        int centerX = width / 2;
+        return new Rectangle2D.Float(centerX + 10, 130, 140, 40);
+    }
+
     private static boolean handleCurseResolution(ApplicationContext context, Combat combat, BackpackView bpView,
             Curse curse) {
-        Hero hero = combat.hero();
         var screen = context.getScreenInfo();
-        int centerX = screen.width() / 2;
+        var acceptBtn = getAcceptButton(screen.width(), screen.height());
+        var refuseBtn = getRefuseButton(screen.width(), screen.height());
 
         while (true) {
-            // Render choice
-            context.renderFrame(g -> {
-
-                g.setColor(Color.RED);
-                // Top center position
-                String title = "CURSE INCOMING!";
-                int titleWidth = g.getFontMetrics().stringWidth(title);
-                g.drawString(title, centerX - titleWidth / 2, 100);
-
-                g.setColor(Color.WHITE);
-                String msg1 = "Press [A] to Accept (Place in Bag)";
-                String msg2 = "Press [R] to Refuse (Take Damage)";
-                int msg1Width = g.getFontMetrics().stringWidth(msg1);
-                int msg2Width = g.getFontMetrics().stringWidth(msg2);
-
-                g.drawString(msg1, centerX - msg1Width / 2, 130);
-                g.drawString(msg2, centerX - msg2Width / 2, 150);
-
-                bpView.draw(g, hero.backpack());
-            });
-
+            renderCurseChoice(context, combat.hero(), bpView);
             var event = context.pollOrWaitEvent(10);
+
             if (event instanceof KeyboardEvent ke && ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
                 if (ke.key() == KeyboardEvent.Key.Q)
                     return false;
+            }
 
-                if (ke.key() == KeyboardEvent.Key.R) {
-                    hero.refuseCurse();
-                    return true;
-                }
+            if (event instanceof PointerEvent pe && pe.action() == PointerEvent.Action.POINTER_DOWN) {
+                int x = pe.location().x();
+                int y = pe.location().y();
 
-                if (ke.key() == KeyboardEvent.Key.A) {
+                if (acceptBtn.contains(x, y)) {
                     return handleCursePlacement(context, combat, bpView, curse);
+                }
+                if (refuseBtn.contains(x, y)) {
+                    combat.hero().refuseCurse();
+                    return true;
                 }
             }
         }
     }
 
-    private static boolean handleCursePlacement(ApplicationContext context, Combat combat, BackpackView bpView,
-            Curse curse) {
-        Hero hero = combat.hero();
+    private static void renderCurseChoice(ApplicationContext context, Hero hero, BackpackView bpView) {
         var screen = context.getScreenInfo();
         int centerX = screen.width() / 2;
+        var acceptBtn = getAcceptButton(screen.width(), screen.height());
+        var refuseBtn = getRefuseButton(screen.width(), screen.height());
 
+        context.renderFrame(g -> {
+            g.setColor(Color.RED);
+            String title = "CURSE INCOMING!";
+            int titleWidth = g.getFontMetrics().stringWidth(title);
+            g.drawString(title, centerX - titleWidth / 2, 100);
+
+            // Draw Accept Button
+            g.setColor(Color.GREEN.darker());
+            g.fill(acceptBtn);
+            g.setColor(Color.BLACK);
+            g.draw(acceptBtn);
+            g.setColor(Color.WHITE);
+            String msg1 = "Accept (Place)";
+            int msg1Width = g.getFontMetrics().stringWidth(msg1);
+            g.drawString(msg1, acceptBtn.x + (acceptBtn.width - msg1Width) / 2, acceptBtn.y + 25);
+
+            // Draw Refuse Button
+            g.setColor(Color.RED.darker());
+            g.fill(refuseBtn);
+            g.setColor(Color.BLACK);
+            g.draw(refuseBtn);
+            g.setColor(Color.WHITE);
+            String msg2 = "Refuse (Damage)";
+            int msg2Width = g.getFontMetrics().stringWidth(msg2);
+            g.drawString(msg2, refuseBtn.x + (refuseBtn.width - msg2Width) / 2, refuseBtn.y + 25);
+
+            bpView.draw(g, hero.backpack());
+        });
+    }
+
+    private static boolean handleCursePlacement(ApplicationContext context, Combat combat, BackpackView bpView,
+            Curse curse) {
         while (true) {
-            context.renderFrame(g -> {
-
-                g.setColor(Color.WHITE);
-                String msg = "Click to place the Curse!";
-                int msgWidth = g.getFontMetrics().stringWidth(msg);
-                g.drawString(msg, centerX - msgWidth / 2, 50);
-
-                bpView.draw(g, hero.backpack());
-            });
-
+            renderCursePlacement(context, combat.hero(), bpView);
             var event = context.pollOrWaitEvent(10);
             if (event instanceof KeyboardEvent ke && ke.key() == KeyboardEvent.Key.Q)
                 return false;
 
             if (event instanceof PointerEvent pe && pe.action() == PointerEvent.Action.POINTER_DOWN) {
-                try {
-                    int row = bpView.rowFromY(pe.location().y());
-                    int col = bpView.columnFromX(pe.location().x());
-
-                    if (hero.backpack().insertCurse(curse, row, col)) {
-                        hero.backpack().applyPassivesTo(hero);
-                        return true;
-                    }
-                } catch (IllegalArgumentException e) {
-                    // ignore
+                if (tryPlaceCurse(combat.hero(), bpView, pe, curse)) {
+                    return true;
                 }
             }
         }
+    }
+
+    private static void renderCursePlacement(ApplicationContext context, Hero hero, BackpackView bpView) {
+        var screen = context.getScreenInfo();
+        int centerX = screen.width() / 2;
+        context.renderFrame(g -> {
+            g.setColor(Color.WHITE);
+            String msg = "Click to place the Curse!";
+            int msgWidth = g.getFontMetrics().stringWidth(msg);
+            g.drawString(msg, centerX - msgWidth / 2, 50);
+            bpView.draw(g, hero.backpack());
+        });
+    }
+
+    private static boolean tryPlaceCurse(Hero hero, BackpackView bpView, PointerEvent pe, Curse curse) {
+        try {
+            int row = bpView.rowFromY(pe.location().y());
+            int col = bpView.columnFromX(pe.location().x());
+
+            if (hero.backpack().insertCurse(curse, row, col)) {
+                hero.backpack().applyPassivesTo(hero);
+                return true;
+            }
+        } catch (IllegalArgumentException e) {
+            // ignore
+        }
+        return false;
     }
 }

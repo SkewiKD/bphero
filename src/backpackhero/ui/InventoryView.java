@@ -17,15 +17,12 @@ import backpackhero.model.item.Equipment;
 public final class InventoryView {
     private static final Color BG_COLOR = new Color(0, 0, 0, 200); // Semi-transparent black
 
-    // Item flottant, “accroché” à une position de grille
     private record FloatingItem(Equipment equipment, int row, int col) {
     }
 
-    // Layout fixe de l’écran d’inventaire
     private record Layout(int screenWidth, int screenHeight, int titleY, BackpackView backpackView) {
     }
 
-    // État mutable de l’écran d’inventaire
     private static final class InventoryState {
         Equipment heldItem;
         int pointerX;
@@ -34,19 +31,18 @@ public final class InventoryView {
     }
 
     private InventoryView() {
-        // utilitaire statique
     }
 
-    /** Ouvre l’inventaire et gère la boucle jusqu’à fermeture. */
-    public static void openInventory(ApplicationContext context, Hero hero) {
+    public static Result openInventory(ApplicationContext context, Hero hero) {
+        return openInventoryToPlace(context, hero, null);
+    }
+
+    public static Result openInventoryToPlace(ApplicationContext context, Hero hero, Equipment itemToPlace) {
         var layout = createLayout(context, hero);
         var state = new InventoryState();
-        inventoryLoop(context, hero, layout, state);
+        state.heldItem = itemToPlace;
+        return inventoryLoop(context, hero, layout, state, itemToPlace);
     }
-
-    // ---------------------------------------------------------------------------
-    // Layout & boucle principale
-    // ---------------------------------------------------------------------------
 
     private static Layout createLayout(ApplicationContext context, Hero hero) {
         var screen = context.getScreenInfo();
@@ -65,97 +61,118 @@ public final class InventoryView {
         return new Layout(width, height, titleY, bpView);
     }
 
-    private static void inventoryLoop(ApplicationContext context, Hero hero,
-            Layout layout, InventoryState state) {
+    private static Rectangle2D.Float getCloseButton(int width, int height) {
+        return new Rectangle2D.Float(width - 120, 20, 100, 40);
+    }
+
+    private static Rectangle2D.Float getRotateButton(int width, int height) {
+        return new Rectangle2D.Float(width - 120, 70, 100, 40);
+    }
+
+    private static Result inventoryLoop(ApplicationContext context, Hero hero,
+            Layout layout, InventoryState state, Equipment originalItem) {
         while (true) {
             renderInventory(context, hero, layout, state);
 
             var event = context.pollOrWaitEvent(10);
 
-            switch (event) {
-                case null -> {
-                    continue;
+            if (event instanceof KeyboardEvent ke && ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
+                if (ke.key() == KeyboardEvent.Key.Q) {
+                    return Result.QUIT;
                 }
-                case PointerEvent pe -> {
-                    handlePointerEvent(hero, layout.backpackView(), state, pe);
-                }
-                case KeyboardEvent ke -> {
-                    if (ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
-                        if (!handleKeyEvent(hero, state, ke, context)) {
-                            return;
-                        }
-                    }
-                }
-                default -> {
-                }
+            }
+
+            if (event instanceof PointerEvent pe) {
+                Result res = handlePointerEvent(hero, layout, state, pe);
+                if (res != null)
+                    return res;
             }
         }
     }
-
-    // ---------------------------------------------------------------------------
-    // Rendu
-    // ---------------------------------------------------------------------------
 
     private static void renderInventory(ApplicationContext context, Hero hero,
             Layout layout, InventoryState state) {
         Equipment currentHeld = state.heldItem;
         int px = state.pointerX;
         int py = state.pointerY;
-        var floatingCopy = List.copyOf(state.floatingItems); // éviter modif concurrente
+        var floatingCopy = List.copyOf(state.floatingItems);
         BackpackView bpView = layout.backpackView();
         int width = layout.screenWidth();
         int height = layout.screenHeight();
         int titleY = layout.titleY();
 
         context.renderFrame(g -> {
-            // Fond assombri
             g.setColor(BG_COLOR);
             g.fill(new Rectangle2D.Float(0, 0, width, height));
 
-            // Titre
             g.setColor(Color.WHITE);
-            String title = "INVENTORY (Press I to close)";
+            String title = "INVENTORY";
             int titleW = g.getFontMetrics().stringWidth(title);
             g.drawString(title, (width - titleW) / 2, titleY);
 
-            // Sac
+            // Buttons
+            drawButton(g, getCloseButton(width, height), "Close");
+            drawButton(g, getRotateButton(width, height), "Rotate");
+
             bpView.draw(g, hero.backpack());
 
-            // Items flottants
             for (FloatingItem fi : floatingCopy) {
                 drawFloatingItem(g, bpView, fi);
             }
 
-            // Item tenu à la souris
             if (currentHeld != null) {
                 drawHeldItem(g, bpView, currentHeld, px, py, hero.backpack());
             }
         });
     }
 
-    // ---------------------------------------------------------------------------
-    // Gestion des événements
-    // ---------------------------------------------------------------------------
+    private static void drawButton(Graphics2D g, Rectangle2D.Float btn, String text) {
+        g.setColor(Color.LIGHT_GRAY);
+        g.fill(btn);
+        g.setColor(Color.BLACK);
+        g.draw(btn);
+        int textW = g.getFontMetrics().stringWidth(text);
+        g.drawString(text, btn.x + (btn.width - textW) / 2, btn.y + 25);
+    }
 
-    private static void handlePointerEvent(Hero hero, BackpackView bpView,
+    private static Result handlePointerEvent(Hero hero, Layout layout,
             InventoryState state, PointerEvent pe) {
         state.pointerX = pe.location().x();
         state.pointerY = pe.location().y();
 
         if (pe.action() != PointerEvent.Action.POINTER_DOWN) {
-            return;
+            return null;
         }
 
+        int width = layout.screenWidth();
+        int height = layout.screenHeight();
+        int x = pe.location().x();
+        int y = pe.location().y();
+
+        // Check Buttons
+        if (getCloseButton(width, height).contains(x, y)) {
+            revalidateFloatingItems(hero.backpack(), state.floatingItems);
+            if (state.heldItem == null && state.floatingItems.isEmpty()) {
+                return Result.CONTINUE;
+            }
+        }
+
+        if (getRotateButton(width, height).contains(x, y)) {
+            if (state.heldItem != null && state.heldItem.item().canRotate()) {
+                state.heldItem = state.heldItem.rotate();
+            }
+            return null;
+        }
+
+        BackpackView bpView = layout.backpackView();
         Backpack backpack = hero.backpack();
         if (state.heldItem == null) {
-            // Essayer de ramasser : d’abord dans la grille, puis parmi les flottants
             state.heldItem = tryPickUp(bpView, backpack, state.pointerX, state.pointerY);
             if (state.heldItem == null) {
                 state.heldItem = tryPickUpFloating(state.floatingItems, bpView,
                         state.pointerX, state.pointerY);
             }
         } else {
-            // Essayer de déposer
             boolean dropped = tryDrop(bpView, backpack, state.heldItem,
                     state.pointerX, state.pointerY, state.floatingItems);
             if (dropped) {
@@ -163,39 +180,9 @@ public final class InventoryView {
             }
         }
 
-        // Après toute action, on tente de reposer les items flottants
         revalidateFloatingItems(backpack, state.floatingItems);
+        return null;
     }
-
-    /**
-     * @return false si on doit fermer l’inventaire, true sinon.
-     */
-    private static boolean handleKeyEvent(Hero hero, InventoryState state,
-            KeyboardEvent ke, ApplicationContext context) {
-        if (ke.key() == KeyboardEvent.Key.Q) {
-            context.dispose();
-            System.exit(0); // tu peux aussi remonter l’info au contrôleur si tu veux éviter ça
-        }
-
-        if (ke.key() == KeyboardEvent.Key.I) {
-            revalidateFloatingItems(hero.backpack(), state.floatingItems);
-            if (state.heldItem == null && state.floatingItems.isEmpty()) {
-                return false; // ok pour fermer
-            }
-        }
-
-        if (ke.key() == KeyboardEvent.Key.R && state.heldItem != null) {
-            if (state.heldItem.item().canRotate()) {
-                state.heldItem = state.heldItem.rotate();
-            }
-        }
-
-        return true;
-    }
-
-    // ---------------------------------------------------------------------------
-    // Logique d’inventaire (identique à ta version, juste factorisée)
-    // ---------------------------------------------------------------------------
 
     private static void revalidateFloatingItems(Backpack backpack, List<FloatingItem> floatingItems) {
         for (int i = floatingItems.size() - 1; i >= 0; i--) {
@@ -217,7 +204,6 @@ public final class InventoryView {
                 return eq;
             }
         } catch (IllegalArgumentException e) {
-            // Click hors grille : on ignore
         }
         return null;
     }
@@ -239,7 +225,6 @@ public final class InventoryView {
                 }
             }
         } catch (IllegalArgumentException e) {
-            // Hors sac
         }
         return null;
     }
@@ -251,20 +236,17 @@ public final class InventoryView {
             int row = bpView.rowFromY(y);
             int col = bpView.columnFromX(x);
 
-            // 1. Tentative de placement valide
             if (backpack.canPlaceEquipment(item, row, col)) {
                 backpack.addEquipment(item, row, col);
                 return true;
             }
 
-            // 2. Placement flottant dans les bornes de la grille
             if (row >= 0 && row < backpack.maxRows()
                     && col >= 0 && col < backpack.maxCols()) {
                 floatingItems.add(new FloatingItem(item, row, col));
                 return true;
             }
         } catch (IllegalArgumentException e) {
-            // Drop totalement hors sac : on garde l’item en main
         }
         return false;
     }
@@ -307,7 +289,6 @@ public final class InventoryView {
                 col = -1;
             }
         } catch (IllegalArgumentException e) {
-            // hors sac => prévisualisation libre
         }
 
         int drawX = x;

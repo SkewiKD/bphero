@@ -66,5 +66,14 @@ public class Room {
     public Position getPosition() {
         return position;
     }
-    
+
+    private List<backpackhero.model.item.Equipment> shopInventory = new ArrayList<>();
+
+    public List<backpackhero.model.item.Equipment> getShopInventory() {
+        return shopInventory;
+    }
+
+    public void setShopInventory(List<backpackhero.model.item.Equipment> inventory) {
+        this.shopInventory = inventory;
+    }
 }

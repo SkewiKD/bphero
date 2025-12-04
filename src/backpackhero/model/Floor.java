@@ -149,6 +149,22 @@ public class Floor {
         room.setDoors(false, false, false, false);
         grid[r][c] = room;
         rooms.add(room);
+
+        if (type == RoomType.MERCHANT) {
+            initMerchantInventory(room);
+        }
+    }
+
+    private void initMerchantInventory(Room room) {
+        var list = new ArrayList<backpackhero.model.item.Equipment>();
+        // Add some random items
+        list.add(new backpackhero.model.item.Equipment(new backpackhero.model.item.Sword("Iron Sword", 10, 1), 0));
+        list.add(new backpackhero.model.item.Equipment(new backpackhero.model.item.Shield("Iron Shield", 8, 1), 0));
+        list.add(
+                new backpackhero.model.item.Equipment(new backpackhero.model.item.HealthPotion("Small Potion", 10), 0));
+        list.add(new backpackhero.model.item.Equipment(new backpackhero.model.item.ManaStone(5), 0));
+        list.add(new backpackhero.model.item.Equipment(new backpackhero.model.item.Hatchet(4, 1), 0));
+        room.setShopInventory(list);
     }
 
     private void connectRooms(Room r1, Room r2) {
@@ -182,40 +198,57 @@ public class Floor {
         Position targetPos = new Position(targetRow, targetCol);
         if (!isValid(targetPos))
             return false;
+
         Room target = grid[targetPos.row()][targetPos.col()];
         if (target == null)
             return false;
         if (target == currentRoom)
             return true;
 
-        // BFS
+        return isPathPossible(currentRoom, target);
+    }
+
+    private boolean isPathPossible(Room start, Room end) {
         java.util.Queue<Room> queue = new java.util.LinkedList<>();
         java.util.Set<Room> visited = new java.util.HashSet<>();
 
-        queue.add(currentRoom);
-        visited.add(currentRoom);
+        queue.add(start);
+        visited.add(start);
 
         while (!queue.isEmpty()) {
             Room curr = queue.poll();
+            if (processNeighbors(curr, end, queue, visited)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-            for (Direction dir : Direction.values()) {
-                if (curr.hasDoor(dir)) {
-                    Position nextPos = curr.getPosition().moved(dir);
-                    if (isValid(nextPos)) {
-                        Room next = grid[nextPos.row()][nextPos.col()];
-                        if (next != null && next.hasDoor(dir.opposite())) {
-                            // Connexion valide
-                            if (next == target) {
-                                return true;
-                            }
-                            // On ne peut traverser que les couloirs
-                            if (next.getType() == RoomType.CORRIDOR && !visited.contains(next)) {
-                                visited.add(next);
-                                queue.add(next);
-                            }
-                        }
-                    }
+    private boolean processNeighbors(Room curr, Room end, java.util.Queue<Room> queue, java.util.Set<Room> visited) {
+        for (Direction dir : Direction.values()) {
+            if (curr.hasDoor(dir)) {
+                if (checkNeighbor(curr, dir, end, queue, visited)) {
+                    return true;
                 }
+            }
+        }
+        return false;
+    }
+
+    private boolean checkNeighbor(Room curr, Direction dir, Room end, java.util.Queue<Room> queue,
+            java.util.Set<Room> visited) {
+        Position nextPos = curr.getPosition().moved(dir);
+        if (!isValid(nextPos))
+            return false;
+
+        Room next = grid[nextPos.row()][nextPos.col()];
+        if (next != null && next.hasDoor(dir.opposite())) {
+            if (next == end)
+                return true;
+
+            if (next.getType() == RoomType.CORRIDOR && !visited.contains(next)) {
+                visited.add(next);
+                queue.add(next);
             }
         }
         return false;
