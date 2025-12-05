@@ -24,17 +24,6 @@ public record Shape(int width, int height, boolean[][] pattern) {
     pattern = copy; // store defensive copy
   }
 
-  /** defensive accessor: returns a deep copy to preserve immutability. */
-  @Override
-  public boolean[][] pattern() {
-    boolean[][] out = new boolean[height][width];
-    for (int i = 0; i < height; i++) {
-      System.arraycopy(pattern[i], 0, out[i], 0, width);
-    }
-    return out;
-  }
-
-  /** 90° clockwise rotation. */
   public Shape rotate90() {
     // rotates the shape 90 degrees clockwise
     boolean[][] rotated = new boolean[width][height];

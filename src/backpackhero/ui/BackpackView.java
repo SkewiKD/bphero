@@ -12,6 +12,16 @@ import backpackhero.model.Backpack;
 import backpackhero.model.Position;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Item;
+import backpackhero.model.item.Sword;
+import backpackhero.model.item.Armor;
+import backpackhero.model.item.Shield;
+import backpackhero.model.item.Curse;
+import backpackhero.model.item.Dart;
+import backpackhero.model.item.Gold;
+import backpackhero.model.item.Hatchet;
+import backpackhero.model.item.HealthPotion;
+import backpackhero.model.item.ManaStone;
+import backpackhero.model.item.MagicStuff;
 
 /**
  * BackpackView handles:
@@ -279,16 +289,17 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
    */
   public static Color colorFor(Item item) {
     // returns the color for a given item type
-    String name = item.getClass().getSimpleName();
-    return switch (name) {
-      case "Sword" -> new Color(200, 80, 80);
-      case "Shield" -> new Color(80, 120, 200);
-      case "Armor" -> new Color(120, 120, 120);
-      case "ManaStone" -> new Color(120, 60, 180);
-      case "Gold" -> new Color(200, 170, 40);
-      case "Hatchet" -> new Color(210, 110, 60);
-      case "Curse" -> new Color(120, 20, 20);
-      default -> new Color(100, 100, 140);
+    return switch (item) {
+      case Sword _ -> new Color(200, 80, 80);
+      case Shield _ -> new Color(80, 120, 200);
+      case Armor _ -> new Color(120, 120, 120);
+      case ManaStone _ -> new Color(120, 60, 180);
+      case Gold _ -> new Color(200, 170, 40);
+      case Hatchet _ -> new Color(210, 110, 60);
+      case Curse _ -> new Color(120, 20, 20);
+      case Dart _ -> new Color(100, 100, 140);
+      case MagicStuff _ -> new Color(100, 100, 140);
+      case HealthPotion _ -> new Color(100, 100, 140);
     };
   }
 }

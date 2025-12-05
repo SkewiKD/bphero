@@ -3,14 +3,12 @@ package backpackhero.ui;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
-import java.util.ArrayList;
 import java.util.List;
 
 import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
 import com.github.forax.zen.PointerEvent;
 
-import backpackhero.model.Backpack;
 import backpackhero.model.Hero;
 import backpackhero.model.Room;
 import backpackhero.model.item.Equipment;
@@ -18,18 +16,6 @@ import backpackhero.model.item.Equipment;
 public class TreasureView {
     private static final Color BG_COLOR = new Color(100, 80, 20); // gold/brownish
     private static final int PREVIEW_CELL_SIZE = 30;
-
-    // État de l'écran Trésor
-    private static final class TreasureState {
-        Equipment heldItem;
-        boolean heldItemFromTreasure; // true si l'item vient du coffre
-        int originalRow; // si l'item vient du sac
-        int originalCol;
-
-        int pointerX;
-        int pointerY;
-        final List<FloatingItem> floatingItems = new ArrayList<>();
-    }
 
     // ---------------------------------------------------------------------------
     // Boucle principale
@@ -41,9 +27,7 @@ public class TreasureView {
         BackpackView bpView = ViewUtils.createCenteredBackpackView(
                 screenInfo.width(), screenInfo.height(), hero.backpack(), 0.45, 20);
 
-        TreasureState state = new TreasureState();
-        // sémantiquement ça devrait être getTreasureInventory(), mais on garde ta
-        // méthode
+        ItemManagementState state = new ItemManagementState();
         List<Equipment> treasure = room.getShopInventory();
 
         while (true) {
@@ -82,7 +66,7 @@ public class TreasureView {
     // ---------------------------------------------------------------------------
 
     private static Result handleInput(ApplicationContext context, Hero hero,
-            List<Equipment> treasure, TreasureState state,
+            List<Equipment> treasure, ItemManagementState state,
             BackpackView bpView, int width, int height) {
         var event = context.pollOrWaitEvent(10);
         if (event == null)
@@ -98,7 +82,7 @@ public class TreasureView {
     }
 
     private static Result handleKeyboard(KeyboardEvent ke, Hero hero,
-            List<Equipment> treasure, TreasureState state) {
+            List<Equipment> treasure, ItemManagementState state) {
         if (ke.action() != KeyboardEvent.Action.KEY_PRESSED)
             return null;
 
@@ -107,19 +91,18 @@ public class TreasureView {
             return Result.QUIT;
         }
         if (ke.key() == KeyboardEvent.Key.R) {
-            rotateHeldItem(state);
+            ViewUtils.rotateHeldItem(state);
         }
         if (ke.key() == KeyboardEvent.Key.D) {
-            trashHeldItem(state);
+            ViewUtils.trashHeldItem(state);
         }
         return null;
     }
 
     private static Result handlePointer(Hero hero, List<Equipment> treasure,
-            TreasureState state, BackpackView bpView,
+            ItemManagementState state, BackpackView bpView,
             int width, int height, PointerEvent pe) {
-        state.pointerX = pe.location().x();
-        state.pointerY = pe.location().y();
+        state.setPointerPosition(pe.location().x(), pe.location().y());
 
         if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
             return handleClick(hero, treasure, state, bpView, width, height, pe);
@@ -128,7 +111,7 @@ public class TreasureView {
     }
 
     private static Result handleClick(Hero hero, List<Equipment> treasure,
-            TreasureState state, BackpackView bpView,
+            ItemManagementState state, BackpackView bpView,
             int width, int height, PointerEvent pe) {
         int x = pe.location().x();
         int y = pe.location().y();
@@ -145,30 +128,28 @@ public class TreasureView {
     }
 
     private static Result handleButtons(Hero hero, List<Equipment> treasure,
-            TreasureState state, int w, int h, int x, int y) {
+            ItemManagementState state, int w, int h, int x, int y) {
         if (getLeaveButton(w, h).contains(x, y)) {
-            // On remet ce qu'on tient + revalidation flottants.
             cancelHeldItem(hero, treasure, state);
-            ViewUtils.revalidateFloatingItems(hero.backpack(), state.floatingItems);
-            // On ne quitte le trésor que si tout est clean (comme InventoryView sur I)
-            if (state.heldItem == null && state.floatingItems.isEmpty()) {
+            ViewUtils.revalidateFloatingItems(hero.backpack(), state.getFloatingItems());
+            if (state.getHeldItem() == null && state.getFloatingItems().isEmpty()) {
                 return Result.CONTINUE;
             }
             return null;
         }
         if (getRotateButton(w, h).contains(x, y)) {
-            rotateHeldItem(state);
+            ViewUtils.rotateHeldItem(state);
         }
         if (getTrashButton(w, h).contains(x, y)) {
-            trashHeldItem(state);
+            ViewUtils.trashHeldItem(state);
         }
         return null;
     }
 
     private static Result handleTreasureInteraction(Hero hero, List<Equipment> treasure,
-            TreasureState state, BackpackView bpView,
+            ItemManagementState state, BackpackView bpView,
             int w, int h, int x, int y) {
-        if (state.heldItem == null) {
+        if (state.getHeldItem() == null) {
             return tryPickUp(hero, treasure, state, bpView, w, h, x, y);
         }
         return tryPlace(hero, treasure, state, bpView, w, h, x, y);
@@ -179,125 +160,76 @@ public class TreasureView {
     // ---------------------------------------------------------------------------
 
     private static Result tryPickUp(Hero hero, List<Equipment> treasure,
-            TreasureState state, BackpackView bpView,
+            ItemManagementState state, BackpackView bpView,
             int w, int h, int x, int y) {
         // Prendre dans le coffre
         if (!treasure.isEmpty() && getTreasureItemBounds(w, h).contains(x, y)) {
-            state.heldItem = treasure.remove(0);
-            state.heldItemFromTreasure = true;
+            state.setHeldItem(treasure.remove(0));
+            state.setHeldItemFromExternal(true);
             return null;
         }
         // Prendre dans le sac
-        if (tryPickUpFromBackpack(state, bpView, hero.backpack(), x, y))
+        Equipment fromBp = ViewUtils.tryPickUpFromBackpack(bpView, hero.backpack(), x, y, state);
+        if (fromBp != null) {
+            state.setHeldItem(fromBp);
             return null;
+        }
 
         // Prendre un item flottant
-        if (tryPickUpFloating(state, bpView, x, y))
+        Equipment fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
+        if (fromFloating != null) {
+            state.setHeldItem(fromFloating);
             return null;
+        }
 
         return null;
     }
 
     private static Result tryPlace(Hero hero, List<Equipment> treasure,
-            TreasureState state, BackpackView bpView,
+            ItemManagementState state, BackpackView bpView,
             int w, int h, int x, int y) {
         // Essayer de drop dans le sac (ou en flottant)
-        boolean dropped = ViewUtils.tryDrop(bpView, hero.backpack(), state.heldItem,
-                x, y, state.floatingItems);
+        boolean dropped = ViewUtils.tryDrop(bpView, hero.backpack(), state.getHeldItem(),
+                x, y, state.getFloatingItems());
         if (dropped) {
-            state.heldItem = null;
+            state.clearHeldItem();
         } else {
             // Si on lâche sur le coffre et que l'item vient du coffre, on le remet dedans
             if (getTreasureItemBounds(w, h).contains(x, y)
-                    && state.heldItemFromTreasure && treasure.isEmpty()) {
-                treasure.add(state.heldItem);
-                state.heldItem = null;
+                    && state.isHeldItemFromExternal() && treasure.isEmpty()) {
+                treasure.add(state.getHeldItem());
+                state.clearHeldItem();
             }
         }
 
-        ViewUtils.revalidateFloatingItems(hero.backpack(), state.floatingItems);
+        ViewUtils.revalidateFloatingItems(hero.backpack(), state.getFloatingItems());
         return null;
     }
 
-    private static boolean tryPickUpFromBackpack(TreasureState state, BackpackView bpView,
-            Backpack backpack, int x, int y) {
-        try {
-            int row = bpView.rowFromY(y);
-            int col = bpView.columnFromX(x);
-            Equipment eq = backpack.equipmentAt(row, col);
-            if (eq != null) {
-                var pos = backpack.getPosition(eq);
-                state.originalRow = pos.row();
-                state.originalCol = pos.col();
-                state.heldItemFromTreasure = false;
-                backpack.removeEquipment(eq);
-                state.heldItem = eq;
-                return true;
-            }
-        } catch (IllegalArgumentException e) {
-            // hors sac
-        }
-        return false;
-    }
-
-    private static boolean tryPickUpFloating(TreasureState state, BackpackView bpView,
-            int x, int y) {
-        try {
-            int row = bpView.rowFromY(y);
-            int col = bpView.columnFromX(x);
-            for (int i = 0; i < state.floatingItems.size(); i++) {
-                FloatingItem fi = state.floatingItems.get(i);
-                if (fi.containsClick(row, col)) {
-                    state.originalRow = fi.row();
-                    state.originalCol = fi.col();
-                    state.heldItemFromTreasure = false;
-                    state.floatingItems.remove(i);
-                    state.heldItem = fi.equipment();
-                    return true;
-                }
-            }
-        } catch (IllegalArgumentException e) {
-            // hors sac
-        }
-        return false;
-    }
-
     // ---------------------------------------------------------------------------
-    // Annulation / rotation / trash
+    // Annulation
     // ---------------------------------------------------------------------------
-
-    private static void rotateHeldItem(TreasureState state) {
-        if (state.heldItem != null && state.heldItem.item().canRotate()) {
-            state.heldItem = state.heldItem.rotate();
-        }
-    }
-
-    private static void trashHeldItem(TreasureState state) {
-        if (state.heldItem != null) {
-            state.heldItem = null;
-        }
-    }
 
     private static void cancelHeldItem(Hero hero, List<Equipment> treasure,
-            TreasureState state) {
-        if (state.heldItem == null)
+            ItemManagementState state) {
+        if (state.getHeldItem() == null)
             return;
 
-        if (state.heldItemFromTreasure) {
+        if (state.isHeldItemFromExternal()) {
             // Retour au coffre
-            treasure.add(0, state.heldItem);
+            treasure.add(0, state.getHeldItem());
         } else {
             // Retour à la position d'origine dans le sac (ou flottant si bloqué)
-            if (hero.backpack().canPlaceEquipment(state.heldItem,
-                    state.originalRow, state.originalCol)) {
-                hero.backpack().addEquipment(state.heldItem,
-                        state.originalRow, state.originalCol);
+            if (hero.backpack().canPlaceEquipment(state.getHeldItem(),
+                    state.getOriginalRow(), state.getOriginalCol())) {
+                hero.backpack().addEquipment(state.getHeldItem(),
+                        state.getOriginalRow(), state.getOriginalCol());
             } else {
-                state.floatingItems.add(
-                        new FloatingItem(state.heldItem, state.originalRow, state.originalCol));
+                state.getFloatingItems().add(
+                        new FloatingItem(state.getHeldItem(), state.getOriginalRow(), state.getOriginalCol()));
             }
         }
-        state.heldItem = null;
+        state.clearHeldItem();
     }
 
     // ---------------------------------------------------------------------------
@@ -305,7 +237,7 @@ public class TreasureView {
     // ---------------------------------------------------------------------------
 
     private static void renderTreasure(ApplicationContext context, Hero hero,
-            List<Equipment> treasure, TreasureState state,
+            List<Equipment> treasure, ItemManagementState state,
             BackpackView bpView, int w, int h) {
         context.renderFrame(g -> {
             drawBackground(g, w, h);
@@ -315,16 +247,16 @@ public class TreasureView {
             bpView.draw(g, hero.backpack());
 
             // Items flottants
-            for (FloatingItem fi : state.floatingItems) {
+            for (FloatingItem fi : state.getFloatingItems()) {
                 ViewUtils.drawFloatingItem(g, bpView, fi);
             }
 
             drawButtons(g, w, h);
 
             // Item tenu (avec snap comme InventoryView)
-            if (state.heldItem != null) {
-                drawHeldItem(g, bpView, state.heldItem,
-                        state.pointerX, state.pointerY, hero.backpack());
+            if (state.getHeldItem() != null) {
+                ViewUtils.drawHeldItem(g, bpView, state.getHeldItem(),
+                        state.getPointerX(), state.getPointerY(), hero.backpack());
             }
         });
     }
@@ -386,36 +318,5 @@ public class TreasureView {
             g.drawRect(cellX, cellY, PREVIEW_CELL_SIZE - 2, PREVIEW_CELL_SIZE - 2);
             g.setColor(BackpackView.colorFor(eq.item()));
         }
-    }
-
-    private static void drawHeldItem(Graphics2D g, BackpackView bpView,
-            Equipment item, int x, int y,
-            Backpack backpack) {
-        int row = -1;
-        int col = -1;
-        boolean valid = false;
-
-        try {
-            row = bpView.rowFromY(y);
-            col = bpView.columnFromX(x);
-            if (ViewUtils.isValidGridPos(backpack, row, col)) {
-                valid = backpack.canPlaceEquipment(item, row, col);
-            } else {
-                row = -1;
-                col = -1;
-            }
-        } catch (IllegalArgumentException e) {
-            // hors sac => prévisualisation libre
-        }
-
-        int drawX = x;
-        int drawY = y;
-        // Snap sur la grille si on est dans le sac (exactement comme InventoryView)
-        if (row != -1 && col != -1) {
-            drawX = bpView.xFromColumn(col);
-            drawY = bpView.yFromRow(row);
-        }
-
-        ViewUtils.drawItemShape(g, bpView, item, drawX, drawY, valid);
     }
 }

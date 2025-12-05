@@ -85,7 +85,7 @@ public class CombatView {
         y += 20;
         g.drawString("Mana: " + hero.mana() + "/" + hero.maxMana(), x, y);
         y += 20;
-        g.drawString("Energy: " + hero.energy() + "/3", x, y);
+        g.drawString("Energy: " + hero.energy() + "/" + Hero.BASE_ENERGY, x, y);
         y += 20;
         g.drawString("Block: " + hero.protection(), x, y);
         y += 20;

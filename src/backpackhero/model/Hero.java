@@ -12,7 +12,6 @@ public final class Hero {
 
   private int level = 1;
   private int experience = 0;
-  private int gold = 0;
   private int mana = 0;
   private int maxMana = 0;
   private int curseRefusals = 0;
@@ -113,24 +112,6 @@ public final class Hero {
     mana = maxMana;
   }
 
-  // --- gold ---
-  public void addGold(int amount) {
-    // adds gold to the hero
-    checkPositive(amount, "gold gain");
-    if (amount == 0)
-      return;
-    gold += amount;
-  }
-
-  public boolean spendGold(int amount) {
-    // spends gold if sufficient
-    checkPositive(amount, "gold cost");
-    if (gold < amount)
-      return false;
-    gold -= amount;
-    return true;
-  }
-
   private int expansionPoints = 0;
 
   public int getExpansionPoints() {
@@ -181,10 +162,6 @@ public final class Hero {
 
   public int experience() {
     return experience;
-  }
-
-  public int gold() {
-    return gold;
   }
 
   public int mana() {

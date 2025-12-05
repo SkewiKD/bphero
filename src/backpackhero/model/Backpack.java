@@ -316,7 +316,7 @@ public final class Backpack {
         if (existing.item() instanceof Curse) {
           return false;
         }
-        if (existing != null && !toRemove.contains(existing)) {
+        if (!toRemove.contains(existing)) {
           toRemove.add(existing);
         }
       }

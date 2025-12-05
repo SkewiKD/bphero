@@ -224,37 +224,21 @@ public final class InventoryView {
     private static void drawHeldItem(Graphics2D g, BackpackView bpView,
             Equipment item, int x, int y,
             Backpack backpack) {
-        int row = -1;
-        int col = -1;
-        boolean valid = false;
+        ViewUtils.drawHeldItem(g, bpView, item, x, y, backpack);
 
+        // Additional: show item name when valid placement
         try {
-            row = bpView.rowFromY(y);
-            col = bpView.columnFromX(x);
-            if (ViewUtils.isValidGridPos(backpack, row, col)) {
-                valid = backpack.canPlaceEquipment(item, row, col);
-            } else {
-                row = -1;
-                col = -1;
+            int row = bpView.rowFromY(y);
+            int col = bpView.columnFromX(x);
+            if (ViewUtils.isValidGridPos(backpack, row, col)
+                    && backpack.canPlaceEquipment(item, row, col)) {
+                int drawX = bpView.xFromColumn(col);
+                int drawY = bpView.yFromRow(row);
+                g.setColor(Color.WHITE);
+                g.drawString(item.item().getName(), drawX, drawY - 5);
             }
         } catch (IllegalArgumentException e) {
-            // hors sac => prévisualisation libre (pas de snapping)
-        }
-
-        int drawX = x;
-        int drawY = y;
-        // Si on est sur une case de la grille, on snap sur la grille (pas entre 2
-        // cases)
-        if (row != -1 && col != -1) {
-            drawX = bpView.xFromColumn(col);
-            drawY = bpView.yFromRow(row);
-        }
-
-        ViewUtils.drawItemShape(g, bpView, item, drawX, drawY, valid);
-
-        if (valid) {
-            g.setColor(Color.WHITE);
-            g.drawString(item.item().getName(), drawX, drawY - 5);
+            // outside backpack
         }
     }
 }

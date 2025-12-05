@@ -130,4 +130,102 @@ public final class ViewUtils {
         int bpY = height - bpHeight - bottomMargin;
         return BackpackView.initBackpackGraphics(bpX, bpY, bpHeight, bp);
     }
+
+    /**
+     * Draws a held item with snapping to grid when inside backpack.
+     */
+    public static void drawHeldItem(Graphics2D g, BackpackView bpView, Equipment item,
+            int x, int y, Backpack backpack) {
+        int row = -1;
+        int col = -1;
+        boolean valid = false;
+
+        try {
+            row = bpView.rowFromY(y);
+            col = bpView.columnFromX(x);
+            if (isValidGridPos(backpack, row, col)) {
+                valid = backpack.canPlaceEquipment(item, row, col);
+            } else {
+                row = -1;
+                col = -1;
+            }
+        } catch (IllegalArgumentException e) {
+            // outside backpack -> free preview
+        }
+
+        int drawX = x;
+        int drawY = y;
+        // Snap to grid if inside backpack
+        if (row != -1 && col != -1) {
+            drawX = bpView.xFromColumn(col);
+            drawY = bpView.yFromRow(row);
+        }
+
+        drawItemShape(g, bpView, item, drawX, drawY, valid);
+    }
+
+    /**
+     * Tries to pick up an item from the backpack at the given coordinates.
+     * 
+     * @return the picked up equipment, or null if nothing was picked up
+     */
+    public static Equipment tryPickUpFromBackpack(BackpackView bpView, Backpack backpack,
+            int x, int y, ItemManagementState state) {
+        try {
+            int row = bpView.rowFromY(y);
+            int col = bpView.columnFromX(x);
+            Equipment eq = backpack.equipmentAt(row, col);
+            if (eq != null) {
+                var pos = backpack.getPosition(eq);
+                state.setOriginalPosition(pos.row(), pos.col());
+                state.setHeldItemFromExternal(false);
+                backpack.removeEquipment(eq);
+                return eq;
+            }
+        } catch (IllegalArgumentException e) {
+            // outside backpack
+        }
+        return null;
+    }
+
+    /**
+     * Tries to pick up a floating item at the given coordinates.
+     * 
+     * @return the picked up equipment, or null if nothing was picked up
+     */
+    public static Equipment tryPickUpFloating(BackpackView bpView, ItemManagementState state,
+            int x, int y) {
+        try {
+            int row = bpView.rowFromY(y);
+            int col = bpView.columnFromX(x);
+            for (int i = 0; i < state.getFloatingItems().size(); i++) {
+                FloatingItem fi = state.getFloatingItems().get(i);
+                if (fi.containsClick(row, col)) {
+                    state.setOriginalPosition(fi.row(), fi.col());
+                    state.setHeldItemFromExternal(false);
+                    state.getFloatingItems().remove(i);
+                    return fi.equipment();
+                }
+            }
+        } catch (IllegalArgumentException e) {
+            // outside backpack
+        }
+        return null;
+    }
+
+    /**
+     * Rotates the held item if rotation is allowed.
+     */
+    public static void rotateHeldItem(ItemManagementState state) {
+        if (state.getHeldItem() != null && state.getHeldItem().item().canRotate()) {
+            state.setHeldItem(state.getHeldItem().rotate());
+        }
+    }
+
+    /**
+     * Trashes (deletes) the held item.
+     */
+    public static void trashHeldItem(ItemManagementState state) {
+        state.clearHeldItem();
+    }
 }

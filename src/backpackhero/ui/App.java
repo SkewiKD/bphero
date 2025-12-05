@@ -230,12 +230,8 @@ public class App {
     private static boolean handleLevelUp(ApplicationContext context, Hero hero) {
         // loop for spending expansion points
         var screenInfo = context.getScreenInfo();
-        int bpHeight = (int) (Math.min(screenInfo.width(), screenInfo.height()) * 0.5);
-        int bpWidth = BackpackView.initBackpackGraphics(0, 0, bpHeight, hero.backpack()).width();
-        int bpX = (screenInfo.width() - bpWidth) / 2;
-        int bpY = screenInfo.height() - bpHeight - 50;
-
-        BackpackView bpView = BackpackView.initBackpackGraphics(bpX, bpY, bpHeight, hero.backpack());
+        BackpackView bpView = ViewUtils.createCenteredBackpackView(
+                screenInfo.width(), screenInfo.height(), hero.backpack(), 0.5, 50);
 
         while (hero.getExpansionPoints() > 0) {
             renderLevelUp(context, hero, bpView);
