@@ -18,29 +18,26 @@ public final class LootTable {
   private LootTable() {
   }
 
-  // Record pour les items du shop avec leur prix
-  public record ShopItem(Item item, int price) {
+  // Record pour les items avec prix (shop) - weight utilisé pour le tirage
+  // aléatoire
+  public record ShopItem(Item item, int weight, int price) {
   }
 
-  // a loot table entry: the item (immutable) + a weight
+  // Record pour les items gratuits (treasure, combat)
   private record LootEntry(Item item, int weight) {
-  }
-
-  // shop entry: item + weight + price
-  private record ShopEntry(Item item, int weight, int price) {
   }
 
   // ---------------------------------------------------------------------------
   // Shop items (meilleurs items, avec prix)
   // ---------------------------------------------------------------------------
-  private static final List<ShopEntry> SHOP_ENTRIES = List.of(
-      new ShopEntry(new Sword("Iron Sword", 10, 1), 3, 15),
-      new ShopEntry(new Sword("Steel Sword", 14, 2), 2, 25),
-      new ShopEntry(new Shield("Iron Shield", 10, 1), 3, 15),
-      new ShopEntry(new Armor("Iron Armor", 5), 2, 20),
-      new ShopEntry(new ManaStone(5), 2, 18),
-      new ShopEntry(new HealthPotion("Large Potion", 25), 2, 12),
-      new ShopEntry(new MagicStuff(10, 0, 0, 0, 0, 0), 2, 30));
+  private static final List<ShopItem> SHOP_ENTRIES = List.of(
+      new ShopItem(new Sword("Iron Sword", 10, 1), 3, 15),
+      new ShopItem(new Sword("Steel Sword", 14, 2), 2, 25),
+      new ShopItem(new Shield("Iron Shield", 10, 1), 3, 15),
+      new ShopItem(new Armor("Iron Armor", 5), 2, 20),
+      new ShopItem(new ManaStone(5), 2, 18),
+      new ShopItem(new HealthPotion("Large Potion", 25), 2, 12),
+      new ShopItem(new MagicStuff(10, 0, 0, 0, 0, 0), 2, 30));
 
   // ---------------------------------------------------------------------------
   // Treasure items (items classiques, gratuits)
@@ -75,12 +72,11 @@ public final class LootTable {
     if (count <= 0)
       count = 1;
     List<ShopItem> out = new ArrayList<>(count);
-    int[] weights = SHOP_ENTRIES.stream().mapToInt(ShopEntry::weight).toArray();
+    int[] weights = SHOP_ENTRIES.stream().mapToInt(ShopItem::weight).toArray();
 
     for (int i = 0; i < count; i++) {
       int idx = Randoms.pickWeightedIndex(weights);
-      ShopEntry entry = SHOP_ENTRIES.get(idx);
-      out.add(new ShopItem(entry.item(), entry.price()));
+      out.add(SHOP_ENTRIES.get(idx));
     }
     return out;
   }
