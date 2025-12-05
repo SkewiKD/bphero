@@ -173,7 +173,6 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
             case EXIT -> new Color(50, 50, 200);
             case SURPRISE -> new Color(200, 100, 50);
             case LOCKED_GATE -> new Color(50, 50, 50);
-            default -> Color.GRAY;
         };
     }
 }

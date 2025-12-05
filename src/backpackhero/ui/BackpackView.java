@@ -297,9 +297,9 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
       case Gold _ -> new Color(200, 170, 40);
       case Hatchet _ -> new Color(210, 110, 60);
       case Curse _ -> new Color(120, 20, 20);
-      case Dart _ -> new Color(100, 100, 140);
-      case MagicStuff _ -> new Color(100, 100, 140);
-      case HealthPotion _ -> new Color(100, 100, 140);
+      case Dart _ -> new Color(140, 140, 180); // blueish grey
+      case MagicStuff _ -> new Color(180, 100, 220); // purple/pink
+      case HealthPotion _ -> new Color(50, 180, 100); // green
     };
   }
 }

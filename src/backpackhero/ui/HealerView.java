@@ -47,24 +47,26 @@ public class HealerView {
 
     private static Result handleInput(ApplicationContext context, Hero hero, int width, int height) {
         var event = context.pollOrWaitEvent(10);
-        if (event == null) {
-            return null;
-        }
 
-        if (event instanceof KeyboardEvent ke) {
-            if (ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
-                if (ke.key() == KeyboardEvent.Key.Q) {
-                    return Result.QUIT;
-                }
+        switch (event) {
+            case null -> {
+                return null;
             }
-            return null;
+            case KeyboardEvent ke -> {
+                if (ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
+                    if (ke.key() == KeyboardEvent.Key.Q) {
+                        return Result.QUIT;
+                    }
+                }
+                return null;
+            }
+            case PointerEvent pe -> {
+                return handlePointer(hero, width, height, pe);
+            }
+            default -> {
+                return null;
+            }
         }
-
-        if (event instanceof PointerEvent pe) {
-            return handlePointer(hero, width, height, pe);
-        }
-
-        return null;
     }
 
     private static Result handlePointer(Hero hero, int width, int height, PointerEvent pe) {

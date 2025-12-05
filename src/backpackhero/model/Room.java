@@ -3,6 +3,7 @@ package backpackhero.model;
 import backpackhero.model.enemy.Enemy;
 import java.util.ArrayList;
 import java.util.List;
+import backpackhero.model.item.Equipment;
 
 /**
  * a room in the dungeon.
@@ -71,13 +72,31 @@ public class Room {
         return position;
     }
 
-    private List<backpackhero.model.item.Equipment> shopInventory = new ArrayList<>();
+    private List<Equipment> roomInventory = new ArrayList<>();
+    private List<Integer> itemPrices = new ArrayList<>(); // prix (seulement pour le shop)
 
-    public List<backpackhero.model.item.Equipment> getShopInventory() {
-        return shopInventory;
+    public List<Equipment> getRoomInventory() {
+        return roomInventory;
     }
 
-    public void setShopInventory(List<backpackhero.model.item.Equipment> inventory) {
-        this.shopInventory = inventory;
+    public void setRoomInventory(List<Equipment> inventory) {
+        this.roomInventory = inventory;
+        this.itemPrices = new ArrayList<>(); // reset prices for non-shop
+    }
+
+    public void setRoomInventory(List<Equipment> inventory, List<Integer> prices) {
+        this.roomInventory = inventory;
+        this.itemPrices = prices;
+    }
+
+    public List<Integer> getItemPrices() {
+        return itemPrices;
+    }
+
+    public int getItemPrice(int index) {
+        if (index >= 0 && index < itemPrices.size()) {
+            return itemPrices.get(index);
+        }
+        return 0; // gratuit par défaut
     }
 }

@@ -59,19 +59,6 @@ public final class ViewUtils {
     }
 
     /**
-     * Checks if a drop is valid at the given coordinates.
-     */
-    public static boolean isValidDrop(BackpackView bpView, Backpack bp, Equipment item, int x, int y) {
-        try {
-            int row = bpView.rowFromY(y);
-            int col = bpView.columnFromX(x);
-            return isValidGridPos(bp, row, col) && bp.canPlaceEquipment(item, row, col);
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
-    }
-
-    /**
      * Draws a standard button.
      */
     public static void drawButton(Graphics2D g, Rectangle2D.Float btn, String text) {
@@ -81,6 +68,24 @@ public final class ViewUtils {
         g.draw(btn);
         int textW = g.getFontMetrics().stringWidth(text);
         g.drawString(text, btn.x + (btn.width - textW) / 2, btn.y + 25);
+    }
+
+    // ---------------------------------------------------------------------------
+    // Common button positions
+    // ---------------------------------------------------------------------------
+
+    /**
+     * Returns the standard "Leave" or "Close" button position (bottom-right).
+     */
+    public static Rectangle2D.Float getLeaveButton(int width, int height) {
+        return new Rectangle2D.Float(width - 120, height - 60, 100, 40);
+    }
+
+    /**
+     * Returns the standard "Trash" button position (above Leave button).
+     */
+    public static Rectangle2D.Float getTrashButton(int width, int height) {
+        return new Rectangle2D.Float(width - 120, height - 110, 100, 40);
     }
 
     /**
@@ -103,9 +108,9 @@ public final class ViewUtils {
             int cellX = x + rel.col() * cellSize;
             int cellY = y + rel.row() * cellSize;
             g.setColor(baseColor);
-            g.fillRect(cellX, cellY, cellSize - 2, cellSize - 2);
+            g.fillRect(cellX, cellY, cellSize, cellSize);
             g.setColor(Color.WHITE);
-            g.drawRect(cellX, cellY, cellSize - 2, cellSize - 2);
+            g.drawRect(cellX, cellY, cellSize, cellSize);
         }
     }
 
@@ -226,6 +231,70 @@ public final class ViewUtils {
      * Trashes (deletes) the held item.
      */
     public static void trashHeldItem(ItemManagementState state) {
+        state.clearHeldItem();
+    }
+
+    // ---------------------------------------------------------------------------
+    // Background and Preview Drawing
+    // ---------------------------------------------------------------------------
+
+    /**
+     * Draws a full-screen background with the specified color.
+     */
+    public static void drawBackground(Graphics2D g, Color bgColor, int width, int height) {
+        g.setColor(bgColor);
+        g.fill(new Rectangle2D.Float(0, 0, width, height));
+    }
+
+    /**
+     * Draws an item preview with the specified cell size.
+     */
+    public static void drawItemPreview(Graphics2D g, Equipment eq, int x, int y, int cellSize) {
+        var shape = eq.getCurrentShape();
+        g.setColor(BackpackView.colorFor(eq.item()));
+        for (var pos : shape.getOccupiedPositions()) {
+            int cellX = x + pos.col() * cellSize;
+            int cellY = y + pos.row() * cellSize;
+            g.fillRect(cellX, cellY, cellSize, cellSize);
+            g.setColor(Color.WHITE);
+            g.drawRect(cellX, cellY, cellSize, cellSize);
+            g.setColor(BackpackView.colorFor(eq.item()));
+        }
+    }
+
+    /**
+     * Draws an item preview with black background (for merchant shop items).
+     */
+    public static void drawItemPreviewWithBackground(Graphics2D g, Equipment eq, int x, int y, int cellSize) {
+        g.setColor(Color.BLACK);
+        g.fillRect(x, y, 3 * cellSize, 3 * cellSize);
+        g.setColor(BackpackView.colorFor(eq.item()));
+        for (var pos : eq.getCurrentShape().getOccupiedPositions()) {
+            g.fillRect(x + pos.col() * cellSize, y + pos.row() * cellSize,
+                    cellSize - 2, cellSize - 2);
+        }
+    }
+
+    // ---------------------------------------------------------------------------
+    // Held Item Cancellation
+    // ---------------------------------------------------------------------------
+
+    /**
+     * Cancels the held item - returns it to backpack or as floating item.
+     * For items from the backpack (not external).
+     */
+    public static void cancelHeldItemToBackpack(Backpack backpack, ItemManagementState state) {
+        if (state.getHeldItem() == null)
+            return;
+
+        if (backpack.canPlaceEquipment(state.getHeldItem(),
+                state.getOriginalRow(), state.getOriginalCol())) {
+            backpack.addEquipment(state.getHeldItem(),
+                    state.getOriginalRow(), state.getOriginalCol());
+        } else {
+            state.getFloatingItems().add(
+                    new FloatingItem(state.getHeldItem(), state.getOriginalRow(), state.getOriginalCol()));
+        }
         state.clearHeldItem();
     }
 }

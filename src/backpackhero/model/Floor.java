@@ -2,6 +2,8 @@ package backpackhero.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import backpackhero.model.item.Equipment;
+import backpackhero.model.item.Item;
 
 /**
  * represents a dungeon floor (room grid).
@@ -150,26 +152,25 @@ public class Floor {
 
     private void initTreasureInventory(Room room) {
         // populates treasure room with a random item
-        var list = new ArrayList<backpackhero.model.item.Equipment>();
-        // get 1 random item from LootTable
-        List<backpackhero.model.item.Item> items = LootTable.offer(1);
+        var list = new ArrayList<Equipment>();
+        List<Item> items = LootTable.offerTreasure(1);
         if (!items.isEmpty()) {
-            list.add(new backpackhero.model.item.Equipment(items.get(0), 0));
+            list.add(new Equipment(items.get(0), 0));
         }
-        room.setShopInventory(list);
+        room.setRoomInventory(list);
     }
 
     private void initMerchantInventory(Room room) {
-        // populates merchant shop with specific items
-        var list = new ArrayList<backpackhero.model.item.Equipment>();
-        // add some random items
-        list.add(new backpackhero.model.item.Equipment(new backpackhero.model.item.Sword("Iron Sword", 10, 1), 0));
-        list.add(new backpackhero.model.item.Equipment(new backpackhero.model.item.Shield("Iron Shield", 8, 1), 0));
-        list.add(
-                new backpackhero.model.item.Equipment(new backpackhero.model.item.HealthPotion("Small Potion", 10), 0));
-        list.add(new backpackhero.model.item.Equipment(new backpackhero.model.item.ManaStone(5), 0));
-        list.add(new backpackhero.model.item.Equipment(new backpackhero.model.item.Hatchet(4, 1), 0));
-        room.setShopInventory(list);
+        // populates merchant shop with random items from shop loot table
+        var equipmentList = new ArrayList<Equipment>();
+        var priceList = new ArrayList<Integer>();
+
+        List<LootTable.ShopItem> shopItems = LootTable.offerShop(3);
+        for (var shopItem : shopItems) {
+            equipmentList.add(new Equipment(shopItem.item(), 0));
+            priceList.add(shopItem.price());
+        }
+        room.setRoomInventory(equipmentList, priceList);
     }
 
     private void connectRooms(Room r1, Room r2) {

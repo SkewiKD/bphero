@@ -124,23 +124,28 @@ public class CombatView {
     private static boolean handleInput(ApplicationContext context, Combat combat,
             BackpackView bpView, Rectangle2D.Float btn) {
         var event = context.pollOrWaitEvent(10);
-        if (event == null) {
-            return true;
-        }
 
-        if (event instanceof KeyboardEvent ke) {
-            if (ke.action() == KeyboardEvent.Action.KEY_PRESSED
-                    && ke.key() == KeyboardEvent.Key.Q) {
-                return false;
+        switch (event) {
+            case null -> {
+                return true;
+            }
+            case KeyboardEvent ke -> {
+                if (ke.action() == KeyboardEvent.Action.KEY_PRESSED
+                        && ke.key() == KeyboardEvent.Key.Q) {
+                    return false;
+                }
+                return true;
+            }
+            case PointerEvent pe -> {
+                if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
+                    return handlePointer(context, combat, bpView, btn, pe);
+                }
+                return true;
+            }
+            default -> {
+                return true;
             }
         }
-
-        if (event instanceof PointerEvent pe
-                && pe.action() == PointerEvent.Action.POINTER_DOWN) {
-            return handlePointer(context, combat, bpView, btn, pe);
-        }
-
-        return true;
     }
 
     private static boolean handlePointer(ApplicationContext context, Combat combat,
@@ -221,22 +226,28 @@ public class CombatView {
             Rectangle2D.Float refuseBtn) {
         var event = context.pollOrWaitEvent(10);
 
-        if (event instanceof KeyboardEvent ke
-                && ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
-            if (ke.key() == KeyboardEvent.Key.Q) {
-                return false;
+        switch (event) {
+            case KeyboardEvent ke -> {
+                if (ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
+                    if (ke.key() == KeyboardEvent.Key.Q) {
+                        return false;
+                    }
+                }
+                return null;
+            }
+            case PointerEvent pe -> {
+                if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
+                    if (handleCurseClick(context, combat, bpView,
+                            curse, acceptBtn, refuseBtn, pe)) {
+                        return true;
+                    }
+                }
+                return null;
+            }
+            default -> {
+                return null;
             }
         }
-
-        if (event instanceof PointerEvent pe
-                && pe.action() == PointerEvent.Action.POINTER_DOWN) {
-            if (handleCurseClick(context, combat, bpView,
-                    curse, acceptBtn, refuseBtn, pe)) {
-                return true;
-            }
-        }
-
-        return null;
     }
 
     private static boolean handleCurseClick(ApplicationContext context,
@@ -313,15 +324,22 @@ public class CombatView {
             });
 
             var event = context.pollOrWaitEvent(10);
-            if (event instanceof KeyboardEvent ke
-                    && ke.key() == KeyboardEvent.Key.Q) {
-                return false;
-            }
 
-            if (event instanceof PointerEvent pe
-                    && pe.action() == PointerEvent.Action.POINTER_DOWN) {
-                if (tryPlaceCurse(hero, bpView, pe, curse)) {
-                    return true;
+            switch (event) {
+                case KeyboardEvent ke -> {
+                    if (ke.key() == KeyboardEvent.Key.Q) {
+                        return false;
+                    }
+                }
+                case PointerEvent pe -> {
+                    if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
+                        if (tryPlaceCurse(hero, bpView, pe, curse)) {
+                            return true;
+                        }
+                    }
+                }
+                default -> {
+                    // ignore
                 }
             }
         }

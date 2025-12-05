@@ -28,7 +28,7 @@ public class TreasureView {
                 screenInfo.width(), screenInfo.height(), hero.backpack(), 0.45, 20);
 
         ItemManagementState state = new ItemManagementState();
-        List<Equipment> treasure = room.getShopInventory();
+        List<Equipment> treasure = room.getRoomInventory();
 
         while (true) {
             renderTreasure(context, hero, treasure, state, bpView,
@@ -36,29 +36,19 @@ public class TreasureView {
             Result res = handleInput(context, hero, treasure, state, bpView,
                     screenInfo.width(), screenInfo.height());
             if (res != null) {
+                // Met à jour les stats après modification de l'inventaire
+                hero.backpack().applyPassivesTo(hero);
                 return res;
             }
         }
     }
 
     // ---------------------------------------------------------------------------
-    // Layout / boutons
+    // Layout / boutons - using ViewUtils centralized buttons
     // ---------------------------------------------------------------------------
 
-    private static Rectangle2D.Float getLeaveButton(int width, int height) {
-        return new Rectangle2D.Float(width - 120, height - 60, 100, 40);
-    }
-
-    private static Rectangle2D.Float getRotateButton(int width, int height) {
-        return new Rectangle2D.Float(width - 120, height - 110, 100, 40);
-    }
-
-    private static Rectangle2D.Float getTrashButton(int width, int height) {
-        return new Rectangle2D.Float(width - 120, height - 160, 100, 40);
-    }
-
     private static Rectangle2D.Float getTreasureItemBounds(int width, int height) {
-        return new Rectangle2D.Float(width / 2f - 60, 100, 120, 120);
+        return new Rectangle2D.Float(width / 2, 100, 120, 120);
     }
 
     // ---------------------------------------------------------------------------
@@ -69,16 +59,21 @@ public class TreasureView {
             List<Equipment> treasure, ItemManagementState state,
             BackpackView bpView, int width, int height) {
         var event = context.pollOrWaitEvent(10);
-        if (event == null)
-            return null;
 
-        if (event instanceof KeyboardEvent ke) {
-            return handleKeyboard(ke, hero, treasure, state);
+        switch (event) {
+            case null -> {
+                return null;
+            }
+            case KeyboardEvent ke -> {
+                return handleKeyboard(ke, hero, treasure, state);
+            }
+            case PointerEvent pe -> {
+                return handlePointer(hero, treasure, state, bpView, width, height, pe);
+            }
+            default -> {
+                return null;
+            }
         }
-        if (event instanceof PointerEvent pe) {
-            return handlePointer(hero, treasure, state, bpView, width, height, pe);
-        }
-        return null;
     }
 
     private static Result handleKeyboard(KeyboardEvent ke, Hero hero,
@@ -116,10 +111,9 @@ public class TreasureView {
         int x = pe.location().x();
         int y = pe.location().y();
 
-        // Boutons (Leave / Rotate / Trash)
+        // Boutons (Leave / Trash)
         Result btnRes = handleButtons(hero, treasure, state, width, height, x, y);
-        if (btnRes != null || getRotateButton(width, height).contains(x, y)
-                || getTrashButton(width, height).contains(x, y)) {
+        if (btnRes != null || ViewUtils.getTrashButton(width, height).contains(x, y)) {
             return btnRes;
         }
 
@@ -129,7 +123,7 @@ public class TreasureView {
 
     private static Result handleButtons(Hero hero, List<Equipment> treasure,
             ItemManagementState state, int w, int h, int x, int y) {
-        if (getLeaveButton(w, h).contains(x, y)) {
+        if (ViewUtils.getLeaveButton(w, h).contains(x, y)) {
             cancelHeldItem(hero, treasure, state);
             ViewUtils.revalidateFloatingItems(hero.backpack(), state.getFloatingItems());
             if (state.getHeldItem() == null && state.getFloatingItems().isEmpty()) {
@@ -137,10 +131,7 @@ public class TreasureView {
             }
             return null;
         }
-        if (getRotateButton(w, h).contains(x, y)) {
-            ViewUtils.rotateHeldItem(state);
-        }
-        if (getTrashButton(w, h).contains(x, y)) {
+        if (ViewUtils.getTrashButton(w, h).contains(x, y)) {
             ViewUtils.trashHeldItem(state);
         }
         return null;
@@ -168,17 +159,17 @@ public class TreasureView {
             state.setHeldItemFromExternal(true);
             return null;
         }
+        // Floating items en priorité (ils sont visuellement au-dessus)
+        Equipment fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
+        if (fromFloating != null) {
+            state.setHeldItem(fromFloating);
+            return null;
+        }
+
         // Prendre dans le sac
         Equipment fromBp = ViewUtils.tryPickUpFromBackpack(bpView, hero.backpack(), x, y, state);
         if (fromBp != null) {
             state.setHeldItem(fromBp);
-            return null;
-        }
-
-        // Prendre un item flottant
-        Equipment fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
-        if (fromFloating != null) {
-            state.setHeldItem(fromFloating);
             return null;
         }
 
@@ -218,18 +209,10 @@ public class TreasureView {
         if (state.isHeldItemFromExternal()) {
             // Retour au coffre
             treasure.add(0, state.getHeldItem());
+            state.clearHeldItem();
         } else {
-            // Retour à la position d'origine dans le sac (ou flottant si bloqué)
-            if (hero.backpack().canPlaceEquipment(state.getHeldItem(),
-                    state.getOriginalRow(), state.getOriginalCol())) {
-                hero.backpack().addEquipment(state.getHeldItem(),
-                        state.getOriginalRow(), state.getOriginalCol());
-            } else {
-                state.getFloatingItems().add(
-                        new FloatingItem(state.getHeldItem(), state.getOriginalRow(), state.getOriginalCol()));
-            }
+            ViewUtils.cancelHeldItemToBackpack(hero.backpack(), state);
         }
-        state.clearHeldItem();
     }
 
     // ---------------------------------------------------------------------------
@@ -262,8 +245,7 @@ public class TreasureView {
     }
 
     private static void drawBackground(Graphics2D g, int w, int h) {
-        g.setColor(BG_COLOR);
-        g.fill(new Rectangle2D.Float(0, 0, w, h));
+        ViewUtils.drawBackground(g, BG_COLOR, w, h);
     }
 
     private static void drawText(Graphics2D g, int w) {
@@ -297,26 +279,17 @@ public class TreasureView {
             Rectangle2D.Float bounds) {
         drawItemPreview(g, item,
                 (int) bounds.x + 10, (int) bounds.y + 10);
+
         ViewUtils.drawCenteredString(g, item.item().getName(),
                 (int) bounds.getCenterX(), (int) bounds.getMaxY() + 15);
     }
 
     private static void drawButtons(Graphics2D g, int w, int h) {
-        ViewUtils.drawButton(g, getLeaveButton(w, h), "Leave");
-        ViewUtils.drawButton(g, getRotateButton(w, h), "Rotate (R)");
-        ViewUtils.drawButton(g, getTrashButton(w, h), "Trash (D)");
+        ViewUtils.drawButton(g, ViewUtils.getLeaveButton(w, h), "Leave");
+        ViewUtils.drawButton(g, ViewUtils.getTrashButton(w, h), "Trash (D)");
     }
 
     private static void drawItemPreview(Graphics2D g, Equipment eq, int x, int y) {
-        var shape = eq.getCurrentShape();
-        g.setColor(BackpackView.colorFor(eq.item()));
-        for (var pos : shape.getOccupiedPositions()) {
-            int cellX = x + pos.col() * PREVIEW_CELL_SIZE;
-            int cellY = y + pos.row() * PREVIEW_CELL_SIZE;
-            g.fillRect(cellX, cellY, PREVIEW_CELL_SIZE - 2, PREVIEW_CELL_SIZE - 2);
-            g.setColor(Color.WHITE);
-            g.drawRect(cellX, cellY, PREVIEW_CELL_SIZE - 2, PREVIEW_CELL_SIZE - 2);
-            g.setColor(BackpackView.colorFor(eq.item()));
-        }
+        ViewUtils.drawItemPreview(g, eq, x, y, PREVIEW_CELL_SIZE);
     }
 }

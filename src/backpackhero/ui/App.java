@@ -95,16 +95,21 @@ public class App {
     private static Result gameLoop(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
         // handles events for the floor view
         var event = context.pollOrWaitEvent(10);
-        if (event == null)
-            return Result.CONTINUE;
 
-        if (event instanceof KeyboardEvent ke) {
-            return handleKeyboard(context, floor, view, hero, ke);
+        switch (event) {
+            case null -> {
+                return Result.CONTINUE;
+            }
+            case KeyboardEvent ke -> {
+                return handleKeyboard(context, floor, view, hero, ke);
+            }
+            case PointerEvent pe -> {
+                return handlePointer(context, floor, view, hero, pe);
+            }
+            default -> {
+                return Result.CONTINUE;
+            }
         }
-        if (event instanceof PointerEvent pe) {
-            return handlePointer(context, floor, view, hero, pe);
-        }
-        return Result.CONTINUE;
     }
 
     private static Result handleKeyboard(ApplicationContext context, Floor floor, FloorView view, Hero hero,
@@ -114,6 +119,13 @@ public class App {
 
         if (ke.key() == KeyboardEvent.Key.Q) {
             return Result.QUIT;
+        }
+        if (ke.key() == KeyboardEvent.Key.I) {
+            Result res = InventoryView.openInventory(context, hero);
+            FloorView.draw(context, floor, view);
+            if (res == Result.QUIT) {
+                return Result.QUIT;
+            }
         }
         return Result.CONTINUE;
     }
@@ -134,8 +146,11 @@ public class App {
 
         // check inventory button click
         if (invBtn.contains(location.x(), location.y())) {
-            InventoryView.openInventory(context, hero);
+            Result res = InventoryView.openInventory(context, hero);
             FloorView.draw(context, floor, view);
+            if (res == Result.QUIT) {
+                return Result.QUIT;
+            }
             return Result.CONTINUE;
         }
 
@@ -244,16 +259,27 @@ public class App {
 
     private static boolean processLevelUpEvents(ApplicationContext context, Hero hero, BackpackView bpView) {
         var event = context.pollOrWaitEvent(10);
-        if (event == null)
-            return true;
 
-        if (event instanceof KeyboardEvent ke && ke.key() == KeyboardEvent.Key.Q) {
-            return false;
+        switch (event) {
+            case null -> {
+                return true;
+            }
+            case KeyboardEvent ke -> {
+                if (ke.key() == KeyboardEvent.Key.Q) {
+                    return false;
+                }
+                return true;
+            }
+            case PointerEvent pe -> {
+                if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
+                    handleLevelUpClick(pe, hero, bpView);
+                }
+                return true;
+            }
+            default -> {
+                return true;
+            }
         }
-        if (event instanceof PointerEvent pe && pe.action() == PointerEvent.Action.POINTER_DOWN) {
-            handleLevelUpClick(pe, hero, bpView);
-        }
-        return true;
     }
 
     private static void renderLevelUp(ApplicationContext context, Hero hero, BackpackView bpView) {
