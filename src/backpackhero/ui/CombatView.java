@@ -13,6 +13,7 @@ import backpackhero.model.Hero;
 import backpackhero.model.enemy.Enemy;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Curse;
+import backpackhero.model.item.HealthPotion;
 
 public class CombatView {
     private static final Color BG_COLOR = Color.GRAY;
@@ -181,6 +182,13 @@ public class CombatView {
                 Equipment eq = combat.hero().backpack().equipmentAt(row, col);
                 if (eq != null) {
                     eq.item().use(combat, combat.hero());
+                    // Si c'est une potion, la retirer après utilisation
+                    switch (eq.item()) {
+                        case HealthPotion _ ->
+                            combat.hero().backpack().removeEquipment(eq);
+                        default -> {
+                        }
+                    }
                 }
             }
         } catch (IllegalArgumentException e) {
@@ -227,6 +235,9 @@ public class CombatView {
         var event = context.pollOrWaitEvent(10);
 
         switch (event) {
+            case null -> {
+                return null;
+            }
             case KeyboardEvent ke -> {
                 if (ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
                     if (ke.key() == KeyboardEvent.Key.Q) {
@@ -326,6 +337,8 @@ public class CombatView {
             var event = context.pollOrWaitEvent(10);
 
             switch (event) {
+                case null -> {
+                }
                 case KeyboardEvent ke -> {
                     if (ke.key() == KeyboardEvent.Key.Q) {
                         return false;
