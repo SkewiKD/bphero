@@ -1,5 +1,5 @@
 # Backpack Hero - Complete Javadoc Reference
-# Generated: 2025-12-05
+# Generated: 2025-12-06 (Updated)
 # Java 25 | Zen5 Graphics Library
 # Covers: All packages, classes, methods, and fields
 
@@ -1155,26 +1155,87 @@ Class: backpackhero.model.LootTable
 
 ```java
 /**
- * Weighted random item generator for combat rewards and treasure rooms.
+ * Weighted random item generator for different game contexts.
  * <p>
- * Contains a static pool of base items with associated drop weights.
- * Items are immutable and safe to share across multiple draws.
+ * Provides separate loot tables for shop (with prices), treasure (free),
+ * and combat drops (free). Each context has its own item pool and weights.
+ * Items are immutable templates; new instances are created on each draw.
  */
 public final class LootTable { }
+```
+
+-- Nested Records --
+
+```java
+/**
+ * Represents a purchasable item with its drop weight and gold price.
+ * <p>
+ * Used exclusively for merchant shop inventory generation.
+ *
+ * @param item   the item template
+ * @param weight probability weight for random selection
+ * @param price  gold cost to purchase
+ */
+public record ShopItem(Item item, int weight, int price) { }
+
+/**
+ * Represents a free loot item with its drop weight.
+ * <p>
+ * Used for treasure room and combat drop generation.
+ *
+ * @param item   the item template
+ * @param weight probability weight for random selection
+ */
+private record LootEntry(Item item, int weight) { }
+```
+
+-- Static Fields --
+
+```java
+/** Shop items: higher quality equipment with prices (Iron/Gold Sword, Armor, etc.). */
+private static final List<ShopItem> SHOP_ENTRIES;
+
+/** Treasure items: mid-tier equipment, free (Wooden Sword, Leather Armor, etc.). */
+private static final List<LootEntry> TREASURE_ENTRIES;
+
+/** Combat drop items: basic rewards (Gold, Small Potions, Wooden equipment). */
+private static final List<LootEntry> COMBAT_ENTRIES;
 ```
 
 -- Methods --
 
 ```java
 /**
- * Draws random items from the loot pool.
+ * Draws random items from the shop loot table WITH prices.
  * <p>
+ * Returns ShopItem records containing both the item and its price.
  * Duplicates are possible across draws.
+ *
+ * @param count number of items to offer (minimum 1)
+ * @return list of randomly selected ShopItems with prices
+ */
+public static List<ShopItem> offerShop(int count)
+
+/**
+ * Draws random items from the treasure loot table (free).
+ * <p>
+ * Returns Item instances directly without pricing.
  *
  * @param count number of items to offer (minimum 1)
  * @return list of randomly selected items
  */
-public static List<Item> offer(int count)
+public static List<Item> offerTreasure(int count)
+
+/**
+ * Draws random items from the combat drop loot table (free).
+ * <p>
+ * Typically includes gold, potions, and basic equipment.
+ * Called after defeating an enemy to generate rewards.
+ *
+ * @param count number of items to offer (minimum 1)
+ * @return list of randomly selected items
+ */
+public static List<Item> offerCombat(int count)
 ```
 
 ================================================================================
@@ -1854,6 +1915,134 @@ public boolean containsClick(int clickRow, int clickCol)
 ```
 
 --------------------------------------------------------------------------------
+Class: backpackhero.ui.ItemManagementState
+--------------------------------------------------------------------------------
+
+```java
+/**
+ * Shared mutable state for item drag-and-drop operations across views.
+ * <p>
+ * Tracks the currently held item, its origin (backpack or external source),
+ * pointer position, and any floating items awaiting placement.
+ * Used by {@link TreasureView}, {@link MerchantView}, and {@link InventoryView}.
+ */
+public final class ItemManagementState { }
+```
+
+-- Fields --
+
+```java
+/** The item currently being dragged, or null if none. */
+Equipment heldItem;
+
+/** True if the held item comes from an external source (shop, treasure) rather than backpack. */
+boolean heldItemFromExternal;
+
+/** Original row position if item was picked up from backpack. */
+int originalRow;
+
+/** Original column position if item was picked up from backpack. */
+int originalCol;
+
+/** Current pointer X coordinate. */
+int pointerX;
+
+/** Current pointer Y coordinate. */
+int pointerY;
+
+/** Items that cannot fit in the backpack yet (awaiting placement). */
+final List<FloatingItem> floatingItems;
+```
+
+-- Methods --
+
+```java
+/**
+ * Returns the currently held item.
+ *
+ * @return held Equipment, or null if none
+ */
+public Equipment getHeldItem()
+
+/**
+ * Sets the held item.
+ *
+ * @param item Equipment to hold
+ */
+public void setHeldItem(Equipment item)
+
+/**
+ * Checks whether the held item originated from an external source.
+ *
+ * @return {@code true} if from shop/treasure, {@code false} if from backpack
+ */
+public boolean isHeldItemFromExternal()
+
+/**
+ * Sets the external origin flag.
+ *
+ * @param fromExternal true if item is from external source
+ */
+public void setHeldItemFromExternal(boolean fromExternal)
+
+/**
+ * Returns the original row if item was from backpack.
+ *
+ * @return row index
+ */
+public int getOriginalRow()
+
+/**
+ * Returns the original column if item was from backpack.
+ *
+ * @return column index
+ */
+public int getOriginalCol()
+
+/**
+ * Sets the original backpack position for cancel/undo.
+ *
+ * @param row original row
+ * @param col original column
+ */
+public void setOriginalPosition(int row, int col)
+
+/**
+ * Returns current pointer X coordinate.
+ *
+ * @return x position
+ */
+public int getPointerX()
+
+/**
+ * Returns current pointer Y coordinate.
+ *
+ * @return y position
+ */
+public int getPointerY()
+
+/**
+ * Updates pointer position.
+ *
+ * @param x new x coordinate
+ * @param y new y coordinate
+ */
+public void setPointerPosition(int x, int y)
+
+/**
+ * Returns the list of floating items.
+ *
+ * @return mutable list of FloatingItems
+ */
+public List<FloatingItem> getFloatingItems()
+
+/**
+ * Clears the held item (sets to null).
+ */
+public void clearHeldItem()
+```
+
+--------------------------------------------------------------------------------
 Record: backpackhero.ui.BackpackView
 --------------------------------------------------------------------------------
 
@@ -2094,9 +2283,24 @@ Class: backpackhero.ui.InventoryView
  * Full-screen inventory management overlay.
  * <p>
  * Allows the hero to reorganize items outside of combat.
- * Supports pickup, drop, rotation, and floating items.
+ * Supports pickup, drop, rotation, trash, and floating items.
+ * Can also display loot items (e.g., combat drops) that need placement.
  */
 public final class InventoryView { }
+```
+
+-- Nested Records --
+
+```java
+/**
+ * Fixed layout configuration for the inventory screen.
+ *
+ * @param screenWidth   screen width in pixels
+ * @param screenHeight  screen height in pixels
+ * @param titleY        y-coordinate for title text
+ * @param backpackView  centered BackpackView instance
+ */
+private record Layout(int screenWidth, int screenHeight, int titleY, BackpackView backpackView) { }
 ```
 
 -- Methods --
@@ -2104,11 +2308,18 @@ public final class InventoryView { }
 ```java
 /**
  * Opens the inventory screen and blocks until closed.
+ * <p>
+ * If {@code loot} is provided, it appears as a floating item that must
+ * be placed before leaving. Used for combat drops and treasure pickups.
  *
- * @param context Zen5 application context
- * @param hero    the hero whose backpack to display
+ * @param context     Zen5 application context
+ * @param hero        the hero whose backpack to display
+ * @param loot        optional item to place as floating (null for normal inventory)
+ * @param lootMessage optional message displayed when loot is present
+ * @return Result indicating navigation intent (CONTINUE to close, QUIT to exit game)
  */
-public static void openInventory(ApplicationContext context, Hero hero)
+public static Result openInventory(ApplicationContext context, Hero hero,
+                                    Equipment loot, String lootMessage)
 ```
 
 --------------------------------------------------------------------------------
@@ -2156,6 +2367,8 @@ Class: backpackhero.ui.MerchantView
  * Merchant shop interaction screen.
  * <p>
  * Displays purchasable items with shape previews and handles gold transactions.
+ * Uses {@link LootTable#offerShop(int)} to generate inventory with dynamic pricing.
+ * Each item displays its individual price based on quality and type.
  */
 public class MerchantView { }
 ```
@@ -2163,8 +2376,11 @@ public class MerchantView { }
 -- Constants --
 
 ```java
-/** Fixed price per item. */
-private static final int ITEM_PRICE = 10;
+/** Background color for the merchant screen. */
+private static final Color BG_COLOR;
+
+/** Cell size for item shape preview rendering. */
+private static final int PREVIEW_CELL_SIZE = 30;
 ```
 
 -- Methods --
@@ -2172,10 +2388,14 @@ private static final int ITEM_PRICE = 10;
 ```java
 /**
  * Runs the merchant shop interaction loop.
+ * <p>
+ * Generates shop inventory using {@link LootTable#offerShop(int)} which provides
+ * items with individual prices. Displays up to 5 items with shape previews.
+ * Uses shared {@link ItemManagementState} for item handling.
  *
  * @param context Zen5 application context
  * @param hero    the hero
- * @param room    the merchant room containing shop inventory
+ * @param room    the merchant room (inventory generated dynamically)
  * @return Result indicating navigation intent
  */
 public static Result merchantLoop(ApplicationContext context, Hero hero, Room room)
@@ -2217,7 +2437,8 @@ Class: backpackhero.ui.ViewUtils
  * Shared utility methods for common UI operations.
  * <p>
  * Provides reusable functions for button drawing, coordinate validation,
- * item drop handling, and centered backpack view creation.
+ * item drop handling, held item management, and centered backpack view creation.
+ * Eliminates code duplication across TreasureView, MerchantView, and InventoryView.
  */
 public final class ViewUtils { }
 ```
@@ -2260,19 +2481,6 @@ public static boolean tryDrop(BackpackView bpView, Backpack bp, Equipment item,
 public static void revalidateFloatingItems(Backpack bp, List<FloatingItem> items)
 
 /**
- * Checks whether a drop at screen coordinates would be valid.
- *
- * @param bpView backpack view
- * @param bp     backpack model
- * @param item   equipment to check
- * @param x      screen x-coordinate
- * @param y      screen y-coordinate
- * @return {@code true} if placement would succeed
- */
-public static boolean isValidDrop(BackpackView bpView, Backpack bp,
-                                   Equipment item, int x, int y)
-
-/**
  * Draws a standard button with centered text.
  *
  * @param g    Graphics2D context
@@ -2280,6 +2488,24 @@ public static boolean isValidDrop(BackpackView bpView, Backpack bp,
  * @param text label
  */
 public static void drawButton(Graphics2D g, Rectangle2D.Float btn, String text)
+
+/**
+ * Returns the standard "Leave" button bounds (bottom-right corner).
+ *
+ * @param width  screen width
+ * @param height screen height
+ * @return Rectangle2D.Float for the leave button
+ */
+public static Rectangle2D.Float getLeaveButton(int width, int height)
+
+/**
+ * Returns the standard "Trash" button bounds (above leave button).
+ *
+ * @param width  screen width
+ * @param height screen height
+ * @return Rectangle2D.Float for the trash button
+ */
+public static Rectangle2D.Float getTrashButton(int width, int height)
 
 /**
  * Draws text centered at the given coordinates.
@@ -2326,6 +2552,118 @@ public static void drawFloatingItem(Graphics2D g, BackpackView bpView, FloatingI
 public static BackpackView createCenteredBackpackView(int width, int height,
                                                        Backpack bp, double scale,
                                                        int bottomMargin)
+
+/**
+ * Draws a held item following the cursor with grid snapping.
+ * <p>
+ * When the pointer is inside the backpack area, the item snaps to grid cells
+ * and is colored based on placement validity. Outside, it follows freely.
+ *
+ * @param g        Graphics2D context
+ * @param bpView   backpack view for coordinate conversion
+ * @param item     equipment being held
+ * @param x        pointer x-coordinate
+ * @param y        pointer y-coordinate
+ * @param backpack backpack model for validity checking
+ */
+public static void drawHeldItem(Graphics2D g, BackpackView bpView, Equipment item,
+                                 int x, int y, Backpack backpack)
+
+/**
+ * Attempts to pick up an item from the backpack at screen coordinates.
+ * <p>
+ * If an item is found, it is removed from the backpack and stored in the state.
+ * The original position is recorded for potential cancellation.
+ *
+ * @param bpView   backpack view for coordinate conversion
+ * @param backpack backpack model
+ * @param x        screen x-coordinate
+ * @param y        screen y-coordinate
+ * @param state    item management state to update
+ * @return the picked up Equipment, or null if nothing was picked up
+ */
+public static Equipment tryPickUpFromBackpack(BackpackView bpView, Backpack backpack,
+                                               int x, int y, ItemManagementState state)
+
+/**
+ * Attempts to pick up a floating item at screen coordinates.
+ * <p>
+ * Searches through floating items and picks up the first one hit.
+ *
+ * @param bpView backpack view for coordinate conversion
+ * @param state  item management state containing floating items
+ * @param x      screen x-coordinate
+ * @param y      screen y-coordinate
+ * @return the picked up Equipment, or null if nothing was picked up
+ */
+public static Equipment tryPickUpFloating(BackpackView bpView, ItemManagementState state,
+                                           int x, int y)
+
+/**
+ * Rotates the currently held item by 90° clockwise.
+ * <p>
+ * Only rotates if the item allows rotation (curses cannot be rotated).
+ *
+ * @param state item management state containing the held item
+ */
+public static void rotateHeldItem(ItemManagementState state)
+
+/**
+ * Trashes (permanently deletes) the currently held item.
+ * <p>
+ * Curses cannot be trashed and will remain held.
+ *
+ * @param state item management state containing the held item
+ */
+public static void trashHeldItem(ItemManagementState state)
+
+/**
+ * Draws a full-screen background with the specified color.
+ *
+ * @param g       Graphics2D context
+ * @param bgColor background color
+ * @param width   screen width
+ * @param height  screen height
+ */
+public static void drawBackground(Graphics2D g, Color bgColor, int width, int height)
+
+/**
+ * Draws an item shape preview at fixed cell size.
+ * <p>
+ * Used for displaying item shapes in shop/treasure displays.
+ *
+ * @param g        Graphics2D context
+ * @param eq       equipment to preview
+ * @param x        left x-coordinate
+ * @param y        top y-coordinate
+ * @param cellSize pixel size per cell
+ */
+public static void drawItemPreview(Graphics2D g, Equipment eq, int x, int y, int cellSize)
+
+/**
+ * Draws an item shape preview with a black background.
+ * <p>
+ * Used for merchant shop item displays where contrast is needed.
+ *
+ * @param g        Graphics2D context
+ * @param eq       equipment to preview
+ * @param x        left x-coordinate
+ * @param y        top y-coordinate
+ * @param cellSize pixel size per cell
+ */
+public static void drawItemPreviewWithBackground(Graphics2D g, Equipment eq,
+                                                   int x, int y, int cellSize)
+
+/**
+ * Cancels the held item operation.
+ * <p>
+ * If the item was from the backpack, attempts to return it to its original position
+ * or converts it to a floating item. External items remain as floating items.
+ *
+ * @param backpack backpack model
+ * @param state    item management state
+ */
+public static void cancelHeldItemToBackpack(Backpack backpack, ItemManagementState state)
 ```
 
 ================================================================================
