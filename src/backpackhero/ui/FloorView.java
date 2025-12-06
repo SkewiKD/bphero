@@ -153,7 +153,7 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         g.fill(btn);
         g.setColor(Color.BLACK);
         g.draw(btn);
-        g.drawString("Inventory", btn.x + 20, btn.y + 20);
+        g.drawString("Inventory (I)", btn.x + 20, btn.y + 20);
     }
 
     public static void draw(ApplicationContext ctx, Floor floor, FloorView view) {

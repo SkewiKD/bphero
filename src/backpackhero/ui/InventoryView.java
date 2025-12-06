@@ -22,12 +22,24 @@ public final class InventoryView {
     // API publique
     // ---------------------------------------------------------------------------
 
-    /** Ouvre l'inventaire et gère la boucle jusqu'à fermeture. */
-    public static Result openInventory(ApplicationContext context, Hero hero) {
+    /**
+     * Ouvre l'inventaire.
+     * 
+     * @param loot        item à placer en floating (null = inventaire normal)
+     * @param lootMessage message affiché (null = pas de message)
+     */
+    public static Result openInventory(ApplicationContext context, Hero hero,
+            Equipment loot, String lootMessage) {
         var layout = createLayout(context, hero);
         var state = new ItemManagementState();
-        Result result = inventoryLoop(context, hero, layout, state);
-        // Met à jour les stats après modification de l'inventaire
+
+        if (loot != null) {
+            int centerRow = hero.backpack().maxRows() / 2;
+            int centerCol = hero.backpack().maxCols() / 2;
+            state.getFloatingItems().add(new FloatingItem(loot, centerRow, centerCol));
+        }
+
+        Result result = inventoryLoop(context, hero, layout, state, lootMessage);
         hero.backpack().applyPassivesTo(hero);
         return result;
     }
@@ -49,9 +61,9 @@ public final class InventoryView {
     }
 
     private static Result inventoryLoop(ApplicationContext context, Hero hero,
-            Layout layout, ItemManagementState state) {
+            Layout layout, ItemManagementState state, String lootMessage) {
         while (true) {
-            renderInventory(context, hero, layout, state);
+            renderInventory(context, hero, layout, state, lootMessage);
 
             var event = context.pollOrWaitEvent(10);
 
@@ -82,7 +94,7 @@ public final class InventoryView {
     // ---------------------------------------------------------------------------
 
     private static void renderInventory(ApplicationContext context, Hero hero,
-            Layout layout, ItemManagementState state) {
+            Layout layout, ItemManagementState state, String lootMessage) {
         Equipment currentHeld = state.getHeldItem();
         int px = state.getPointerX();
         int py = state.getPointerY();
@@ -98,9 +110,16 @@ public final class InventoryView {
 
             // Titre
             g.setColor(Color.WHITE);
-            String title = "INVENTORY (Press I to close)";
+            String title = "INVENTORY (Press I to close, R to rotate an item, D to drop it)";
             int titleW = g.getFontMetrics().stringWidth(title);
             g.drawString(title, (width - titleW) / 2, titleY);
+
+            // Message loot (affiché en jaune sous le titre)
+            if (lootMessage != null) {
+                g.setColor(Color.YELLOW);
+                int msgW = g.getFontMetrics().stringWidth(lootMessage);
+                g.drawString(lootMessage, (width - msgW) / 2, titleY + 25);
+            }
 
             // Sac
             bpView.draw(g, hero.backpack());

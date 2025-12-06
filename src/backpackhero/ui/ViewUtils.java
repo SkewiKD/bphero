@@ -7,6 +7,7 @@ import java.util.List;
 
 import backpackhero.model.Backpack;
 import backpackhero.model.item.Equipment;
+import backpackhero.model.item.Curse;
 
 /**
  * Shared UI utilities for backpack item management.
@@ -228,10 +229,18 @@ public final class ViewUtils {
     }
 
     /**
-     * Trashes (deletes) the held item.
+     * Trashes (deletes) the held item. Cannot trash curses.
      */
     public static void trashHeldItem(ItemManagementState state) {
-        state.clearHeldItem();
+        if (state.getHeldItem() == null) {
+            return;
+        }
+        // Impossible de jeter une curse
+        switch (state.getHeldItem().item()) {
+            case Curse _ -> {
+            }
+            default -> state.clearHeldItem();
+        }
     }
 
     // ---------------------------------------------------------------------------

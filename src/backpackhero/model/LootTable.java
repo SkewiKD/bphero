@@ -8,10 +8,10 @@ import backpackhero.model.item.Dart;
 import backpackhero.model.item.Gold;
 import backpackhero.model.item.HealthPotion;
 import backpackhero.model.item.Item;
-import backpackhero.model.item.MagicStuff;
 import backpackhero.model.item.ManaStone;
 import backpackhero.model.item.Shield;
 import backpackhero.model.item.Sword;
+import backpackhero.model.item.Hatchet;
 
 /** item draw for different contexts: shop, treasure, combat. */
 public final class LootTable {
@@ -31,13 +31,13 @@ public final class LootTable {
   // Shop items (meilleurs items, avec prix)
   // ---------------------------------------------------------------------------
   private static final List<ShopItem> SHOP_ENTRIES = List.of(
-      new ShopItem(new Sword("Iron Sword", 10, 1), 3, 15),
-      new ShopItem(new Sword("Steel Sword", 14, 2), 2, 25),
-      new ShopItem(new Shield("Iron Shield", 10, 1), 3, 15),
+      new ShopItem(new Sword("Iron Sword", 3, 1), 3, 15),
+      new ShopItem(new Sword("Gold Sword", 14, 2), 1, 25),
+      new ShopItem(new Shield("Iron Shield", 8, 1), 3, 15),
       new ShopItem(new Armor("Iron Armor", 5), 2, 20),
-      new ShopItem(new ManaStone(5), 2, 18),
+      new ShopItem(new ManaStone(3), 2, 18),
       new ShopItem(new HealthPotion("Large Potion", 25), 2, 12),
-      new ShopItem(new MagicStuff(10, 0, 0, 0, 0, 0), 2, 30));
+      new ShopItem(new Hatchet(4, 1), 3, 10));
 
   // ---------------------------------------------------------------------------
   // Treasure items (items classiques, gratuits)
@@ -45,7 +45,7 @@ public final class LootTable {
   private static final List<LootEntry> TREASURE_ENTRIES = List.of(
       new LootEntry(new Sword("Wooden Sword", 6, 1), 3),
       new LootEntry(new Sword("Iron Sword", 10, 1), 2),
-      new LootEntry(new Shield("Wooden Shield", 8, 1), 3),
+      new LootEntry(new Shield("Wooden Shield", 6, 1), 3),
       new LootEntry(new Armor("Leather Armor", 2), 2),
       new LootEntry(new Dart(3), 3),
       new LootEntry(new ManaStone(3), 2),
@@ -60,8 +60,8 @@ public final class LootTable {
       new LootEntry(new Gold(10), 3),
       new LootEntry(new HealthPotion("Small Potion", 5), 3),
       new LootEntry(new Dart(2), 2),
-      new LootEntry(new Sword("Wooden Sword", 6, 1), 1),
-      new LootEntry(new Shield("Wooden Shield", 8, 1), 1));
+      new LootEntry(new Sword("Wooden Sword", 6, 1), 3),
+      new LootEntry(new Shield("Wooden Shield", 8, 1), 3));
 
   // ---------------------------------------------------------------------------
   // Méthodes de tirage

@@ -14,7 +14,6 @@ public final class ItemManagementState {
     boolean heldItemFromExternal; // true if item comes from shop/treasure (not backpack)
     int originalRow; // original position if item comes from backpack
     int originalCol;
-    int paidPrice; // prix payé pour l'item (pour remboursement)
 
     int pointerX;
     int pointerY;
@@ -34,14 +33,6 @@ public final class ItemManagementState {
 
     public void setHeldItemFromExternal(boolean fromExternal) {
         this.heldItemFromExternal = fromExternal;
-    }
-
-    public int getPaidPrice() {
-        return paidPrice;
-    }
-
-    public void setPaidPrice(int price) {
-        this.paidPrice = price;
     }
 
     public int getOriginalRow() {
@@ -76,6 +67,5 @@ public final class ItemManagementState {
 
     public void clearHeldItem() {
         this.heldItem = null;
-        this.paidPrice = 0;
     }
 }

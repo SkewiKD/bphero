@@ -81,7 +81,6 @@ public class MerchantView {
             return null;
 
         if (ke.key() == KeyboardEvent.Key.Q) {
-            cancelHeldItem(hero, room, state);
             return Result.QUIT;
         }
         if (ke.key() == KeyboardEvent.Key.R) {
@@ -110,7 +109,10 @@ public class MerchantView {
     private static Result handleButtons(Hero hero, Room room,
             ItemManagementState state, int w, int h, int x, int y) {
         if (ViewUtils.getLeaveButton(w, h).contains(x, y)) {
-            cancelHeldItem(hero, room, state);
+            // Impossible de quitter avec un item du shop en main
+            if (state.getHeldItem() != null && state.isHeldItemFromExternal()) {
+                return null;
+            }
             ViewUtils.revalidateFloatingItems(hero.backpack(), state.getFloatingItems());
             if (state.getHeldItem() == null && state.getFloatingItems().isEmpty()) {
                 return Result.CONTINUE;
@@ -155,8 +157,8 @@ public class MerchantView {
     private static Result tryPlaceOrCancel(Hero hero, Room room,
             ItemManagementState state, BackpackView bpView,
             int x, int y) {
+        // Si on clique au-dessus du sac (zone shop), ne rien faire
         if (y < bpView.yOrigin() - 20) {
-            cancelHeldItem(hero, room, state);
             return null;
         }
 
@@ -185,7 +187,6 @@ public class MerchantView {
                 if (hero.backpack().payGold(price)) {
                     state.setHeldItem(shopInventory.remove(i));
                     state.setHeldItemFromExternal(true);
-                    state.setPaidPrice(price);
                     // Supprimer le prix correspondant
                     if (i < room.getItemPrices().size()) {
                         room.getItemPrices().remove(i);
@@ -195,22 +196,6 @@ public class MerchantView {
             }
         }
         return false;
-    }
-
-    private static void cancelHeldItem(Hero hero, Room room,
-            ItemManagementState state) {
-        if (state.getHeldItem() == null)
-            return;
-
-        if (state.isHeldItemFromExternal()) {
-            // Refund du prix payé + retour en shop
-            hero.backpack().collectGold(state.getPaidPrice());
-            room.getRoomInventory().add(state.getHeldItem());
-            room.getItemPrices().add(state.getPaidPrice());
-            state.clearHeldItem();
-        } else {
-            ViewUtils.cancelHeldItemToBackpack(hero.backpack(), state);
-        }
     }
 
     // ---------------------------------------------------------------------------

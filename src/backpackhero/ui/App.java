@@ -15,8 +15,7 @@ import backpackhero.model.enemy.Ratwolf;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Sword;
 import backpackhero.model.item.Gold;
-import backpackhero.model.item.Shield;
-import backpackhero.model.item.ManaStone;
+import backpackhero.model.LootTable;
 import java.awt.geom.Rectangle2D;
 
 public class App {
@@ -33,11 +32,8 @@ public class App {
         hero.setBackpack(backpack);
 
         // starting items
-        backpack.addEquipment(new Equipment(new Shield("Wooden Shield", 5, 1), 0), 0, 0);
-        backpack.addEquipment(new Equipment(new Sword("Wooden Sword", 7, 1), 0), 0, 2);
-        backpack.addEquipment(new Equipment(new ManaStone(3), 0), 2, 0);
-        backpack.addEquipment(new Equipment(new Gold(10), 0), 2, 1);
-        backpack.addEquipment(new Equipment(new Gold(20), 0), 2, 1);
+        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 3, 1), 0), 0, 2);
+        backpack.addEquipment(new Equipment(new Gold(30), 0), 2, 1);
         backpack.applyPassivesTo(hero); // updates stats based on items
         return hero;
 
@@ -121,7 +117,7 @@ public class App {
             return Result.QUIT;
         }
         if (ke.key() == KeyboardEvent.Key.I) {
-            Result res = InventoryView.openInventory(context, hero);
+            Result res = InventoryView.openInventory(context, hero, null, null);
             FloorView.draw(context, floor, view);
             if (res == Result.QUIT) {
                 return Result.QUIT;
@@ -146,7 +142,7 @@ public class App {
 
         // check inventory button click
         if (invBtn.contains(location.x(), location.y())) {
-            Result res = InventoryView.openInventory(context, hero);
+            Result res = InventoryView.openInventory(context, hero, null, null);
             FloorView.draw(context, floor, view);
             if (res == Result.QUIT) {
                 return Result.QUIT;
@@ -231,12 +227,26 @@ public class App {
     }
 
     private static Result handlePostCombat(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
-        // handles level up and clears the room
+        // 1. Level up d'abord
         if (hero.getExpansionPoints() > 0) {
             if (!handleLevelUp(context, hero)) {
                 return Result.QUIT;
             }
         }
+
+        // 2. Loot après combat
+        var lootItems = LootTable.offerCombat(1);
+        if (!lootItems.isEmpty()) {
+            var lootItem = lootItems.get(0);
+            var lootEquipment = new Equipment(lootItem, 0);
+            String lootMessage = "LOOT: " + lootItem.getName() + " - Place it in your backpack!";
+
+            Result lootResult = InventoryView.openInventory(context, hero, lootEquipment, lootMessage);
+            if (lootResult == Result.QUIT) {
+                return Result.QUIT;
+            }
+        }
+
         floor.clearCurrentRoom();
         FloorView.draw(context, floor, view);
         return Result.CONTINUE;
