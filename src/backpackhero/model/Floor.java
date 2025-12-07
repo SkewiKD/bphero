@@ -153,11 +153,11 @@ public class Floor {
     }
 
     private void initTreasureInventory(Room room) {
-        // populates treasure room with a random item
+        // populates treasure room with random items
         var list = new ArrayList<Equipment>();
-        List<Item> items = LootTable.offerTreasure(1);
-        if (!items.isEmpty()) {
-            list.add(new Equipment(items.get(0), 0));
+        List<Item> items = LootTable.offerTreasure(2);
+        for (Item item : items) {
+            list.add(new Equipment(item, 0));
         }
         room.setRoomInventory(list);
     }

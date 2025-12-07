@@ -13,6 +13,7 @@ import backpackhero.model.Combat;
 
 import backpackhero.model.enemy.Ratwolf;
 import backpackhero.model.item.Equipment;
+import backpackhero.model.item.Item;
 import backpackhero.model.item.Sword;
 import backpackhero.model.item.Gold;
 import backpackhero.model.LootTable;
@@ -244,8 +245,7 @@ public class App {
 
         // 2. Loot après combat
         var lootItems = LootTable.offerCombat(1);
-        if (!lootItems.isEmpty()) {
-            var lootItem = lootItems.get(0);
+        for (Item lootItem : lootItems) {
             var lootEquipment = new Equipment(lootItem, 0);
             String lootMessage = "LOOT: " + lootItem.getName() + " - Place it in your backpack!";
 
