@@ -1,5 +1,0 @@
-module:BackPackHero
-backpackhero.model
-backpackhero.model.enemy
-backpackhero.model.item
-backpackhero.ui

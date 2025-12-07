@@ -1,42 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project name="BackpackHero" default="javadoc" basedir=".">
+<project name="BackpackHero" basedir="." default="run">
 
-    <!-- Dossiers -->
-    <property name="src.dir"  location="src"/>
-    <property name="lib.dir"  location="lib"/>
-    <property name="doc.dir"  location="docs/javadoc"/>
-    <!-- uniquement le jar "runtime" de zen -->
-    <property name="zen.jar"  location="lib/zen-6.0.jar"/>
-
-    <target name="javadoc" description="Génère la Javadoc">
-        <!-- nettoyage / création du dossier -->
-        <delete dir="${doc.dir}" quiet="true"/>
-        <mkdir  dir="${doc.dir}"/>
-
-        <javadoc
-            destdir="${doc.dir}"
-            sourcepath="${src.dir}"
-            packagenames="backpackhero.*"
-            encoding="UTF-8"
-            docencoding="UTF-8"
-            charset="UTF-8"
-            windowtitle="BackpackHero API"
-            doctitle="BackpackHero Game Documentation"
-            use="true"
-            failonerror="true"
-        >
-            <!-- module-path = SEULEMENT zen-6.0.jar -->
-            <arg value="--module-path"/>
-            <arg path="${zen.jar}"/>
-
-            <!-- facultatif mais propre -->
-            <arg value="--add-modules"/>
-            <arg value="zen"/>
-        </javadoc>
+    <!-- clean -->
+    <target name="clean">
+        <delete dir="build"/>
+        <delete file="BackpackHero.jar"/>
+        <delete dir="docs/doc"/>
     </target>
 
-    <target name="clean" description="Nettoie la Javadoc">
-        <delete dir="${doc.dir}" quiet="true"/>
+    <!-- compile -->
+    <target name="compile">
+        <mkdir dir="build"/>
+        <javac srcdir="src" destdir="build">
+            <classpath>
+                <fileset dir="lib" includes="**/*.jar"/>
+            </classpath>
+        </javac>
+    </target>
+
+    <!-- jar (à la racine !) -->
+    <target name="jar" depends="compile">
+        <jar destfile="BackpackHero.jar">
+            <!-- classes compilées du projet -->
+            <fileset dir="build"/>
+
+            <!-- contenu de tous les .jar dans lib/ fusionné dans BackpackHero.jar -->
+            <zipgroupfileset dir="lib" includes="**/*.jar"/>
+
+            <manifest>
+                <attribute name="Main-Class" value="backpackhero.ui.App"/>
+            </manifest>
+        </jar>
+    </target>
+
+    <!-- javadoc (dans docs/doc) -->
+    <target name="javadoc">
+        <mkdir dir="docs"/>
+        <mkdir dir="docs/doc"/>
+        <javadoc 
+            destdir="docs/doc"
+            sourcepath="src"
+            packagenames="backpackhero.*">
+            <classpath>
+                <fileset dir="lib" includes="**/*.jar"/>
+            </classpath>
+        </javadoc>
     </target>
 
 </project>
