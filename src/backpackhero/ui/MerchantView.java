@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
+import java.util.Objects;
 
 import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
@@ -31,6 +32,9 @@ public class MerchantView {
      * @return Result indicating navigation intent
      */
     public static Result merchantLoop(ApplicationContext context, Hero hero, Room room) {
+        Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(hero, "hero");
+        Objects.requireNonNull(room, "room");
         var screenInfo = context.getScreenInfo();
         BackpackView bpView = ViewUtils.createCenteredBackpackView(
                 screenInfo.width(), screenInfo.height(), hero.backpack(), 0.45, 20);

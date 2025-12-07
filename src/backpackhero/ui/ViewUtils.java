@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
+import java.util.Objects;
 
 import backpackhero.model.Backpack;
 import backpackhero.model.item.Equipment;
@@ -27,6 +28,7 @@ public final class ViewUtils {
      * @return {@code true} if within [0, maxRows) × [0, maxCols)
      */
     public static boolean isValidGridPos(Backpack bp, int row, int col) {
+        Objects.requireNonNull(bp, "bp");
         return row >= 0 && row < bp.maxRows() && col >= 0 && col < bp.maxCols();
     }
 
@@ -44,6 +46,10 @@ public final class ViewUtils {
      */
     public static boolean tryDrop(BackpackView bpView, Backpack bp, Equipment item,
             int x, int y, List<FloatingItem> floatingItems) {
+        Objects.requireNonNull(bpView, "bpView");
+        Objects.requireNonNull(bp, "bp");
+        Objects.requireNonNull(item, "item");
+        Objects.requireNonNull(floatingItems, "floatingItems");
         try {
             int row = bpView.rowFromY(y);
             int col = bpView.columnFromX(x);
@@ -67,6 +73,8 @@ public final class ViewUtils {
      * @param items floating items to revalidate
      */
     public static void revalidateFloatingItems(Backpack bp, List<FloatingItem> items) {
+        Objects.requireNonNull(bp, "bp");
+        Objects.requireNonNull(items, "items");
         for (int i = items.size() - 1; i >= 0; i--) {
             FloatingItem fi = items.get(i);
             if (bp.canPlaceEquipment(fi.equipment(), fi.row(), fi.col())) {
@@ -84,6 +92,9 @@ public final class ViewUtils {
      * @param text label
      */
     public static void drawButton(Graphics2D g, Rectangle2D.Float btn, String text) {
+        Objects.requireNonNull(g, "g");
+        Objects.requireNonNull(btn, "btn");
+        Objects.requireNonNull(text, "text");
         g.setColor(Color.LIGHT_GRAY);
         g.fill(btn);
         g.setColor(Color.BLACK);
@@ -123,6 +134,8 @@ public final class ViewUtils {
      * @param y    baseline y-coordinate
      */
     public static void drawCenteredString(Graphics2D g, String text, int x, int y) {
+        Objects.requireNonNull(g, "g");
+        Objects.requireNonNull(text, "text");
         int width = g.getFontMetrics().stringWidth(text);
         g.drawString(text, x - width / 2, y);
     }
@@ -139,6 +152,9 @@ public final class ViewUtils {
      */
     public static void drawItemShape(Graphics2D g, BackpackView bpView, Equipment item,
             int x, int y, boolean valid) {
+        Objects.requireNonNull(g, "g");
+        Objects.requireNonNull(bpView, "bpView");
+        Objects.requireNonNull(item, "item");
         var occupied = item.getCurrentShape().getOccupiedPositions();
         int cellSize = bpView.cellSize();
         Color baseColor = valid ? BackpackView.colorFor(item.item()) : new Color(255, 0, 0, 150);
@@ -160,6 +176,9 @@ public final class ViewUtils {
      * @param fi     floating item to draw
      */
     public static void drawFloatingItem(Graphics2D g, BackpackView bpView, FloatingItem fi) {
+        Objects.requireNonNull(g, "g");
+        Objects.requireNonNull(bpView, "bpView");
+        Objects.requireNonNull(fi, "fi");
         int drawX = bpView.xFromColumn(fi.col());
         int drawY = bpView.yFromRow(fi.row());
         drawItemShape(g, bpView, fi.equipment(), drawX, drawY, false);
@@ -177,6 +196,7 @@ public final class ViewUtils {
      */
     public static BackpackView createCenteredBackpackView(int width, int height, Backpack bp, double scale,
             int bottomMargin) {
+        Objects.requireNonNull(bp, "bp");
         int bpHeight = (int) (Math.min(width, height) * scale);
         var tempView = BackpackView.initBackpackGraphics(0, 0, bpHeight, bp);
         int bpWidth = tempView.width();
@@ -199,6 +219,10 @@ public final class ViewUtils {
      */
     public static void drawHeldItem(Graphics2D g, BackpackView bpView, Equipment item,
             int x, int y, Backpack backpack) {
+        Objects.requireNonNull(g, "g");
+        Objects.requireNonNull(bpView, "bpView");
+        Objects.requireNonNull(item, "item");
+        Objects.requireNonNull(backpack, "backpack");
         int row = -1;
         int col = -1;
         boolean valid = false;
@@ -240,6 +264,9 @@ public final class ViewUtils {
      */
     public static Equipment tryPickUpFromBackpack(BackpackView bpView, Backpack backpack,
             int x, int y, ItemManagementState state) {
+        Objects.requireNonNull(bpView, "bpView");
+        Objects.requireNonNull(backpack, "backpack");
+        Objects.requireNonNull(state, "state");
         try {
             int row = bpView.rowFromY(y);
             int col = bpView.columnFromX(x);
@@ -267,6 +294,8 @@ public final class ViewUtils {
      */
     public static Equipment tryPickUpFloating(BackpackView bpView, ItemManagementState state,
             int x, int y) {
+        Objects.requireNonNull(bpView, "bpView");
+        Objects.requireNonNull(state, "state");
         try {
             int row = bpView.rowFromY(y);
             int col = bpView.columnFromX(x);
@@ -291,6 +320,7 @@ public final class ViewUtils {
      * @param state item management state containing the held item
      */
     public static void rotateHeldItem(ItemManagementState state) {
+        Objects.requireNonNull(state, "state");
         var item = state.getHeldItem();
         if (item != null && item.item().canRotate()) {
             state.setHeldItem(item.rotate());
@@ -304,6 +334,7 @@ public final class ViewUtils {
      * @param state item management state containing the held item
      */
     public static void trashHeldItem(ItemManagementState state) {
+        Objects.requireNonNull(state, "state");
         var item = state.getHeldItem();
         if (item == null) {
             return;
@@ -325,6 +356,8 @@ public final class ViewUtils {
      * @param height  screen height
      */
     public static void drawBackground(Graphics2D g, Color bgColor, int width, int height) {
+        Objects.requireNonNull(g, "g");
+        Objects.requireNonNull(bgColor, "bgColor");
         g.setColor(bgColor);
         g.fill(new Rectangle2D.Float(0, 0, width, height));
     }
@@ -340,6 +373,8 @@ public final class ViewUtils {
      * @param cellSize pixel size per cell
      */
     public static void drawItemPreview(Graphics2D g, Equipment eq, int x, int y, int cellSize) {
+        Objects.requireNonNull(g, "g");
+        Objects.requireNonNull(eq, "eq");
         var shape = eq.getCurrentShape();
         g.setColor(BackpackView.colorFor(eq.item()));
         for (var pos : shape.getOccupiedPositions()) {

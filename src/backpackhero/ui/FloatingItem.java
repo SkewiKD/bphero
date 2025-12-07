@@ -1,5 +1,6 @@
 package backpackhero.ui;
 
+import java.util.Objects;
 import backpackhero.model.item.Equipment;
 
 /**
@@ -12,6 +13,9 @@ import backpackhero.model.item.Equipment;
  * @param col       intended column position
  */
 public record FloatingItem(Equipment equipment, int row, int col) {
+    public FloatingItem {
+        Objects.requireNonNull(equipment, "equipment");
+    }
 
     /**
      * Checks if a click at grid coordinates hits this floating item.

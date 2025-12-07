@@ -217,6 +217,8 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
    * @param backpack the backpack model
    */
   public void draw(Graphics2D graphics, Backpack backpack) {
+    Objects.requireNonNull(graphics, "graphics");
+    Objects.requireNonNull(backpack, "backpack");
     graphics.setColor(Color.DARK_GRAY);
     graphics.fill(new Rectangle2D.Float(xOrigin, yOrigin, width, height));
 

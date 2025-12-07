@@ -2,6 +2,7 @@ package backpackhero.ui;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.util.Objects;
 
 import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
@@ -46,6 +47,8 @@ public final class InventoryView {
      */
     public static Result openInventory(ApplicationContext context, Hero hero,
             Equipment loot, String lootMessage) {
+        Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(hero, "hero");
         var layout = createLayout(context, hero);
         var state = new ItemManagementState();
         var backpack = hero.backpack();

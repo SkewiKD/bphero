@@ -3,6 +3,7 @@ package backpackhero.ui;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
+import java.util.Objects;
 
 import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
@@ -25,6 +26,8 @@ public class HealerView {
      * @return Result indicating navigation intent
      */
     public static Result healerLoop(ApplicationContext context, Hero hero) {
+        Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(hero, "hero");
         var screenInfo = context.getScreenInfo();
         int width = screenInfo.width();
         int height = screenInfo.height();

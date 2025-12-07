@@ -3,6 +3,7 @@ package backpackhero.ui;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
+import java.util.Objects;
 
 import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
@@ -32,6 +33,8 @@ public class CombatView {
      * @return {@code true} if combat concluded normally, {@code false} if quit
      */
     public static boolean combatLoop(ApplicationContext context, Combat combat) {
+        Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(combat, "combat");
         var screenInfo = context.getScreenInfo();
         int width = screenInfo.width();
         int height = screenInfo.height();

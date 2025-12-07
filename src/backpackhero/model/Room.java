@@ -3,6 +3,7 @@ package backpackhero.model;
 import backpackhero.model.enemy.Enemy;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import backpackhero.model.item.Equipment;
 
 /**
@@ -28,7 +29,8 @@ public class Room {
      * @param position grid location
      */
     public Room(RoomType type, Position position) {
-        // initializes a room with type and position
+        Objects.requireNonNull(type, "type");
+        Objects.requireNonNull(position, "position");
         this.type = type;
         this.position = position;
         enemies = new ArrayList<>();
@@ -81,6 +83,7 @@ public class Room {
      * @param enemy enemy to add
      */
     public void addEnemy(Enemy enemy) {
+        Objects.requireNonNull(enemy, "enemy");
         enemies.add(enemy);
     }
 
@@ -147,6 +150,7 @@ public class Room {
      * @param inventory list of available equipment
      */
     public void setRoomInventory(List<Equipment> inventory) {
+        Objects.requireNonNull(inventory, "inventory");
         roomInventory = inventory;
         itemPrices = new ArrayList<>(); // reset prices for non-shop
     }
@@ -158,6 +162,8 @@ public class Room {
      * @param prices    list of item prices
      */
     public void setRoomInventory(List<Equipment> inventory, List<Integer> prices) {
+        Objects.requireNonNull(inventory, "inventory");
+        Objects.requireNonNull(prices, "prices");
         roomInventory = inventory;
         itemPrices = prices;
     }
