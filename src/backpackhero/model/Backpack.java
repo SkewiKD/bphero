@@ -33,12 +33,14 @@ public final class Backpack {
   private final Map<Equipment, Position> positions = new HashMap<>();
 
   /**
-   * Initializes the backpack with a 3x3 active zone (0,0 to 2,2).
+   * Initializes the backpack with a 3x3 active zone centered in the grid.
    */
   public Backpack() {
-    // initialization: 3x3 active zone (0,0 to 2,2)
-    for (int r = 0; r < INITIAL_ROWS; r++) {
-      for (int c = 0; c < INITIAL_COLS; c++) {
+    // Centered 3x3 active zone
+    int startRow = (MAX_ROWS - INITIAL_ROWS) / 2; // = 1
+    int startCol = (MAX_COLS - INITIAL_COLS) / 2; // = 2
+    for (int r = startRow; r < startRow + INITIAL_ROWS; r++) {
+      for (int c = startCol; c < startCol + INITIAL_COLS; c++) {
         activeCells[r][c] = true;
       }
     }

@@ -39,9 +39,9 @@ public class App {
         var backpack = new Backpack();
         hero.setBackpack(backpack);
 
-        // starting items
-        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 300, 1), 0), 0, 2);
-        backpack.addEquipment(new Equipment(new Gold(30), 0), 2, 1);
+        // starting items (positioned in centered 3x3 zone)
+        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 300, 1), 0), 1, 2);
+        backpack.addEquipment(new Equipment(new Gold(30), 0), 2, 3);
         backpack.applyPassivesTo(hero); // updates stats based on items
         return hero;
 
