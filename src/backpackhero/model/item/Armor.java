@@ -3,7 +3,13 @@ package backpackhero.model.item;
 import backpackhero.model.Shape;
 
 /**
- * Armor increasing defence.
+ * Passive item providing ongoing defensive benefits.
+ * Not directly usable (detected by ApplyPassivesToHero).
+ * Affects other items (Hatchet damage penalty).
+ * Shape: L-shaped (2×2 with one corner empty).
+ *
+ * @param name    display name
+ * @param defense passive defense value (must be positive)
  */
 public record Armor(String name, int defense) implements Item {
 
@@ -41,6 +47,11 @@ public record Armor(String name, int defense) implements Item {
         return name;
     }
 
+    /**
+     * Returns the passive defense value.
+     *
+     * @return defense stat
+     */
     public int getDefense() {
         return defense;
     }

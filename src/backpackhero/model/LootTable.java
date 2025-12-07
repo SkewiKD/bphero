@@ -13,17 +13,32 @@ import backpackhero.model.item.Shield;
 import backpackhero.model.item.Sword;
 import backpackhero.model.item.Hatchet;
 
-/** item draw for different contexts: shop, treasure, combat. */
+/**
+ * Weighted random item generator for different game contexts.
+ * Provides separate loot tables for shop (with prices), treasure (free),
+ * and combat drops (free). Each context has its own item pool and weights.
+ * Items are immutable, new instances are created on each draw.
+ */
 public final class LootTable {
-  private LootTable() {
-  }
 
-  // Record pour les items avec prix (shop) - weight utilisé pour le tirage
-  // aléatoire
+  /**
+   * Represents a purchasable item with its drop weight and gold price.
+   * Used exclusively for merchant shop inventory generation.
+   *
+   * @param item   the item template
+   * @param weight probability weight for random selection
+   * @param price  gold cost to purchase
+   */
   public record ShopItem(Item item, int weight, int price) {
   }
 
-  // Record pour les items gratuits (treasure, combat)
+  /**
+   * Represents a free loot item with its drop weight.
+   * Used for treasure room and combat drop generation.
+   *
+   * @param item   the item template
+   * @param weight probability weight for random selection
+   */
   private record LootEntry(Item item, int weight) {
   }
 
@@ -64,10 +79,16 @@ public final class LootTable {
       new LootEntry(new Shield("Wooden Shield", 8, 1), 3));
 
   // ---------------------------------------------------------------------------
-  // Méthodes de tirage
+  // Methods for item selection
   // ---------------------------------------------------------------------------
 
-  /** offers 'count' items from SHOP loot table WITH prices. */
+  /**
+   * Draws random items from the shop loot table WITH prices.
+   * Returns ShopItem list containing both the item and its price.
+   *
+   * @param count number of items to offer (minimum 1)
+   * @return list of randomly selected ShopItems with prices
+   */
   public static List<ShopItem> offerShop(int count) {
     if (count <= 0)
       count = 1;
@@ -81,16 +102,35 @@ public final class LootTable {
     return out;
   }
 
-  /** offers 'count' items from TREASURE loot table (free). */
+  /**
+   * Draws random items from the treasure loot table (free).
+   * Returns Item instances directly without pricing.
+   *
+   * @param count number of items to offer
+   * @return list of randomly selected items
+   */
   public static List<Item> offerTreasure(int count) {
     return pickFrom(TREASURE_ENTRIES, count);
   }
 
-  /** offers 'count' items from COMBAT loot table (free). */
+  /**
+   * Draws random items from the combat drop loot table (free).
+   * Called after defeating an enemy to generate rewards.
+   *
+   * @param count number of items to offer (minimum 1)
+   * @return list of randomly selected items
+   */
   public static List<Item> offerCombat(int count) {
     return pickFrom(COMBAT_ENTRIES, count);
   }
 
+  /**
+   * Helper method to draw random items from a loot table.
+   * 
+   * @param entries list of LootEntry records
+   * @param count   number of items to draw
+   * @return list of randomly selected items
+   */
   private static List<Item> pickFrom(List<LootEntry> entries, int count) {
     if (count <= 0)
       count = 1;

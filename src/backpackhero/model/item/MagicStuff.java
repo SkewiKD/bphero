@@ -3,7 +3,16 @@ package backpackhero.model.item;
 import backpackhero.model.Shape;
 
 /**
- * Magic weapon using mana.
+ * Magical weapon consuming mana instead of energy.
+ * Shape: L-shaped (2×2 with one corner empty).
+ * Mana Cost: 2.
+ *
+ * @param att      attack damage
+ * @param attBonus bonus attack
+ * @param def      defense value
+ * @param defBonus bonus defense
+ * @param heal     healing amount
+ * @param hpBonus  bonus HP
  */
 public record MagicStuff(int att, int attBonus, int def, int defBonus, int heal, int hpBonus) implements Item {
     public MagicStuff {

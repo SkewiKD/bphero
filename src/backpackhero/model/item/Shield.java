@@ -3,7 +3,13 @@ package backpackhero.model.item;
 import backpackhero.model.Shape;
 
 /**
- * Shield providing defense.
+ * Defensive item providing protection (block).
+ * <p>
+ * Shape: 2×2 square.
+ *
+ * @param name       display name
+ * @param defense    protection gained per use (must be positive)
+ * @param energyCost energy required (must be non-negative)
  */
 public record Shield(String name, int defense, int energyCost) implements Item {
 
@@ -23,7 +29,6 @@ public record Shield(String name, int defense, int energyCost) implements Item {
 
     @Override
     public Shape getShape() {
-        // returns the shape of the shield
         return new Shape(2, 2, new boolean[][] {
                 { true, true },
                 { true, true }

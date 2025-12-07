@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="BackpackHero" default="javadoc" basedir=".">
+
+    <!-- Dossiers -->
+    <property name="src.dir"  location="src"/>
+    <property name="lib.dir"  location="lib"/>
+    <property name="doc.dir"  location="docs/javadoc"/>
+    <!-- uniquement le jar "runtime" de zen -->
+    <property name="zen.jar"  location="lib/zen-6.0.jar"/>
+
+    <target name="javadoc" description="Génère la Javadoc">
+        <!-- nettoyage / création du dossier -->
+        <delete dir="${doc.dir}" quiet="true"/>
+        <mkdir  dir="${doc.dir}"/>
+
+        <javadoc
+            destdir="${doc.dir}"
+            sourcepath="${src.dir}"
+            packagenames="backpackhero.*"
+            encoding="UTF-8"
+            docencoding="UTF-8"
+            charset="UTF-8"
+            windowtitle="BackpackHero API"
+            doctitle="BackpackHero Game Documentation"
+            use="true"
+            failonerror="true"
+        >
+            <!-- module-path = SEULEMENT zen-6.0.jar -->
+            <arg value="--module-path"/>
+            <arg path="${zen.jar}"/>
+
+            <!-- facultatif mais propre -->
+            <arg value="--add-modules"/>
+            <arg value="zen"/>
+        </javadoc>
+    </target>
+
+    <target name="clean" description="Nettoie la Javadoc">
+        <delete dir="${doc.dir}" quiet="true"/>
+    </target>
+
+</project>

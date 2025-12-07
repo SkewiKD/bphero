@@ -2,11 +2,16 @@ package backpackhero.model.item;
 
 import java.util.Objects;
 
+import backpackhero.model.Backpack;
 import backpackhero.model.Shape;
 
 /**
- * item state in backpack: rotation (0..3 quarter turns).
- * position is managed by Backpack.
+ * Wraps an Item with mutable rotational state for backpack placement.
+ * Position is managed by {@link Backpack}; this record only tracks rotation
+ * (0–3 turns).
+ *
+ * @param item     the item (must not be null)
+ * @param rotation current rotation in quarter turns (0–3)
  */
 public record Equipment(Item item, int rotation) {
 
@@ -17,18 +22,21 @@ public record Equipment(Item item, int rotation) {
     }
   }
 
-  /** current shape after rotation. */
+  /**
+   * Returns the item's shape after applying current rotation.
+   *
+   * @return rotated Shape
+   */
   public Shape getCurrentShape() {
     return item.getShape().rotated(rotation);
   }
 
-  /** new instance with another rotation (0..3). */
-  public Equipment withRotation(int newRotation) {
-    return new Equipment(item, newRotation);
-  }
-
-  /** returns a new instance rotated by 90 degrees. */
+  /**
+   * Creates a new Equipment rotated 90° clockwise.
+   *
+   * @return rotated Equipment
+   */
   public Equipment rotate() {
-    return withRotation((rotation + 1) % 4);
+    return new Equipment(item, (rotation + 1) % 4);
   }
 }

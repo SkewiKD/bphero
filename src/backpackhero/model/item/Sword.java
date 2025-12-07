@@ -3,10 +3,13 @@ package backpackhero.model.item;
 import backpackhero.model.Shape;
 
 /**
- * Melee weapon (Épée en bois).
- * Deals damage to single enemy target.
+ * Melee weapon dealing direct damage to enemies.
+ * Shape: 1×3 vertical column.
+ *
+ * @param name       display name
+ * @param damage     damage dealt per use (must be positive)
+ * @param energyCost energy required (must be non-negative)
  */
-
 public record Sword(String name, int damage, int energyCost) implements Item {
 
     public Sword {
@@ -49,12 +52,11 @@ public record Sword(String name, int damage, int energyCost) implements Item {
     }
 
     /**
-     * Gets damage dealt by this sword.
-     * 
+     * Returns the damage value.
+     *
      * @return base damage
      */
     public int damage() {
-        // returns the damage value
         return damage;
     }
 }

@@ -10,22 +10,37 @@ import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Curse;
 
 /**
- * Shared UI utilities for backpack item management.
+ * Shared utility methods for common UI operations.
+ * 
+ * Provides reusable functions for button drawing, coordinate validation,
+ * item drop handling, held item management, and centered backpack view
+ * creation.
  */
 public final class ViewUtils {
 
-    private ViewUtils() {
-    }
-
     /**
-     * Validates if a grid position is within bounds.
+     * Validates whether a grid position is within backpack bounds.
+     *
+     * @param bp  backpack model
+     * @param row row index
+     * @param col column index
+     * @return {@code true} if within [0, maxRows) × [0, maxCols)
      */
     public static boolean isValidGridPos(Backpack bp, int row, int col) {
         return row >= 0 && row < bp.maxRows() && col >= 0 && col < bp.maxCols();
     }
 
     /**
-     * Attempts to drop an item at the specified position.
+     * Attempts to place an item at screen coordinates.
+     * If placement fails but coordinates are valid, adds to floating items.
+     *
+     * @param bpView        the backpack view
+     * @param bp            backpack model
+     * @param item          equipment to drop
+     * @param x             screen x-coordinate
+     * @param y             screen y-coordinate
+     * @param floatingItems list to add displaced items
+     * @return {@code true} if the item was handled (placed or floated)
      */
     public static boolean tryDrop(BackpackView bpView, Backpack bp, Equipment item,
             int x, int y, List<FloatingItem> floatingItems) {
@@ -41,13 +56,15 @@ public final class ViewUtils {
                 return true;
             }
         } catch (IllegalArgumentException e) {
-            // outside backpack area
         }
         return false;
     }
 
     /**
-     * Revalidates floating items and places them if possible.
+     * Attempts to place floating items back into the backpack.
+     *
+     * @param bp    backpack model
+     * @param items floating items to revalidate
      */
     public static void revalidateFloatingItems(Backpack bp, List<FloatingItem> items) {
         for (int i = items.size() - 1; i >= 0; i--) {
@@ -60,7 +77,11 @@ public final class ViewUtils {
     }
 
     /**
-     * Draws a standard button.
+     * Draws a standard button with centered text.
+     *
+     * @param g    Graphics2D context
+     * @param btn  button bounds
+     * @param text label
      */
     public static void drawButton(Graphics2D g, Rectangle2D.Float btn, String text) {
         g.setColor(Color.LIGHT_GRAY);
@@ -71,26 +92,35 @@ public final class ViewUtils {
         g.drawString(text, btn.x + (btn.width - textW) / 2, btn.y + 25);
     }
 
-    // ---------------------------------------------------------------------------
-    // Common button positions
-    // ---------------------------------------------------------------------------
-
     /**
-     * Returns the standard "Leave" or "Close" button position (bottom-right).
+     * Returns the standard "Leave" button bounds (bottom-right corner).
+     *
+     * @param width  screen width
+     * @param height screen height
+     * @return Rectangle2D.Float for the leave button
      */
     public static Rectangle2D.Float getLeaveButton(int width, int height) {
         return new Rectangle2D.Float(width - 120, height - 60, 100, 40);
     }
 
     /**
-     * Returns the standard "Trash" button position (above Leave button).
+     * Returns the standard "Trash" button bounds (above leave button).
+     *
+     * @param width  screen width
+     * @param height screen height
+     * @return Rectangle2D.Float for the trash button
      */
     public static Rectangle2D.Float getTrashButton(int width, int height) {
         return new Rectangle2D.Float(width - 120, height - 110, 100, 40);
     }
 
     /**
-     * Draws a centered string.
+     * Draws text centered at the given coordinates.
+     *
+     * @param g    Graphics2D context
+     * @param text string to draw
+     * @param x    center x-coordinate
+     * @param y    baseline y-coordinate
      */
     public static void drawCenteredString(Graphics2D g, String text, int x, int y) {
         int width = g.getFontMetrics().stringWidth(text);
@@ -98,7 +128,14 @@ public final class ViewUtils {
     }
 
     /**
-     * Draws an item shape at the specified position.
+     * Draws an item shape at arbitrary screen coordinates.
+     *
+     * @param g      Graphics2D context
+     * @param bpView backpack view for cell sizing
+     * @param item   equipment to draw
+     * @param x      left x-coordinate
+     * @param y      top y-coordinate
+     * @param valid  whether to use normal or error coloring
      */
     public static void drawItemShape(Graphics2D g, BackpackView bpView, Equipment item,
             int x, int y, boolean valid) {
@@ -116,7 +153,11 @@ public final class ViewUtils {
     }
 
     /**
-     * Draws a floating item.
+     * Draws a floating item at its intended grid position.
+     *
+     * @param g      Graphics2D context
+     * @param bpView backpack view
+     * @param fi     floating item to draw
      */
     public static void drawFloatingItem(Graphics2D g, BackpackView bpView, FloatingItem fi) {
         int drawX = bpView.xFromColumn(fi.col());
@@ -125,7 +166,14 @@ public final class ViewUtils {
     }
 
     /**
-     * Creates a centered BackpackView.
+     * Creates a BackpackView centered on screen with specified proportions.
+     *
+     * @param width        screen width
+     * @param height       screen height
+     * @param bp           backpack model
+     * @param scale        fraction of screen size (0.5 = 50%)
+     * @param bottomMargin pixels above bottom edge
+     * @return centered BackpackView
      */
     public static BackpackView createCenteredBackpackView(int width, int height, Backpack bp, double scale,
             int bottomMargin) {
@@ -138,7 +186,16 @@ public final class ViewUtils {
     }
 
     /**
-     * Draws a held item with snapping to grid when inside backpack.
+     * Draws a held item following the cursor with grid snapping.
+     * When the pointer is inside the backpack area, the item snaps to grid cells
+     * and is colored based on placement validity. Outside, it follows clicks.
+     *
+     * @param g        Graphics2D context
+     * @param bpView   backpack view for coordinate conversion
+     * @param item     equipment being held
+     * @param x        pointer x-coordinate
+     * @param y        pointer y-coordinate
+     * @param backpack backpack model for validity checking
      */
     public static void drawHeldItem(Graphics2D g, BackpackView bpView, Equipment item,
             int x, int y, Backpack backpack) {
@@ -171,9 +228,15 @@ public final class ViewUtils {
     }
 
     /**
-     * Tries to pick up an item from the backpack at the given coordinates.
+     * Attempts to pick up an item from the backpack at screen coordinates.
+     * If found, removes from backpack and sets as held item
      * 
-     * @return the picked up equipment, or null if nothing was picked up
+     * @param bpView   backpack view for coordinate conversion
+     * @param backpack backpack model
+     * @param x        screen x-coordinate
+     * @param y        screen y-coordinate
+     * @param state    item management state to update
+     * @return the picked up Equipment, or null if nothing was picked up
      */
     public static Equipment tryPickUpFromBackpack(BackpackView bpView, Backpack backpack,
             int x, int y, ItemManagementState state) {
@@ -182,8 +245,6 @@ public final class ViewUtils {
             int col = bpView.columnFromX(x);
             Equipment eq = backpack.equipmentAt(row, col);
             if (eq != null) {
-                var pos = backpack.getPosition(eq);
-                state.setOriginalPosition(pos.row(), pos.col());
                 state.setHeldItemFromExternal(false);
                 backpack.removeEquipment(eq);
                 return eq;
@@ -195,9 +256,14 @@ public final class ViewUtils {
     }
 
     /**
-     * Tries to pick up a floating item at the given coordinates.
-     * 
-     * @return the picked up equipment, or null if nothing was picked up
+     * Attempts to pick up a floating item at screen coordinates.
+     * Searches through floating items and picks up the first one hit.
+     *
+     * @param bpView backpack view for coordinate conversion
+     * @param state  item management state containing floating items
+     * @param x      screen x-coordinate
+     * @param y      screen y-coordinate
+     * @return the picked up Equipment, or null if nothing was picked up
      */
     public static Equipment tryPickUpFloating(BackpackView bpView, ItemManagementState state,
             int x, int y) {
@@ -207,7 +273,6 @@ public final class ViewUtils {
             for (int i = 0; i < state.getFloatingItems().size(); i++) {
                 FloatingItem fi = state.getFloatingItems().get(i);
                 if (fi.containsClick(row, col)) {
-                    state.setOriginalPosition(fi.row(), fi.col());
                     state.setHeldItemFromExternal(false);
                     state.getFloatingItems().remove(i);
                     return fi.equipment();
@@ -220,35 +285,44 @@ public final class ViewUtils {
     }
 
     /**
-     * Rotates the held item if rotation is allowed.
+     * Rotates the currently held item by 90° clockwise.
+     * Only rotates if the item allows rotation (curses cannot be rotated).
+     *
+     * @param state item management state containing the held item
      */
     public static void rotateHeldItem(ItemManagementState state) {
-        if (state.getHeldItem() != null && state.getHeldItem().item().canRotate()) {
-            state.setHeldItem(state.getHeldItem().rotate());
+        var item = state.getHeldItem();
+        if (item != null && item.item().canRotate()) {
+            state.setHeldItem(item.rotate());
         }
     }
 
     /**
-     * Trashes (deletes) the held item. Cannot trash curses.
+     * Trashes (permanently deletes) the currently held item.
+     * Curses cannot be trashed and will remain held.
+     *
+     * @param state item management state containing the held item
      */
     public static void trashHeldItem(ItemManagementState state) {
-        if (state.getHeldItem() == null) {
+        var item = state.getHeldItem();
+        if (item == null) {
             return;
         }
         // Impossible de jeter une curse
-        switch (state.getHeldItem().item()) {
+        switch (item.item()) {
             case Curse _ -> {
             }
             default -> state.clearHeldItem();
         }
     }
 
-    // ---------------------------------------------------------------------------
-    // Background and Preview Drawing
-    // ---------------------------------------------------------------------------
-
     /**
      * Draws a full-screen background with the specified color.
+     *
+     * @param g       Graphics2D context
+     * @param bgColor background color
+     * @param width   screen width
+     * @param height  screen height
      */
     public static void drawBackground(Graphics2D g, Color bgColor, int width, int height) {
         g.setColor(bgColor);
@@ -256,7 +330,14 @@ public final class ViewUtils {
     }
 
     /**
-     * Draws an item preview with the specified cell size.
+     * Draws an item shape preview at fixed cell size.
+     * Used for displaying item shapes in shop/treasure displays.
+     *
+     * @param g        Graphics2D context
+     * @param eq       equipment to preview
+     * @param x        left x-coordinate
+     * @param y        top y-coordinate
+     * @param cellSize pixel size per cell
      */
     public static void drawItemPreview(Graphics2D g, Equipment eq, int x, int y, int cellSize) {
         var shape = eq.getCurrentShape();
@@ -271,39 +352,4 @@ public final class ViewUtils {
         }
     }
 
-    /**
-     * Draws an item preview with black background (for merchant shop items).
-     */
-    public static void drawItemPreviewWithBackground(Graphics2D g, Equipment eq, int x, int y, int cellSize) {
-        g.setColor(Color.BLACK);
-        g.fillRect(x, y, 3 * cellSize, 3 * cellSize);
-        g.setColor(BackpackView.colorFor(eq.item()));
-        for (var pos : eq.getCurrentShape().getOccupiedPositions()) {
-            g.fillRect(x + pos.col() * cellSize, y + pos.row() * cellSize,
-                    cellSize - 2, cellSize - 2);
-        }
-    }
-
-    // ---------------------------------------------------------------------------
-    // Held Item Cancellation
-    // ---------------------------------------------------------------------------
-
-    /**
-     * Cancels the held item - returns it to backpack or as floating item.
-     * For items from the backpack (not external).
-     */
-    public static void cancelHeldItemToBackpack(Backpack backpack, ItemManagementState state) {
-        if (state.getHeldItem() == null)
-            return;
-
-        if (backpack.canPlaceEquipment(state.getHeldItem(),
-                state.getOriginalRow(), state.getOriginalCol())) {
-            backpack.addEquipment(state.getHeldItem(),
-                    state.getOriginalRow(), state.getOriginalCol());
-        } else {
-            state.getFloatingItems().add(
-                    new FloatingItem(state.getHeldItem(), state.getOriginalRow(), state.getOriginalCol()));
-        }
-        state.clearHeldItem();
-    }
 }

@@ -6,66 +6,105 @@ import java.util.List;
 import backpackhero.model.item.Equipment;
 
 /**
- * Shared state for item management views (Treasure, Merchant, Inventory).
- * Tracks the currently held item and floating items.
+ * Shared state for item drag-and-drop operations across views.
+ * Tracks the currently held item, its origin (backpack or external source),
+ * pointer position, and any floating items awaiting placement.
+ * Used by {@link TreasureView}, {@link MerchantView}, and
+ * {@link InventoryView}.
  */
 public final class ItemManagementState {
+    /** The item currently being dragged, or null if none. */
     Equipment heldItem;
-    boolean heldItemFromExternal; // true if item comes from shop/treasure (not backpack)
-    int originalRow; // original position if item comes from backpack
-    int originalCol;
-
+    /**
+     * True if the held item comes from an external source (shop, treasure) rather
+     * than backpack.
+     */
+    boolean heldItemFromExternal;
+    /** Current pointer X coordinate. */
     int pointerX;
+    /** Current pointer Y coordinate. */
     int pointerY;
+    /** Items that cannot fit in the backpack yet (awaiting placement). */
     final List<FloatingItem> floatingItems = new ArrayList<>();
 
+    /**
+     * Returns the currently held item.
+     *
+     * @return held Equipment, or null if none
+     */
     public Equipment getHeldItem() {
         return heldItem;
     }
 
+    /**
+     * Sets the held item.
+     *
+     * @param item Equipment to hold
+     */
     public void setHeldItem(Equipment item) {
         this.heldItem = item;
     }
 
+    /**
+     * Checks whether the held item originated from an external source.
+     *
+     * @return {@code true} if from shop/treasure, {@code false} if from backpack
+     */
     public boolean isHeldItemFromExternal() {
         return heldItemFromExternal;
     }
 
+    /**
+     * Sets the external origin flag.
+     *
+     * @param fromExternal true if item is from external source
+     */
     public void setHeldItemFromExternal(boolean fromExternal) {
-        this.heldItemFromExternal = fromExternal;
+        heldItemFromExternal = fromExternal;
     }
 
-    public int getOriginalRow() {
-        return originalRow;
-    }
-
-    public int getOriginalCol() {
-        return originalCol;
-    }
-
-    public void setOriginalPosition(int row, int col) {
-        this.originalRow = row;
-        this.originalCol = col;
-    }
-
+    /**
+     * Returns current pointer X coordinate.
+     *
+     * @return x position
+     */
     public int getPointerX() {
         return pointerX;
     }
 
+    /**
+     * Returns current pointer Y coordinate.
+     *
+     * @return y position
+     */
     public int getPointerY() {
         return pointerY;
     }
 
+    /**
+     * Updates pointer position.
+     *
+     * @param x new x coordinate
+     * @param y new y coordinate
+     */
     public void setPointerPosition(int x, int y) {
-        this.pointerX = x;
-        this.pointerY = y;
+        pointerX = x;
+        pointerY = y;
     }
 
+    /**
+     * Returns the list of floating items.
+     *
+     * @return mutable list of FloatingItems
+     */
     public List<FloatingItem> getFloatingItems() {
         return floatingItems;
     }
 
+    /**
+     * Clears the held item (sets to null).
+     */
     public void clearHeldItem() {
-        this.heldItem = null;
+        heldItem = null;
     }
 }

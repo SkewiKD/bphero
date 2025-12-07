@@ -18,10 +18,18 @@ import backpackhero.model.item.Gold;
 import backpackhero.model.LootTable;
 import java.awt.geom.Rectangle2D;
 
+/**
+ * Main application class for the Backpack Hero game.
+ * Initializes the game and handles the main loop.
+ */
 public class App {
 
+    /**
+     * Application entry point.
+     *
+     * @param args command-line arguments (unused)
+     */
     public static void main(String[] args) {
-        // entry point: starts the application with a black background
         Application.run(Color.BLACK, App::floorGame);
     }
 
@@ -32,7 +40,7 @@ public class App {
         hero.setBackpack(backpack);
 
         // starting items
-        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 3, 1), 0), 0, 2);
+        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 300, 1), 0), 0, 2);
         backpack.addEquipment(new Equipment(new Gold(30), 0), 2, 1);
         backpack.applyPassivesTo(hero); // updates stats based on items
         return hero;

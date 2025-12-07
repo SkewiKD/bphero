@@ -13,9 +13,23 @@ import backpackhero.model.Hero;
 import backpackhero.model.Room;
 import backpackhero.model.item.Equipment;
 
+/**
+ * Merchant shop interaction screen.
+ * Displays purchasable items with shape previews and handles gold transactions.
+ * Items and prices are provided by the {@link Room} model.
+ */
 public class MerchantView {
     private static final Color BG_COLOR = new Color(70, 50, 30); // brownish
 
+    /**
+     * Runs the merchant shop interaction loop.
+     * Displays shop items with shape previews and handles purchases.
+     *
+     * @param context Zen5 application context
+     * @param hero    the hero
+     * @param room    the merchant room containing inventory and prices
+     * @return Result indicating navigation intent
+     */
     public static Result merchantLoop(ApplicationContext context, Hero hero, Room room) {
         var screenInfo = context.getScreenInfo();
         BackpackView bpView = ViewUtils.createCenteredBackpackView(
@@ -38,10 +52,6 @@ public class MerchantView {
     private static Rectangle2D.Float getShopItemBounds(int startX, int startY, int index) {
         return new Rectangle2D.Float(startX + index * 150, startY, 120, 160);
     }
-
-    // ---------------------------------------------------------------------------
-    // Input
-    // ---------------------------------------------------------------------------
 
     private static Result handleInput(ApplicationContext context, Hero hero,
             Room room, ItemManagementState state, BackpackView bpView,
@@ -171,10 +181,6 @@ public class MerchantView {
         return null;
     }
 
-    // ---------------------------------------------------------------------------
-    // Logique métier (achat / annulation)
-    // ---------------------------------------------------------------------------
-
     private static boolean tryBuyFromShop(Hero hero, Room room,
             ItemManagementState state, int w, int x, int y) {
         List<Equipment> shopInventory = room.getRoomInventory();
@@ -198,10 +204,6 @@ public class MerchantView {
         return false;
     }
 
-    // ---------------------------------------------------------------------------
-    // Rendu
-    // ---------------------------------------------------------------------------
-
     private static void renderMerchant(ApplicationContext context, Hero hero,
             Room room, ItemManagementState state, BackpackView bpView,
             int w, int h) {
@@ -217,8 +219,9 @@ public class MerchantView {
 
             drawButtons(g, w, h);
 
-            if (state.getHeldItem() != null) {
-                ViewUtils.drawHeldItem(g, bpView, state.getHeldItem(),
+            var heldItem = state.getHeldItem();
+            if (heldItem != null) {
+                ViewUtils.drawHeldItem(g, bpView, heldItem,
                         state.getPointerX(), state.getPointerY(), hero.backpack());
             }
         });
@@ -267,6 +270,6 @@ public class MerchantView {
     }
 
     private static void drawItemPreview(Graphics2D g, Equipment eq, int x, int y) {
-        ViewUtils.drawItemPreviewWithBackground(g, eq, x, y, 20);
+        ViewUtils.drawItemPreview(g, eq, x, y, 20);
     }
 }

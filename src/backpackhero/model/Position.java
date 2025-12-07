@@ -1,15 +1,21 @@
 package backpackhero.model;
 
 /**
- * Immutable position in 2D grid.
+ * 2D grid coordinate representing a position in the dungeon or
+ * backpack.
+ *
+ * @param row the row index (0-indexed, increases downward)
+ * @param col the column index (0-indexed, increases rightward)
  */
 public record Position(int row, int col) {
-    public Position {
 
-    }
-
+    /**
+     * Returns a new position offset by the given direction.
+     *
+     * @param dir the direction to move toward
+     * @return a new Position shifted by the direction's row and column offsets
+     */
     public Position moved(Direction dir) {
-        // returns a new position moved in the given direction
         return new Position(row + dir.rowOffset(), col + dir.colOffset());
     }
 }

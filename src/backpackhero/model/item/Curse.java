@@ -3,10 +3,11 @@ package backpackhero.model.item;
 import backpackhero.model.Shape;
 
 /**
- * curse given by enemies that takes backpack space and decreases player's
- * statistics.
+ * Debuff item forced into the backpack by enemy curse actions.
+ * Occupies space and cannot be rotated.
+ * Shape: 1×2 vertical.
  */
-public record Curse(Shape curseShape) implements Item {
+public record Curse() implements Item {
 
     @Override
     public boolean isUsable() {
@@ -15,7 +16,7 @@ public record Curse(Shape curseShape) implements Item {
 
     @Override
     public Shape getShape() {
-        return curseShape;
+        return new Shape(1, 2, new boolean[][] { { true }, { true } });
     }
 
     @Override
@@ -33,6 +34,11 @@ public record Curse(Shape curseShape) implements Item {
         return "Curse";
     }
 
+    /**
+     * Curses cannot be rotated.
+     *
+     * @return {@code false} always
+     */
     @Override
     public boolean canRotate() {
         return false;

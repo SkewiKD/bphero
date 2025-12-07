@@ -2,28 +2,48 @@ package backpackhero.model.enemy;
 
 import backpackhero.model.Hero;
 import backpackhero.model.Randoms;
-import backpackhero.model.Shape;
 import backpackhero.model.item.Curse;
 
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * Represents an enemy combatant with stats, action patterns, and state.
+ * Enemies telegraph their next action, allowing tactical counterplay.
+ * Action selection uses weighted randomness for varied behavior.
+ */
 public final class Enemy {
-  // --- fixed enemy type specification ---
+  /** Display name. */
   private final String name;
+  /** Maximum health points. */
   private final int maxHp;
+  /** Damage dealt on ATTACK action. */
   private final int attackDamage;
+  /** Amount blocked by DEFEND action. */
   private final int defendBlock;
+  /** Experience awarded on death. */
   private final int xpReward;
 
-  // action pool & weights (e.g. {ATTACK=3, DEFEND=2, CURSE=1})
+  /** Action selection weights (e.g., {ATTACK=3, DEFEND=2, CURSE=1}). */
   private final Map<EnemyAction, Integer> actionWeights;
 
-  // --- current state ---
+  /** Current health points. */
   private int currentHp;
+  /** Current protection points. */
   private int protection;
+  /** The action the enemy will execute this turn. */
   private EnemyAction plannedAction;
 
+  /**
+   * Creates an enemy with the specified attributes.
+   *
+   * @param name          display name (must not be null)
+   * @param maxHp         maximum HP (must be positive)
+   * @param attackDamage  attack damage (must be non-negative)
+   * @param defendBlock   block on defend (must be non-negative)
+   * @param xpReward      XP on death (must be positive)
+   * @param actionWeights action probabilities (must not be null or empty)
+   */
   public Enemy(String name, int maxHp, int attackDamage, int defendBlock, int xpReward,
       Map<EnemyAction, Integer> actionWeights) {
 
@@ -65,44 +85,90 @@ public final class Enemy {
     protection = 0;
   }
 
-  // ---------- public api ----------
+  /**
+   * Returns the enemy's display name.
+   *
+   * @return name
+   */
   public String getName() {
     return name;
   }
 
+  /**
+   * Returns maximum HP.
+   *
+   * @return max HP
+   */
   public int maxHp() {
     return maxHp;
   }
 
+  /**
+   * Returns current HP.
+   *
+   * @return current HP
+   */
   public int hp() {
     return currentHp;
   }
 
+  /**
+   * Returns current protection.
+   *
+   * @return block points
+   */
   public int protection() {
     return protection;
   }
 
+  /**
+   * Returns attack damage value.
+   *
+   * @return damage on ATTACK
+   */
   public int getAttackDamage() {
     return attackDamage;
   }
 
+  /**
+   * Returns defend block value.
+   *
+   * @return protection on DEFEND
+   */
   public int getDefendBlock() {
     return defendBlock;
   }
 
+  /**
+   * Returns XP awarded on death.
+   *
+   * @return experience points
+   */
   public int getXpReward() {
     return xpReward;
   }
 
+  /**
+   * Checks whether the enemy is alive.
+   *
+   * @return {@code true} if HP > 0
+   */
   public boolean isAlive() {
     return currentHp > 0;
   }
 
+  /**
+   * Returns the telegraphed action for this turn.
+   *
+   * @return planned EnemyAction, or null if not yet planned
+   */
   public EnemyAction getPlannedAction() {
     return plannedAction;
   }
 
-  /** draws an action according to weights (seed via Randoms). */
+  /**
+   * Randomly selects the next action based on weights.
+   */
   public void planNextAction() {
     // selects the next action based on weights
     int total = actionWeights.values().stream().mapToInt(Integer::intValue).sum();
@@ -120,7 +186,13 @@ public final class Enemy {
     }
   }
 
-  /** executes intent; CURSE/SPECIAL will be hooked later. */
+  /**
+   * Executes the planned action against the hero.
+   * Resets protection before acting. Returns a Curse if the action was CURSE.
+   *
+   * @param hero the target (must not be null)
+   * @return Curse if applicable, otherwise null
+   */
   public Curse executeAction(Hero hero) {
     // performs the planned action
     Objects.requireNonNull(hero, "hero");
@@ -135,12 +207,17 @@ public final class Enemy {
       case ATTACK -> hero.takeDamage(attackDamage);
       case DEFEND -> addProtection(defendBlock);
       case CURSE -> {
-        curse = new Curse(new Shape(1, 2, new boolean[][] { { true }, { true } }));
+        curse = new Curse();
       }
     }
     return curse;
   }
 
+  /**
+   * Applies damage to the enemy, absorbed first by protection.
+   *
+   * @param dmg damage to apply (must be non-negative)
+   */
   public void takeDamage(int dmg) {
     // applies damage to the enemy
     if (dmg < 0)
@@ -152,11 +229,18 @@ public final class Enemy {
     currentHp = Math.max(0, currentHp - overflow);
   }
 
+  /**
+   * Clears all protection points.
+   */
   public void resetProtection() {
-    // resets protection to zero
     protection = 0;
   }
 
+  /**
+   * Adds protection points.
+   *
+   * @param amount block to add (must be non-negative)
+   */
   public void addProtection(int amount) {
     // adds protection points
     if (amount < 0)

@@ -2,30 +2,38 @@ package backpackhero.model;
 
 import java.util.Random;
 
-/** central and seedable RNG. keep it simple. */
+/** Centralized random number generator for reproducible gameplay. */
 public final class Randoms {
 	private static final Random RNG = new Random();
 
-	private Randoms() {
-	}
-
-	/** for reproducible runs: call it at launch. */
+	/**
+	 * Sets the seed for reproducible random sequences.
+	 * Call at application startup for deterministic runs.
+	 *
+	 * @param seed the random seed
+	 */
 	public static void setSeed(long seed) {
 		RNG.setSeed(seed);
 	}
 
-	/** [0, bound). returns 0 if bound <= 0. */
+	/**
+	 * Returns a random integer in [0, bound).
+	 *
+	 * @param bound exclusive upper bound
+	 * @return random int, or 0 if bound negative
+	 */
 	public static int nextInt(int bound) {
 		if (bound <= 0)
 			return 0;
 		return RNG.nextInt(bound);
 	}
 
-	public static double nextDouble() {
-		return RNG.nextDouble();
-	}
-
-	/** draws an index according to weights (negatives = 0). */
+	/**
+	 * Selects an index based on weighted probabilities.
+	 *
+	 * @param weights non-negative weight for each index
+	 * @return selected index
+	 */
 	public static int pickWeightedIndex(int[] weights) {
 		// selects an index based on weights
 		if (weights == null || weights.length == 0)

@@ -3,7 +3,12 @@ package backpackhero.model.item;
 import backpackhero.model.Shape;
 
 /**
- * Consumable item that restores HP.
+ * Consumable item that restores hero HP.
+ * Shape: 1×1 single cell.
+ * Energy Cost: 0.
+ *
+ * @param name       display name
+ * @param healAmount HP restored (must be positive)
  */
 public record HealthPotion(String name, int healAmount) implements Item {
 
@@ -28,7 +33,7 @@ public record HealthPotion(String name, int healAmount) implements Item {
 
     @Override
     public int getEnergyCost() {
-        return 1;
+        return 0;
     }
 
     @Override
@@ -41,8 +46,12 @@ public record HealthPotion(String name, int healAmount) implements Item {
         return name;
     }
 
+    /**
+     * Returns the amount of HP restored.
+     *
+     * @return heal value
+     */
     public int healAmount() {
-        // returns the amount of health restored
         return healAmount;
     }
 }

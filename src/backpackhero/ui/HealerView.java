@@ -11,10 +11,19 @@ import com.github.forax.zen.PointerEvent;
 import backpackhero.model.Hero;
 
 public class HealerView {
-    private static final Color BG_COLOR = new Color(50, 100, 50); // dark green
+    private static final Color BG_COLOR = new Color(50, 100, 50);
+    /** Gold cost per heal. */
     private static final int HEAL_COST = 5;
+    /** HP restored per heal. */
     private static final int HEAL_AMOUNT = 10;
 
+    /**
+     * Runs the healer room interaction loop.
+     *
+     * @param context Zen5 application context
+     * @param hero    the hero
+     * @return Result indicating navigation intent
+     */
     public static Result healerLoop(ApplicationContext context, Hero hero) {
         var screenInfo = context.getScreenInfo();
         int width = screenInfo.width();
@@ -29,10 +38,6 @@ public class HealerView {
         }
     }
 
-    // ---------------------------------------------------------------------------
-    // Layout
-    // ---------------------------------------------------------------------------
-
     private static Rectangle2D.Float getHealButton(int width, int height) {
         return new Rectangle2D.Float(width / 2f - 100, height / 2f + 30, 200, 40);
     }
@@ -40,10 +45,6 @@ public class HealerView {
     private static Rectangle2D.Float getLeaveButton(int width, int height) {
         return new Rectangle2D.Float(width / 2f - 50, height / 2f + 80, 100, 40);
     }
-
-    // ---------------------------------------------------------------------------
-    // Input
-    // ---------------------------------------------------------------------------
 
     private static Result handleInput(ApplicationContext context, Hero hero, int width, int height) {
         var event = context.pollOrWaitEvent(10);
@@ -86,20 +87,12 @@ public class HealerView {
         return null;
     }
 
-    // ---------------------------------------------------------------------------
-    // Logique
-    // ---------------------------------------------------------------------------
-
     private static void tryHeal(Hero hero) {
         // soigne si pas full HP et assez d'or dans le backpack
         if (hero.hp() < Hero.MAX_HP && hero.backpack().payGold(HEAL_COST)) {
             hero.heal(HEAL_AMOUNT);
         }
     }
-
-    // ---------------------------------------------------------------------------
-    // Rendu
-    // ---------------------------------------------------------------------------
 
     private static void renderHealer(ApplicationContext context, Hero hero, int w, int h) {
         context.renderFrame(g -> {

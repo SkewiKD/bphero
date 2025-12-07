@@ -8,37 +8,68 @@ import backpackhero.model.Shape;
 
 /**
  * Sealed interface for all backpack items.
- * Items are immutable data definitions (stats, shape).
- * Rotation/position state is managed by Equipment wrapper.
+ * Items are immutable data definitions containing stats, shape, and usage
+ * costs.
+ * Rotation and position state is managed externally by {@link Equipment}.
+ * The sealed hierarchy enables exhaustive pattern matching in switch
+ * expressions.
+ *
  */
 public sealed interface Item
     permits Sword, Shield, Dart, MagicStuff, ManaStone, Armor, Gold, Curse, Hatchet, HealthPotion {
 
+  /**
+   * Indicates whether this item can be actively used during combat.
+   *
+   * @return {@code true} for usable items (weapons, potions), {@code false} for
+   *         passives
+   */
   boolean isUsable();
 
+  /**
+   * Returns the geometric shape of this item for backpack placement.
+   *
+   * @return the item's Shape
+   */
   Shape getShape();
 
+  /**
+   * Returns the energy cost to use this item.
+   *
+   * @return energy required (0 for free or passive items)
+   */
   int getEnergyCost();
 
+  /**
+   * Returns the mana cost to use this item.
+   *
+   * @return mana required (0 for non-magical items)
+   */
   int getManaCost();
 
+  /**
+   * Returns the display name of this item.
+   *
+   * @return item name
+   */
   String getName();
 
   /**
-   * indicates if the item can be rotated.
-   * default true, except for curses.
+   * Indicates whether the item can be rotated in the inventory.
+   *
+   * @return {@code true} by default, {@code false} for curses
    */
   default boolean canRotate() {
     return true;
   }
 
   /**
-   * default usage of an item.
-   * - determines effect by concrete type (pattern switch JDK 25)
-   * - checks and pays costs (energy/mana) via Hero
-   * - applies effect: damage via Combat.heroDealDamage(...), block via
-   * Hero.addProtection(...)
-   * returns true if an effect was applied.
+   * Executes the item's effect during combat.
+   * Checks resource costs, pays them, and applies damage or block.
+   *
+   * @param combat the current combat context (must not be null)
+   * @param hero   the hero using the item (must not be null)
+   * @return {@code true} if the item had an effect
    */
   default boolean use(Combat combat, Hero hero) {
     Objects.requireNonNull(combat, "combat");
@@ -49,16 +80,15 @@ public sealed interface Item
 
     int damage = 0;
     int block = 0;
-
-    // active effect by type (exhaustive thanks to `sealed`)
     switch (this) {
       case Sword s -> damage = s.damage();
       case Shield sh -> block = sh.defense();
       case Dart d -> damage = d.damage();
       case MagicStuff ms -> damage = ms.att();
       case Hatchet h -> {
-        boolean armorEquipped = hero.backpack() != null &&
-            hero.backpack().getEquipments().stream().anyMatch(eq -> eq.item() instanceof Armor);
+        var backpack = hero.backpack();
+        boolean armorEquipped = backpack != null &&
+            backpack.getEquipments().stream().anyMatch(eq -> eq.item() instanceof Armor);
         damage = armorEquipped ? h.damageWithArmor() : h.damage();
       }
       case HealthPotion hp -> {
@@ -78,7 +108,7 @@ public sealed interface Item
     if (mCost < 0)
       throw new IllegalStateException("mana cost < 0 for item " + getName());
 
-    // sufficient resources?
+    // sufficient resources ?
     if (eCost > 0 && hero.energy() < eCost)
       return false;
     if (mCost > 0 && hero.mana() < mCost)

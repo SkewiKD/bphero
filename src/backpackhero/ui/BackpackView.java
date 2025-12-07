@@ -6,8 +6,6 @@ import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 import java.util.Objects;
 
-import com.github.forax.zen.ApplicationContext;
-
 import backpackhero.model.Backpack;
 import backpackhero.model.Position;
 import backpackhero.model.item.Equipment;
@@ -24,10 +22,15 @@ import backpackhero.model.item.ManaStone;
 import backpackhero.model.item.MagicStuff;
 
 /**
- * BackpackView handles:
- * - index conversion (row/column) <-> real coordinates,
- * - displaying the backpack grid,
- * - displaying the equipment.
+ * View component for rendering the hero's backpack grid.
+ * Handles coordinate conversion between screen pixels and grid cells,
+ * and draws the grid with equipped items.
+ *
+ * @param xOrigin    left edge of the view area
+ * @param yOrigin    top edge of the view area
+ * @param height     total height in pixels
+ * @param width      total width in pixels
+ * @param squareSize pixel size of each cell
  */
 public record BackpackView(int xOrigin, int yOrigin, int height, int width, int squareSize) {
 
@@ -36,9 +39,6 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
   private static final Color INACTIVE_FILL = new Color(40, 40, 40);
   private static final Color INACTIVE_BORDER = new Color(90, 90, 90);
 
-  /**
-   * canonical constructor with some checks.
-   */
   public BackpackView {
     if (squareSize <= 0) {
       throw new IllegalArgumentException("squareSize must be > 0");
@@ -49,18 +49,13 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
   }
 
   /**
-   * initializes a backpack view from an origin (xOrigin, yOrigin)
-   * and a length (square of side length) which will serve as height.
-   * 
-   * same idea as SimpleGameView.initGameGraphics :
-   * - height = length,
-   * - width = nbColonnes * squareSize.
-   * 
-   * @param xOrigin  x-coordinate of the top-left corner of the display area
-   * @param yOrigin  y-coordinate of the top-left corner of the display area
-   * @param length   total height of the display area
-   * @param backpack model to know maxRows / maxCols
-   * @return a BackpackView instance
+   * Factory method to create a BackpackView sized for a given backpack.
+   *
+   * @param xOrigin  x-coordinate of top-left corner
+   * @param yOrigin  y-coordinate of top-left corner
+   * @param length   total available height
+   * @param backpack the backpack model
+   * @return configured BackpackView
    */
   public static BackpackView initBackpackGraphics(int xOrigin, int yOrigin, int length, Backpack backpack) {
     // initializes the backpack graphics
@@ -75,101 +70,73 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
     return new BackpackView(xOrigin, yOrigin, length, width, squareSize);
   }
 
-  // ---------------------------------------------------------------------------
-  // helpers coordinate <-> index conversion
-  // ---------------------------------------------------------------------------
-
-  /**
-   * throws exception if the value is not in the required range.
-   *
-   * @param min   minimal acceptable value.
-   * @param value value being tested.
-   * @param max   maximal acceptable value.
-   */
   private static void checkRange(double min, double value, double max) {
-    // validates that the value is within the range
     if (value < min || value > max) {
       throw new IllegalArgumentException("Invalid coordinate: " + value);
     }
   }
 
-  /**
-   * gets row or column number based on the given coordinate and the origin of the
-   * display area for this coordinate.
-   *
-   * @param coord  coordinate whose row / column we want to know.
-   * @param origin origin coordinate of the display area.
-   * @return row / column index that was pointed at by coord.
-   */
   private int indexFromRealCoord(int coord, int origin) {
-    // converts real coordinate to grid index
     return (int) ((coord - origin) / squareSize);
   }
 
   /**
-   * gets base coordinate for the given row / column.
+   * Returns the cell size in pixels.
    *
-   * @param index  index of the row / column.
-   * @param origin base coordinate of the display area.
-   * @return base coordinate of the row / column.
+   * @return pixel dimension of one cell
    */
   public int cellSize() {
     return squareSize;
   }
 
   private int realCoordFromIndex(int index, int origin) {
-    // converts grid index to real coordinate
+
     return origin + index * squareSize;
   }
 
+  /**
+   * Returns the x-coordinate of the given column.
+   *
+   * @param column column index
+   * @return x-coordinate of the column
+   */
   public int xFromColumn(int column) {
     return realCoordFromIndex(column, xOrigin);
   }
 
+  /**
+   * Returns the y-coordinate of the given row.
+   *
+   * @param row row index
+   * @return y-coordinate of the row
+   */
   public int yFromRow(int row) {
     return realCoordFromIndex(row, yOrigin);
   }
 
   /**
-   * transforms a real y-coordinate into the index of the corresponding row.
+   * Converts y-coordinate to row index.
    *
-   * @param y a int y-coordinate
-   * @return the index of the corresponding row.
-   * @throws IllegalArgumentException if the int coordinate does not fit
-   *                                  in the view area.
+   * @param y pixel y-coordinate
+   * @return row index
    */
   public int rowFromY(int y) {
-    // converts y-coordinate to row index
     checkRange(yOrigin, y, yOrigin + height);
     return indexFromRealCoord(y, yOrigin);
   }
 
   /**
-   * transforms a real x-coordinate into the index of the corresponding column.
+   * Converts x-coordinate to column index.
    *
-   * @param x a int x-coordinate
-   * @return the index of the corresponding column.
-   * @throws IllegalArgumentException if the int coordinate does not fit
-   *                                  in the view area.
+   * @param x pixel x-coordinate
+   * @return column index
    */
   public int columnFromX(int x) {
-    // converts x-coordinate to column index
     checkRange(xOrigin, x, xOrigin + width);
     return indexFromRealCoord(x, xOrigin);
   }
 
-  // ---------------------------------------------------------------------------
-  // drawing
-  // ---------------------------------------------------------------------------
-
-  /**
-   * draws the backpack grid (active / inactive cells).
-   *
-   * @param graphics graphics engine
-   * @param backpack model
-   */
   private void drawGrid(Graphics2D graphics, Backpack backpack) {
-    // draws the backpack grid cells
     var rows = backpack.maxRows();
     var cols = backpack.maxCols();
 
@@ -193,14 +160,7 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
     }
   }
 
-  /**
-   * draws the equipment present in the backpack.
-   *
-   * @param graphics graphics engine
-   * @param backpack model
-   */
   private void drawItems(Graphics2D graphics, Backpack backpack) {
-    // draws all items in the backpack
     graphics.setStroke(new BasicStroke(2f));
     for (Equipment equipment : backpack.getEquipments()) {
       drawEquipment(graphics, backpack, equipment);
@@ -251,14 +211,12 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
   }
 
   /**
-   * draws the backpack area: background + grid + items.
+   * Renders the backpack grid and items.
    *
-   * @param graphics graphics engine
-   * @param backpack model
+   * @param graphics Graphics2D context
+   * @param backpack the backpack model
    */
   public void draw(Graphics2D graphics, Backpack backpack) {
-    // renders the backpack view
-    // background of the bag area (like SimpleGameView)
     graphics.setColor(Color.DARK_GRAY);
     graphics.fill(new Rectangle2D.Float(xOrigin, yOrigin, width, height));
 
@@ -267,28 +225,12 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
   }
 
   /**
-   * static utility method, based on the SimpleGameView.draw(...) model.
+   * Returns an appropriate color for an item type.
    *
-   * @param context  Zen context
-   * @param backpack model
-   * @param view     already initialized view
-   */
-  public static void draw(ApplicationContext context, Backpack backpack, BackpackView view) {
-    Objects.requireNonNull(context);
-    Objects.requireNonNull(backpack);
-    Objects.requireNonNull(view);
-    context.renderFrame(graphics -> view.draw(graphics, backpack)); // do not modify pattern
-  }
-
-  // ---------------------------------------------------------------------------
-  // color by item type
-  // ---------------------------------------------------------------------------
-
-  /**
-   * simple map item type -> color.
+   * @param item the item
+   * @return corresponding display color
    */
   public static Color colorFor(Item item) {
-    // returns the color for a given item type
     return switch (item) {
       case Sword _ -> new Color(200, 80, 80);
       case Shield _ -> new Color(80, 120, 200);

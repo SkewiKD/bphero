@@ -11,36 +11,53 @@ import backpackhero.model.Backpack;
 import backpackhero.model.Hero;
 import backpackhero.model.item.Equipment;
 
+/**
+ * Full-screen inventory management overlay.
+ * Allows the hero to reorganize items outside of combat.
+ * Supports pickup, drop, rotation, trash, and floating items.
+ * Can also display loot items (e.g., combat drops) that need placement.
+ */
 public final class InventoryView {
     private static final Color BG_COLOR = new Color(0, 0, 0, 200);
 
-    // Layout fixe de l'écran d'inventaire
+    /**
+     * layout configuration for the inventory screen.
+     *
+     * @param screenWidth  screen width in pixels
+     * @param screenHeight screen height in pixels
+     * @param titleY       y-coordinate for title text
+     * @param backpackView centered BackpackView instance
+     */
     private record Layout(int screenWidth, int screenHeight, int titleY, BackpackView backpackView) {
     }
 
-    // ---------------------------------------------------------------------------
-    // API publique
-    // ---------------------------------------------------------------------------
-
     /**
-     * Ouvre l'inventaire.
-     * 
-     * @param loot        item à placer en floating (null = inventaire normal)
-     * @param lootMessage message affiché (null = pas de message)
+     * Opens the inventory screen and blocks until closed.
+     * If {@code loot} is provided, it appears as a floating item that must
+     * be placed before leaving. Used for combat drops.
+     *
+     * @param context     Zen5 application context
+     * @param hero        the hero whose backpack to display
+     * @param loot        optional item to place as floating (null for normal
+     *                    inventory)
+     * @param lootMessage optional message displayed when loot is present
+     * @return Result indicating navigation intent (CONTINUE to close, QUIT to exit
+     *         game)
      */
     public static Result openInventory(ApplicationContext context, Hero hero,
             Equipment loot, String lootMessage) {
         var layout = createLayout(context, hero);
         var state = new ItemManagementState();
+        var backpack = hero.backpack();
 
         if (loot != null) {
-            int centerRow = hero.backpack().maxRows() / 2;
-            int centerCol = hero.backpack().maxCols() / 2;
+            int centerRow = backpack.maxRows() / 2;
+            int centerCol = backpack.maxCols() / 2;
             state.getFloatingItems().add(new FloatingItem(loot, centerRow, centerCol));
         }
 
         Result result = inventoryLoop(context, hero, layout, state, lootMessage);
-        hero.backpack().applyPassivesTo(hero);
+        backpack.applyPassivesTo(hero);
         return result;
     }
 
@@ -88,10 +105,6 @@ public final class InventoryView {
             }
         }
     }
-
-    // ---------------------------------------------------------------------------
-    // Rendu
-    // ---------------------------------------------------------------------------
 
     private static void renderInventory(ApplicationContext context, Hero hero,
             Layout layout, ItemManagementState state, String lootMessage) {
@@ -144,13 +157,6 @@ public final class InventoryView {
         ViewUtils.drawButton(g, ViewUtils.getTrashButton(width, height), "Trash (D)");
     }
 
-    // ---------------------------------------------------------------------------
-    // Gestion des événements
-    // ---------------------------------------------------------------------------
-
-    /**
-     * @return true si on doit fermer l'inventaire, false sinon.
-     */
     private static boolean handlePointerEvent(Hero hero, Layout layout,
             ItemManagementState state, PointerEvent pe) {
         state.setPointerPosition(pe.location().x(), pe.location().y());
@@ -205,10 +211,6 @@ public final class InventoryView {
         return false;
     }
 
-    /**
-     * @return Result.QUIT pour quitter, Result.CONTINUE pour fermer l'inventaire,
-     *         null pour continuer.
-     */
     private static Result handleKeyEvent(Hero hero, ItemManagementState state,
             KeyboardEvent ke) {
         if (ke.key() == KeyboardEvent.Key.Q) {

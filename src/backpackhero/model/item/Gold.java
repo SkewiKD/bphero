@@ -3,11 +3,19 @@ package backpackhero.model.item;
 import backpackhero.model.Shape;
 
 /**
- * Player's gold.
+ * Stackable currency item for purchases.
+ * Multiple Gold items merge into a single stack in the backpack.
+ * Shape: 1×1 single cell.
  */
 public final class Gold implements Item {
+    /** Stack size. */
     private final int amount;
 
+    /**
+     * Creates a gold stack.
+     *
+     * @param amount stack size (must be positive)
+     */
     public Gold(int amount) {
         if (amount <= 0) {
             throw new IllegalArgumentException("Gold amount must be positive");
@@ -23,7 +31,7 @@ public final class Gold implements Item {
     @Override
     public Shape getShape() {
         return new Shape(1, 1, new boolean[][] {
-            {true}
+                { true }
         });
     }
 
@@ -42,6 +50,11 @@ public final class Gold implements Item {
         return "Gold";
     }
 
+    /**
+     * Returns the gold amount in this stack.
+     *
+     * @return gold count
+     */
     public int getAmount() {
         return amount;
     }

@@ -1,11 +1,13 @@
 package backpackhero.model.enemy;
 
 /**
- * Possible enemy actions.
+ * Enumerates the possible actions an enemy can perform during their turn.
  */
 public enum EnemyAction {
-    // possible enemy actions
+    /** Deals damage to the hero. */
     ATTACK,
+    /** Gains protection (shield). */
     DEFEND,
-    CURSE,
+    /** Attempts to place a curse in the hero's backpack. */
+    CURSE
 }

@@ -13,14 +13,22 @@ import backpackhero.model.Hero;
 import backpackhero.model.Room;
 import backpackhero.model.item.Equipment;
 
+/**
+ * Treasure room interaction screen.
+ * Allows free item pickup with drag-and-drop placement in the backpack.
+ */
 public class TreasureView {
     private static final Color BG_COLOR = new Color(100, 80, 20); // gold/brownish
     private static final int PREVIEW_CELL_SIZE = 30;
 
-    // ---------------------------------------------------------------------------
-    // Boucle principale
-    // ---------------------------------------------------------------------------
-
+    /**
+     * Runs the treasure room interaction loop.
+     *
+     * @param context Zen5 application context
+     * @param hero    the hero
+     * @param room    the treasure room containing loot
+     * @return Result indicating navigation intent
+     */
     public static Result treasureLoop(ApplicationContext context, Hero hero, Room room) {
         var screenInfo = context.getScreenInfo();
 
@@ -43,17 +51,9 @@ public class TreasureView {
         }
     }
 
-    // ---------------------------------------------------------------------------
-    // Layout / boutons - using ViewUtils centralized buttons
-    // ---------------------------------------------------------------------------
-
     private static Rectangle2D.Float getTreasureItemBounds(int width, int height) {
         return new Rectangle2D.Float(width / 2, 100, 120, 120);
     }
-
-    // ---------------------------------------------------------------------------
-    // Input
-    // ---------------------------------------------------------------------------
 
     private static Result handleInput(ApplicationContext context, Hero hero,
             List<Equipment> treasure, ItemManagementState state,
@@ -146,10 +146,6 @@ public class TreasureView {
         return tryPlace(hero, treasure, state, bpView, w, h, x, y);
     }
 
-    // ---------------------------------------------------------------------------
-    // Pick up / place
-    // ---------------------------------------------------------------------------
-
     private static Result tryPickUp(Hero hero, List<Equipment> treasure,
             ItemManagementState state, BackpackView bpView,
             int w, int h, int x, int y) {
@@ -197,10 +193,6 @@ public class TreasureView {
         return null;
     }
 
-    // ---------------------------------------------------------------------------
-    // Annulation
-    // ---------------------------------------------------------------------------
-
     private static void cancelHeldItem(Hero hero, List<Equipment> treasure,
             ItemManagementState state) {
         if (state.getHeldItem() == null)
@@ -210,14 +202,8 @@ public class TreasureView {
             // Retour au coffre
             treasure.add(0, state.getHeldItem());
             state.clearHeldItem();
-        } else {
-            ViewUtils.cancelHeldItemToBackpack(hero.backpack(), state);
         }
     }
-
-    // ---------------------------------------------------------------------------
-    // Rendu
-    // ---------------------------------------------------------------------------
 
     private static void renderTreasure(ApplicationContext context, Hero hero,
             List<Equipment> treasure, ItemManagementState state,
@@ -237,8 +223,9 @@ public class TreasureView {
             drawButtons(g, w, h);
 
             // Item tenu (avec snap comme InventoryView)
-            if (state.getHeldItem() != null) {
-                ViewUtils.drawHeldItem(g, bpView, state.getHeldItem(),
+            var heldItem = state.getHeldItem();
+            if (heldItem != null) {
+                ViewUtils.drawHeldItem(g, bpView, heldItem,
                         state.getPointerX(), state.getPointerY(), hero.backpack());
             }
         });

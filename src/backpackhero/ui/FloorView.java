@@ -11,6 +11,17 @@ import backpackhero.model.Floor;
 import backpackhero.model.Room;
 import backpackhero.model.RoomType;
 
+/**
+ * View component for rendering a dungeon floor map.
+ * Displays rooms as colored shapes with door connections.
+ * Highlights the current room.
+ *
+ * @param xOrigin    left edge
+ * @param yOrigin    top edge
+ * @param height     total height in pixels
+ * @param width      total width in pixels
+ * @param squareSize pixel size of each room cell
+ */
 public record FloorView(int xOrigin, int yOrigin, int height, int width, int squareSize) {
     private static final Color BG_COLOR = Color.BLACK;
 
@@ -23,8 +34,17 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         }
     }
 
+    /**
+     * Factory method to create a FloorView for a floor.
+     *
+     * @param xOrigin   x-coordinate origin
+     * @param yOrigin   y-coordinate origin
+     * @param maxWidth  maximum available width
+     * @param maxHeight maximum available height
+     * @param floor     the floor model
+     * @return configured FloorView
+     */
     public static FloorView initFloorGraphics(int xOrigin, int yOrigin, int maxWidth, int maxHeight, Floor floor) {
-        // initializes the floor graphics
         Objects.requireNonNull(floor);
         int rows = floor.getGrid().length;
         int cols = floor.getGrid()[0].length;
@@ -61,11 +81,23 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         return realCoordFromIndex(r, yOrigin);
     }
 
+    /**
+     * Converts y-coordinate to row index.
+     *
+     * @param y pixel y-coordinate
+     * @return row index
+     */
     public int rowFromY(int y) {
         checkRange(yOrigin, y, yOrigin + height);
         return indexFromRealCoord(y, yOrigin);
     }
 
+    /**
+     * Converts x-coordinate to column index.
+     *
+     * @param x pixel x-coordinate
+     * @return column index
+     */
     public int columnFromX(int x) {
         checkRange(xOrigin, x, xOrigin + width);
         return indexFromRealCoord(x, xOrigin);
@@ -134,6 +166,13 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         g.drawString(room.getType().name().substring(0, 1), x + squareSize / 2 - 4, y + squareSize / 2 + 4);
     }
 
+    /**
+     * Returns the inventory button bounds.
+     *
+     * @param width  screen width
+     * @param height screen height
+     * @return button rectangle
+     */
     public static Rectangle2D.Float getInventoryButton(int width, int height) {
         return new Rectangle2D.Float(width - 150, 50, 100, 30);
     }
@@ -156,6 +195,13 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         g.drawString("Inventory (I)", btn.x + 20, btn.y + 20);
     }
 
+    /**
+     * Static utility to render via ApplicationContext.
+     *
+     * @param ctx   Zen5 application context
+     * @param floor the floor model
+     * @param view  the view instance
+     */
     public static void draw(ApplicationContext ctx, Floor floor, FloorView view) {
         Objects.requireNonNull(ctx);
         Objects.requireNonNull(floor);

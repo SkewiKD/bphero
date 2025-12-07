@@ -2,17 +2,19 @@ package backpackhero.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
+import java.util.Set;
+
+import java.util.LinkedList;
+import java.util.HashSet;
+
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Item;
 
 /**
- * represents a dungeon floor (room grid).
- * <p>
- * procedural generation (random walk):
- * 1. starts from a central room.
- * 2. "pushes" corridors randomly until enough rooms.
- * 3. adds extra doors (loops).
- * 4. assigns room types (enemy, treasure, etc.).
+ * Represents a dungeon floor containing a grid of interconnected rooms.
+ * Uses hardcoded layouts (3 variations) based on floor number.
+ * Provides pathfinding for movement validation through corridors.
  */
 public class Floor {
     private static final int MAX_ROWS = 5;
@@ -24,12 +26,12 @@ public class Floor {
     private int floorNumber;
 
     /**
-     * creates a new floor.
-     * 
-     * @param floorNumber the floor number (1, 2, ...).
+     * Generates a floor with the specified level number.
+     * Layout cycles through 3 patterns based on floor number.
+     *
+     * @param floorNumber the floor's ordinal (1, 2, 3, ...)
      */
     public Floor(int floorNumber) {
-        // initializes the floor grid and generates the layout
         this.floorNumber = floorNumber;
         grid = new Room[MAX_ROWS][MAX_COLS];
         rooms = new ArrayList<>();
@@ -196,14 +198,13 @@ public class Floor {
     }
 
     /**
-     * checks if movement to (targetRow, targetCol) is possible.
-     * uses a bfs to find a path passing only through corridors.
-     * 
-     * @return true if the cell is valid, contains a room, and is accessible.
+     * Checks whether movement to the target cell is possible.
+     *
+     * @param targetRow destination row
+     * @param targetCol destination column
+     * @return {@code true} if the room is reachable
      */
     public boolean canMoveTo(int targetRow, int targetCol) {
-        // checks if movement to (targetRow, targetCol) is possible.
-        // uses a bfs to find a path passing only through corridors.
         Position targetPos = new Position(targetRow, targetCol);
         if (!isValid(targetPos))
             return false;
@@ -218,9 +219,8 @@ public class Floor {
     }
 
     private boolean isPathPossible(Room start, Room end) {
-        // BFS to check connectivity through corridors
-        java.util.Queue<Room> queue = new java.util.LinkedList<>();
-        java.util.Set<Room> visited = new java.util.HashSet<>();
+        Queue<Room> queue = new LinkedList<>();
+        Set<Room> visited = new HashSet<>();
 
         queue.add(start);
         visited.add(start);
@@ -265,8 +265,12 @@ public class Floor {
     }
 
     /**
-     * moves the player to room (row, col) if possible.
-     * marks the room as visited.
+     * Attempts to move the hero to the specified room.
+     * Marks the destination as visited if movement succeeds.
+     *
+     * @param row target row
+     * @param col target column
+     * @return {@code true} if movement succeeded
      */
     public boolean moveToRoom(int row, int col) {
         if (canMoveTo(row, col)) {
@@ -277,18 +281,37 @@ public class Floor {
         return false;
     }
 
+    /**
+     * Returns the room the hero is currently in.
+     *
+     * @return current Room
+     */
     public Room getCurrentRoom() {
         return currentRoom;
     }
 
+    /**
+     * Returns all rooms on this floor.
+     *
+     * @return copy of the room list
+     */
     public List<Room> getRooms() {
         return new ArrayList<>(rooms);
     }
 
+    /**
+     * Returns the raw grid array.
+     *
+     * @return 2D Room array
+     */
     public Room[][] getGrid() {
         return grid;
     }
 
+    /**
+     * Replaces the current room with a visited corridor.
+     * Used after combat to "clear" enemy rooms.
+     */
     public void clearCurrentRoom() {
         // replaces the current room with a visited corridor
         if (currentRoom == null)
@@ -305,6 +328,11 @@ public class Floor {
         currentRoom = newRoom;
     }
 
+    /**
+     * Returns this floor's number.
+     *
+     * @return floor number
+     */
     public int getFloorNumber() {
         return floorNumber;
     }

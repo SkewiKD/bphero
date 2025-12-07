@@ -15,23 +15,26 @@ import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Curse;
 import backpackhero.model.item.HealthPotion;
 
+/**
+ * Manages the combat screen UI, including backpack display, HUD, and input
+ * handling.
+ * Handles item usage, end-turn logic, and curse resolution flow.
+ */
 public class CombatView {
     private static final Color BG_COLOR = Color.GRAY;
     private static final Color TEXT_COLOR = Color.BLACK;
 
-    // ---------------------------------------------------------------------------
-    // Boucle principale
-    // ---------------------------------------------------------------------------
-
+    /**
+     * Runs the main combat loop until the encounter ends.
+     *
+     * @param context Zen5 application context
+     * @param combat  the combat model
+     * @return {@code true} if combat concluded normally, {@code false} if quit
+     */
     public static boolean combatLoop(ApplicationContext context, Combat combat) {
         var screenInfo = context.getScreenInfo();
         int width = screenInfo.width();
         int height = screenInfo.height();
-
-        if (combat.hero().backpack() == null) {
-            return true;
-        }
-
         // Sac centré via ViewUtils (même logique partout)
         BackpackView bpView = ViewUtils.createCenteredBackpackView(
                 width, height, combat.hero().backpack(), 0.5, 50);
@@ -50,10 +53,6 @@ public class CombatView {
     private static Rectangle2D.Float createEndTurnButton(int width, int height) {
         return new Rectangle2D.Float(width - 150, height - 50, 100, 30);
     }
-
-    // ---------------------------------------------------------------------------
-    // Rendu combat
-    // ---------------------------------------------------------------------------
 
     private static void renderCombat(ApplicationContext context, Combat combat,
             BackpackView bpView, Rectangle2D.Float btn,
@@ -117,10 +116,6 @@ public class CombatView {
             g.drawString("???", x, y);
         }
     }
-
-    // ---------------------------------------------------------------------------
-    // Input général
-    // ---------------------------------------------------------------------------
 
     private static boolean handleInput(ApplicationContext context, Combat combat,
             BackpackView bpView, Rectangle2D.Float btn) {
@@ -195,10 +190,6 @@ public class CombatView {
             // hors sac
         }
     }
-
-    // ---------------------------------------------------------------------------
-    // Gestion des malédictions
-    // ---------------------------------------------------------------------------
 
     private static Rectangle2D.Float getAcceptButton(int width, int height) {
         int centerX = width / 2;
@@ -364,8 +355,9 @@ public class CombatView {
             int row = bpView.rowFromY(pe.location().y());
             int col = bpView.columnFromX(pe.location().x());
 
-            if (hero.backpack().insertCurse(curse, row, col)) {
-                hero.backpack().applyPassivesTo(hero);
+            var backpack = hero.backpack();
+            if (backpack.insertCurse(curse, row, col)) {
+                backpack.applyPassivesTo(hero);
                 return true;
             }
         } catch (IllegalArgumentException e) {
