@@ -50,7 +50,7 @@ public final class LootTable {
       new ShopItem(new Sword("Gold Sword", 14, 2), 1, 25),
       new ShopItem(new Shield("Iron Shield", 8, 1), 3, 15),
       new ShopItem(new Armor("Iron Armor", 5), 2, 20),
-      new ShopItem(new ManaStone(3), 2, 18),
+      new ShopItem(new ManaStone(3), 2, 8),
       new ShopItem(new HealthPotion("Large Potion", 25), 2, 12),
       new ShopItem(new Hatchet(4, 1), 3, 10));
 

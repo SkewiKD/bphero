@@ -278,7 +278,6 @@ public final class Backpack {
   private void clearEquipmentCells(Equipment equipment) {
     for (int r = 0; r < MAX_ROWS; r++) {
       for (int c = 0; c < MAX_COLS; c++) {
-
         if (grid[r][c] == equipment) {
           grid[r][c] = null;
         }
