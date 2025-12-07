@@ -58,14 +58,13 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
    * @return configured BackpackView
    */
   public static BackpackView initBackpackGraphics(int xOrigin, int yOrigin, int length, Backpack backpack) {
-    // initializes the backpack graphics
     Objects.requireNonNull(backpack);
     var rows = backpack.maxRows();
     var cols = backpack.maxCols();
     if (rows <= 0 || cols <= 0) {
       throw new IllegalArgumentException("invalid backpack dimensions");
     }
-    var squareSize = length / rows; // size (in pixels) of a cell
+    var squareSize = length / rows;
     var width = cols * squareSize;
     return new BackpackView(xOrigin, yOrigin, length, width, squareSize);
   }
@@ -176,19 +175,14 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
     int baseCol = topLeft.col();
     var occupied = equipment.getCurrentShape().getOccupiedPositions();
 
-    // fill
     graphics.setColor(colorFor(equipment.item()));
     for (var rel : occupied) {
       fillCell(graphics, baseRow + rel.row(), baseCol + rel.col());
     }
-
-    // border
     graphics.setColor(Color.BLACK);
     for (var rel : occupied) {
       drawCellBorder(graphics, baseRow + rel.row(), baseCol + rel.col());
     }
-
-    // name
     graphics.setColor(Color.WHITE);
     var textX = xFromColumn(baseCol) + 4;
     var textY = yFromRow(baseRow) + 14;

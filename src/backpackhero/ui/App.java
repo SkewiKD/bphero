@@ -35,21 +35,19 @@ public class App {
     }
 
     private static Hero initHero() {
-        // creates the hero and initializes their backpack
         var hero = new Hero();
         var backpack = new Backpack();
         hero.setBackpack(backpack);
 
-        // starting items (positioned in centered 3x3 zone)
         backpack.addEquipment(new Equipment(new Sword("Broken Sword", 300, 1), 0), 1, 2);
         backpack.addEquipment(new Equipment(new Gold(30), 0), 2, 3);
-        backpack.applyPassivesTo(hero); // updates stats based on items
+        backpack.applyPassivesTo(hero);
         return hero;
 
     }
 
     private static void floorGame(ApplicationContext context) {
-        // main game loop managing floors
+
         var screenInfo = context.getScreenInfo();
         var margin = 50;
         var availW = screenInfo.width() - 2 * margin;
@@ -58,14 +56,12 @@ public class App {
         var hero = initHero();
         int floorLevel = 1;
         while (true) {
-            // play the current floor
             if (!playFloor(context, hero, floorLevel, margin, availW, availH)) {
                 IO.println("Thank you for playing!");
                 context.dispose();
                 return;
             }
             floorLevel++;
-            // check if game is won
             if (checkVictory(floorLevel, context)) {
                 return;
             }
@@ -82,7 +78,6 @@ public class App {
     }
 
     private static boolean playFloor(ApplicationContext context, Hero hero, int level, int margin, int w, int h) {
-        // initializes a new floor and handles the loop for that floor
         var floor = new Floor(level);
         var view = FloorView.initFloorGraphics(margin, margin, w, h, floor);
         FloorView.draw(context, floor, view);
@@ -98,7 +93,6 @@ public class App {
     }
 
     private static Result gameLoop(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
-        // handles events for the floor view
         var event = context.pollOrWaitEvent(10);
 
         switch (event) {
@@ -149,7 +143,6 @@ public class App {
         var screenInfo = context.getScreenInfo();
         var invBtn = FloorView.getInventoryButton(screenInfo.width(), screenInfo.height());
 
-        // check inventory button click
         if (invBtn.contains(location.x(), location.y())) {
             Result res = InventoryView.openInventory(context, hero, null, null);
             FloorView.draw(context, floor, view);
@@ -159,7 +152,6 @@ public class App {
             return Result.CONTINUE;
         }
 
-        // check room click for movement
         try {
             int row = view.rowFromY(location.y());
             int col = view.columnFromX(location.x());
@@ -179,7 +171,6 @@ public class App {
     }
 
     private static Result handleRoomType(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
-        // triggers events based on room type
         return switch (floor.getCurrentRoom().getType()) {
             case ENEMY -> handleCombat(context, floor, view, hero);
             case HEALER -> handleHealer(context, floor, view, hero);
@@ -243,7 +234,6 @@ public class App {
             }
         }
 
-        // 2. Loot après combat
         var lootItems = LootTable.offerCombat(1);
         for (Item lootItem : lootItems) {
             var lootEquipment = new Equipment(lootItem, 0);
@@ -261,7 +251,6 @@ public class App {
     }
 
     private static boolean handleLevelUp(ApplicationContext context, Hero hero) {
-        // loop for spending expansion points
         var screenInfo = context.getScreenInfo();
         BackpackView bpView = ViewUtils.createCenteredBackpackView(
                 screenInfo.width(), screenInfo.height(), hero.backpack(), 0.5, 50);

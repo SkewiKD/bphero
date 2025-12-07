@@ -92,7 +92,7 @@ public final class InventoryView {
                 }
                 case PointerEvent pe -> {
                     if (handlePointerEvent(hero, layout, state, pe)) {
-                        return Result.CONTINUE; // fermeture de l'inventaire
+                        return Result.CONTINUE;
                     }
                 }
                 case KeyboardEvent ke -> {
@@ -121,34 +121,26 @@ public final class InventoryView {
         int titleY = layout.titleY();
 
         context.renderFrame(g -> {
-            // Fond assombri
             ViewUtils.drawBackground(g, BG_COLOR, width, height);
-
-            // Titre
             g.setColor(Color.WHITE);
             String title = "INVENTORY (Press I to close, R to rotate an item, D to drop it)";
             int titleW = g.getFontMetrics().stringWidth(title);
             g.drawString(title, (width - titleW) / 2, titleY);
 
-            // Message loot (affiché en jaune sous le titre)
             if (lootMessage != null) {
                 g.setColor(Color.YELLOW);
                 int msgW = g.getFontMetrics().stringWidth(lootMessage);
                 g.drawString(lootMessage, (width - msgW) / 2, titleY + 25);
             }
 
-            // Sac
             bpView.draw(g, hero.backpack());
 
-            // Items flottants
             for (FloatingItem fi : floatingItems) {
                 ViewUtils.drawFloatingItem(g, bpView, fi);
             }
 
-            // Boutons
             drawButtons(g, width, height);
 
-            // Item tenu à la souris
             if (currentHeld != null) {
                 ViewUtils.drawHeldItem(g, bpView, currentHeld, px, py, hero.backpack());
             }
@@ -173,26 +165,22 @@ public final class InventoryView {
         int x = pe.location().x();
         int y = pe.location().y();
 
-        // Bouton Close
         if (ViewUtils.getLeaveButton(width, height).contains(x, y)) {
             ViewUtils.revalidateFloatingItems(hero.backpack(), state.getFloatingItems());
             if (state.getHeldItem() == null && state.getFloatingItems().isEmpty()) {
-                return true; // fermer l'inventaire
+                return true;
             }
             return false;
         }
 
-        // Bouton Trash
         if (ViewUtils.getTrashButton(width, height).contains(x, y)) {
             ViewUtils.trashHeldItem(state);
             return false;
         }
 
-        // Interaction avec le sac
         BackpackView bpView = layout.backpackView();
         Backpack backpack = hero.backpack();
         if (state.getHeldItem() == null) {
-            // Floating items en priorité (ils sont visuellement au-dessus)
             Equipment fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
             if (fromFloating != null) {
                 state.setHeldItem(fromFloating);

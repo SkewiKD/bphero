@@ -61,7 +61,6 @@ public final class Enemy {
     if (actionWeights.isEmpty())
       throw new IllegalArgumentException("actionWeights empty");
 
-    // weights >= 0
     actionWeights.forEach((action, weight) -> {
       Objects.requireNonNull(action, "action key is null");
       if (weight < 0)
@@ -170,12 +169,11 @@ public final class Enemy {
    * Randomly selects the next action based on weights.
    */
   public void planNextAction() {
-    // selects the next action based on weights
     int total = actionWeights.values().stream().mapToInt(Integer::intValue).sum();
     if (total <= 0)
       throw new IllegalStateException("sum(weights) <= 0");
 
-    int r = Randoms.nextInt(total); // 0 <= r < total
+    int r = Randoms.nextInt(total);
     int acc = 0;
     for (var entry : actionWeights.entrySet()) {
       acc += entry.getValue();
@@ -194,12 +192,10 @@ public final class Enemy {
    * @return Curse if applicable, otherwise null
    */
   public Curse executeAction(Hero hero) {
-    // performs the planned action
     Objects.requireNonNull(hero, "hero");
     if (plannedAction == null)
       throw new IllegalStateException("plannedAction is null (call planNextAction first)");
 
-    // rule: non-persistent block (reset at start of enemy turn)
     resetProtection();
 
     Curse curse = null;
@@ -219,7 +215,6 @@ public final class Enemy {
    * @param dmg damage to apply (must be non-negative)
    */
   public void takeDamage(int dmg) {
-    // applies damage to the enemy
     if (dmg < 0)
       throw new IllegalArgumentException("dmg < 0");
     if (dmg == 0)
@@ -242,7 +237,6 @@ public final class Enemy {
    * @param amount block to add (must be non-negative)
    */
   public void addProtection(int amount) {
-    // adds protection points
     if (amount < 0)
       throw new IllegalArgumentException("protection < 0");
     if (amount == 0)

@@ -17,8 +17,6 @@ public class Room {
     private List<Enemy> enemies;
     private boolean visited;
     private Position position;
-
-    // doors: up, down, left, right
     private boolean[] doors;
 
     /**
@@ -35,7 +33,7 @@ public class Room {
         this.position = position;
         enemies = new ArrayList<>();
         visited = false;
-        doors = new boolean[4]; // default: all closed
+        doors = new boolean[4];
     }
 
     /**
@@ -187,6 +185,6 @@ public class Room {
         if (index >= 0 && index < itemPrices.size()) {
             return itemPrices.get(index);
         }
-        return 0; // gratuit par défaut
+        return 0;
     }
 }

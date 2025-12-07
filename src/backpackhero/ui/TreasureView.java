@@ -48,7 +48,6 @@ public class TreasureView {
             Result res = handleInput(context, hero, treasure, state, bpView,
                     screenInfo.width(), screenInfo.height());
             if (res != null) {
-                // Met à jour les stats après modification de l'inventaire
                 hero.backpack().applyPassivesTo(hero);
                 return res;
             }
@@ -115,13 +114,11 @@ public class TreasureView {
         int x = pe.location().x();
         int y = pe.location().y();
 
-        // Boutons (Leave / Trash)
         Result btnRes = handleButtons(hero, treasure, state, width, height, x, y);
         if (btnRes != null || ViewUtils.getTrashButton(width, height).contains(x, y)) {
             return btnRes;
         }
 
-        // Interaction coffre / sac
         return handleTreasureInteraction(hero, treasure, state, bpView, width, height, x, y);
     }
 
@@ -153,20 +150,17 @@ public class TreasureView {
     private static Result tryPickUp(Hero hero, List<Equipment> treasure,
             ItemManagementState state, BackpackView bpView,
             int w, int h, int x, int y) {
-        // Prendre dans le coffre
         if (!treasure.isEmpty() && getTreasureItemBounds(w, h).contains(x, y)) {
             state.setHeldItem(treasure.remove(0));
             state.setHeldItemFromExternal(true);
             return null;
         }
-        // Floating items en priorité (ils sont visuellement au-dessus)
         Equipment fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
         if (fromFloating != null) {
             state.setHeldItem(fromFloating);
             return null;
         }
 
-        // Prendre dans le sac
         Equipment fromBp = ViewUtils.tryPickUpFromBackpack(bpView, hero.backpack(), x, y, state);
         if (fromBp != null) {
             state.setHeldItem(fromBp);
@@ -179,13 +173,11 @@ public class TreasureView {
     private static Result tryPlace(Hero hero, List<Equipment> treasure,
             ItemManagementState state, BackpackView bpView,
             int w, int h, int x, int y) {
-        // Essayer de drop dans le sac (ou en flottant)
         boolean dropped = ViewUtils.tryDrop(bpView, hero.backpack(), state.getHeldItem(),
                 x, y, state.getFloatingItems());
         if (dropped) {
             state.clearHeldItem();
         } else {
-            // Si on lâche sur le coffre et que l'item vient du coffre, on le remet dedans
             if (getTreasureItemBounds(w, h).contains(x, y)
                     && state.isHeldItemFromExternal() && treasure.isEmpty()) {
                 treasure.add(state.getHeldItem());
@@ -203,7 +195,6 @@ public class TreasureView {
             return;
 
         if (state.isHeldItemFromExternal()) {
-            // Retour au coffre
             treasure.add(0, state.getHeldItem());
             state.clearHeldItem();
         }
@@ -219,14 +210,12 @@ public class TreasureView {
 
             bpView.draw(g, hero.backpack());
 
-            // Items flottants
             for (FloatingItem fi : state.getFloatingItems()) {
                 ViewUtils.drawFloatingItem(g, bpView, fi);
             }
 
             drawButtons(g, w, h);
 
-            // Item tenu (avec snap comme InventoryView)
             var heldItem = state.getHeldItem();
             if (heldItem != null) {
                 ViewUtils.drawHeldItem(g, bpView, heldItem,

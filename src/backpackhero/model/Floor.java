@@ -50,7 +50,6 @@ public class Floor {
     }
 
     private void generateFloor1() {
-        // floor 1: linear path
         createRoom(RoomType.CORRIDOR, 2, 1);
         currentRoom = grid[2][1];
         currentRoom.setVisited(true);
@@ -127,7 +126,6 @@ public class Floor {
     }
 
     private void connectFloor3Cross() {
-        // connects rooms in a cross pattern for floor 3
         connectRooms(grid[2][5], grid[1][5]);
         connectRooms(grid[1][5], grid[0][5]);
         connectRooms(grid[2][5], grid[3][5]);
@@ -139,7 +137,6 @@ public class Floor {
     }
 
     private void createRoom(RoomType type, int r, int c) {
-        // creates a room at the specified position
         Room room = new Room(type, new Position(r, c));
         room.setDoors(false, false, false, false);
         grid[r][c] = room;
@@ -153,9 +150,8 @@ public class Floor {
     }
 
     private void initTreasureInventory(Room room) {
-        // populates treasure room with random items
         var list = new ArrayList<Equipment>();
-        List<Item> items = LootTable.offerTreasure(2);
+        List<Item> items = LootTable.offerTreasure(1);
         for (Item item : items) {
             list.add(new Equipment(item, 0));
         }
@@ -163,7 +159,6 @@ public class Floor {
     }
 
     private void initMerchantInventory(Room room) {
-        // populates merchant shop with random items from shop loot table
         var equipmentList = new ArrayList<Equipment>();
         var priceList = new ArrayList<Integer>();
 
@@ -176,7 +171,6 @@ public class Floor {
     }
 
     private void connectRooms(Room r1, Room r2) {
-        // creates a two-way door connection between adjacent rooms
         Direction dir = getDirection(r1.getPosition(), r2.getPosition());
         if (dir != null) {
             r1.setDoor(dir, true);
@@ -313,12 +307,10 @@ public class Floor {
      * Used after combat to "clear" enemy rooms.
      */
     public void clearCurrentRoom() {
-        // replaces the current room with a visited corridor
         if (currentRoom == null)
             return;
         Room old = currentRoom;
         Room newRoom = new Room(RoomType.CORRIDOR, old.getPosition());
-        // preserve doors
         for (Direction dir : Direction.values()) {
             newRoom.setDoor(dir, old.hasDoor(dir));
         }

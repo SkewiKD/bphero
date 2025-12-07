@@ -36,7 +36,6 @@ public final class Backpack {
    * Initializes the backpack with a 3x3 active zone centered in the grid.
    */
   public Backpack() {
-    // Centered 3x3 active zone
     int startRow = (MAX_ROWS - INITIAL_ROWS) / 2; // = 1
     int startCol = (MAX_COLS - INITIAL_COLS) / 2; // = 2
     for (int r = startRow; r < startRow + INITIAL_ROWS; r++) {
@@ -183,19 +182,16 @@ public final class Backpack {
 
     Equipment goldEq = findGoldEquipment();
     if (goldEq == null) {
-      return false; // no existing gold stack
+      return false;
     }
 
-    // we know goldEq.item() is Gold, we do a switch to respect the
-    // constraint
     switch (goldEq.item()) {
       case Gold existingGold -> {
-        int total = existingGold.getAmount() + amount; // or existingGold.amount()
+        int total = existingGold.getAmount() + amount;
         replaceGoldStack(goldEq, total);
         return true;
       }
       default -> {
-        // theoretically impossible if findGoldEquipment is correct
         return false;
       }
     }
@@ -208,8 +204,6 @@ public final class Backpack {
     var newGold = new Gold(newAmount);
     var newEq = new Equipment(newGold, existingEq.rotation());
 
-    // we reinsert directly (we know the place is free because we just
-    // removed it)
     placeEquipment(newEq, pos);
     positions.put(newEq, pos);
   }
@@ -221,7 +215,7 @@ public final class Backpack {
           return existing;
         }
         default -> {
-          // we continue
+          return null;
         }
       }
     }
@@ -230,7 +224,6 @@ public final class Backpack {
 
   /**
    * Checks whether an equipment can be placed at the given position.
-   * <p>
    * Validates that all occupied cells are active and empty.
    *
    * @param equipment item to check
@@ -239,7 +232,6 @@ public final class Backpack {
    * @return {@code true} if placement is valid
    */
   public boolean canPlaceEquipment(Equipment equipment, int row, int col) {
-    // checks if an item can be placed at the specified position
     Objects.requireNonNull(equipment, "equipment");
     Shape shape = equipment.getCurrentShape();
 
@@ -248,7 +240,7 @@ public final class Backpack {
       int c = col + pos.col();
       if (!isActiveCell(r, c))
         return false;
-      if (grid[r][c] != null) // occupied check
+      if (grid[r][c] != null)
         return false;
     }
     return true;
@@ -305,7 +297,6 @@ public final class Backpack {
   public void applyPassivesTo(Hero hero) {
     Objects.requireNonNull(hero, "hero");
 
-    // Mana from ManaStones
     int maxMana = positions.keySet().stream()
         .map(Equipment::item)
         .filter(it -> it instanceof ManaStone)
@@ -313,7 +304,6 @@ public final class Backpack {
         .sum();
     hero.setMaxMana(maxMana);
 
-    // Protection from Armor
     int baseProtection = positions.keySet().stream()
         .map(Equipment::item)
         .filter(it -> it instanceof Armor)
@@ -354,12 +344,10 @@ public final class Backpack {
 
     Objects.requireNonNull(equipment, "equipment");
 
-    // 1) bounds (rotation already fixed in equipment)
     if (!fitsInsideActive(equipment, row, col)) {
       return false;
     }
 
-    // 2) equipment to remove (deduplicated)
     Shape shape = equipment.getCurrentShape();
     List<Equipment> toRemove = new ArrayList<>();
     for (Position pos : shape.getOccupiedPositions()) {
@@ -376,12 +364,10 @@ public final class Backpack {
       }
     }
 
-    // 3) removes conflicts via existing API
     for (Equipment eq : toRemove) {
       removeEquipment(eq);
     }
 
-    // 4) places the equipment
     Position pos = new Position(row, col);
     placeEquipment(equipment, pos);
     positions.put(equipment, pos);
@@ -415,7 +401,6 @@ public final class Backpack {
       return false;
 
     Equipment goldEq = findGoldEquipment();
-    // should not be null if current >= amount > 0
     if (goldEq != null && goldEq.item() instanceof Gold) {
       int newAmount = current - amount;
       if (newAmount == 0) {

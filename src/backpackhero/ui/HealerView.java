@@ -81,7 +81,6 @@ public class HealerView {
         int y = pe.location().y();
 
         if (getLeaveButton(width, height).contains(x, y)) {
-            // simple retour au floor
             return Result.CONTINUE;
         }
         if (getHealButton(width, height).contains(x, y)) {
@@ -91,7 +90,6 @@ public class HealerView {
     }
 
     private static void tryHeal(Hero hero) {
-        // soigne si pas full HP et assez d'or dans le backpack
         if (hero.hp() < Hero.MAX_HP && hero.backpack().payGold(HEAL_COST)) {
             hero.heal(HEAL_AMOUNT);
         }

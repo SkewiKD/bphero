@@ -35,7 +35,6 @@ public final class Randoms {
 	 * @return selected index
 	 */
 	public static int pickWeightedIndex(int[] weights) {
-		// selects an index based on weights
 		if (weights == null || weights.length == 0)
 			throw new IllegalArgumentException("weights must not be null/empty");
 

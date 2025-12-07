@@ -60,7 +60,6 @@ public final class Combat {
    * @param dmg damage to deal (must be non-negative)
    */
   public void heroDealDamage(int dmg) {
-    // deals damage from hero to enemy
     if (dmg < 0)
       throw new IllegalArgumentException("dmg < 0");
     if (dmg == 0 || !enemy.isAlive())
@@ -78,19 +77,12 @@ public final class Combat {
    * @return a Curse if the enemy's action was CURSE, otherwise null
    */
   public Curse endHeroTurnAndPlayEnemy() {
-    // ends hero turn and executes enemy action
     if (!enemy.isAlive())
-      return null; // enemy dead: does not play
+      return null;
 
-    // 1. enemy executes planned action
     var curse = enemy.executeAction(hero);
-
-    // 2. prepares intent for next turn
     enemy.planNextAction();
-
-    // 3. hero reset (energy, protection...)
     hero.resetHeroTurn();
-
     return curse;
   }
 

@@ -38,7 +38,6 @@ public class CombatView {
         var screenInfo = context.getScreenInfo();
         int width = screenInfo.width();
         int height = screenInfo.height();
-        // Sac centré via ViewUtils (même logique partout)
         BackpackView bpView = ViewUtils.createCenteredBackpackView(
                 width, height, combat.hero().backpack(), 0.5, 50);
 
@@ -190,7 +189,7 @@ public class CombatView {
                 }
             }
         } catch (IllegalArgumentException e) {
-            // hors sac
+
         }
     }
 
@@ -282,7 +281,6 @@ public class CombatView {
         int centerX = screen.width() / 2;
 
         context.renderFrame(g -> {
-            // Fond "gris combat" déjà dessiné, on n'efface pas tout
             g.setColor(Color.RED);
             ViewUtils.drawCenteredString(g, "CURSE INCOMING!", centerX, 100);
 
@@ -346,7 +344,6 @@ public class CombatView {
                     }
                 }
                 default -> {
-                    // ignore
                 }
             }
         }
@@ -364,7 +361,6 @@ public class CombatView {
                 return true;
             }
         } catch (IllegalArgumentException e) {
-            // hors sac
         }
         return false;
     }

@@ -78,10 +78,6 @@ public final class LootTable {
       new LootEntry(new Sword("Wooden Sword", 6, 1), 3),
       new LootEntry(new Shield("Wooden Shield", 8, 1), 3));
 
-  // ---------------------------------------------------------------------------
-  // Methods for item selection
-  // ---------------------------------------------------------------------------
-
   /**
    * Draws random items from the shop loot table WITH prices.
    * Returns ShopItem list containing both the item and its price.

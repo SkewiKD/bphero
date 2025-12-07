@@ -104,7 +104,6 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     private void drawGrid(Graphics2D g, Floor floor) {
-        // draws the floor grid
         Room[][] grid = floor.getGrid();
         for (int r = 0; r < grid.length; r++) {
             drawRow(g, floor, grid, r);
@@ -112,14 +111,12 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     private void drawRow(Graphics2D g, Floor floor, Room[][] grid, int r) {
-        // draws a row of rooms
         for (int c = 0; c < grid[0].length; c++) {
             drawCell(g, floor, grid[r][c], r, c);
         }
     }
 
     private void drawCell(Graphics2D g, Floor floor, Room room, int r, int c) {
-        // draws a single room cell
         if (room == null)
             return;
 
@@ -131,27 +128,23 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     private void drawRoomShape(Graphics2D g, Room room, int x, int y) {
-        // draws the visual representation of a room
         g.setColor(colorFor(room.getType()));
         int gap = squareSize / 8;
         int innerSize = squareSize - 2 * gap;
 
-        // center
         g.fillRect(x + gap, y + gap, innerSize, innerSize);
 
-        // connections
         if (room.hasDoor(Direction.UP))
-            g.fillRect(x + gap, y, innerSize, gap); // up /\
+            g.fillRect(x + gap, y, innerSize, gap);
         if (room.hasDoor(Direction.DOWN))
-            g.fillRect(x + gap, y + squareSize - gap, innerSize, gap); // down V
+            g.fillRect(x + gap, y + squareSize - gap, innerSize, gap);
         if (room.hasDoor(Direction.LEFT))
-            g.fillRect(x, y + gap, gap, innerSize); // left <--
+            g.fillRect(x, y + gap, gap, innerSize);
         if (room.hasDoor(Direction.RIGHT))
-            g.fillRect(x + squareSize - gap, y + gap, gap, innerSize); // right -->
+            g.fillRect(x + squareSize - gap, y + gap, gap, innerSize);
     }
 
     private void highlightIfCurrent(Graphics2D g, Floor floor, Room room, int x, int y) {
-        // highlights the current room
         if (room == floor.getCurrentRoom()) {
             g.setColor(Color.WHITE);
             g.setStroke(new BasicStroke(2f));

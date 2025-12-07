@@ -123,7 +123,6 @@ public class MerchantView {
     private static Result handleButtons(Hero hero, Room room,
             ItemManagementState state, int w, int h, int x, int y) {
         if (ViewUtils.getLeaveButton(w, h).contains(x, y)) {
-            // Impossible de quitter avec un item du shop en main
             if (state.getHeldItem() != null && state.isHeldItemFromExternal()) {
                 return null;
             }
@@ -171,7 +170,6 @@ public class MerchantView {
     private static Result tryPlaceOrCancel(Hero hero, Room room,
             ItemManagementState state, BackpackView bpView,
             int x, int y) {
-        // Si on clique au-dessus du sac (zone shop), ne rien faire
         if (y < bpView.yOrigin() - 20) {
             return null;
         }
@@ -197,7 +195,6 @@ public class MerchantView {
                 if (hero.backpack().payGold(price)) {
                     state.setHeldItem(shopInventory.remove(i));
                     state.setHeldItemFromExternal(true);
-                    // Supprimer le prix correspondant
                     if (i < room.getItemPrices().size()) {
                         room.getItemPrices().remove(i);
                     }
