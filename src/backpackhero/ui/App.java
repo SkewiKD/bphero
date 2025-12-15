@@ -5,11 +5,15 @@ import com.github.forax.zen.Application;
 import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
 import com.github.forax.zen.PointerEvent;
+import java.util.ArrayList;
 
 import backpackhero.model.Floor;
 import backpackhero.model.Hero;
 import backpackhero.model.Backpack;
 import backpackhero.model.Combat;
+import backpackhero.model.Room;
+import backpackhero.model.RoomType;
+import backpackhero.model.Position;
 
 import backpackhero.model.enemy.Ratwolf;
 import backpackhero.model.item.Equipment;
@@ -17,13 +21,22 @@ import backpackhero.model.item.Item;
 import backpackhero.model.item.Sword;
 import backpackhero.model.item.Gold;
 import backpackhero.model.LootTable;
-import java.awt.geom.Rectangle2D;
 
 /**
  * Main application class for the Backpack Hero game.
  * Initializes the game and handles the main loop.
  */
 public class App {
+
+    /** Background images for all room types */
+    private static final BackgroundLoader BACKGROUNDS = new BackgroundLoader(
+            "src/resources/images/background",
+            "corridor.jpg", // CORRIDOR
+            "enemy.jpg", // ENEMY
+            "treasure.jpg", // TREASURE
+            "shop.jpg", // MERCHANT
+            "healer.jpg" // HEALER
+    );
 
     /**
      * Application entry point.
@@ -40,10 +53,19 @@ public class App {
         hero.setBackpack(backpack);
 
         backpack.addEquipment(new Equipment(new Sword("Broken Sword", 300, 1), 0), 1, 2);
-        backpack.addEquipment(new Equipment(new Gold(30), 0), 2, 3);
+        backpack.addEquipment(new Equipment(new Gold(30), 0), 3, 3);
         backpack.applyPassivesTo(hero);
         return hero;
 
+    }
+
+    /**
+     * Gets the background loader for accessing room background images.
+     *
+     * @return background loader instance
+     */
+    public static BackgroundLoader getBackgrounds() {
+        return BACKGROUNDS;
     }
 
     private static void floorGame(ApplicationContext context) {
@@ -79,7 +101,8 @@ public class App {
 
     private static boolean playFloor(ApplicationContext context, Hero hero, int level, int margin, int w, int h) {
         var floor = new Floor(level);
-        var view = FloorView.initFloorGraphics(margin, margin, w, h, floor);
+        var screenInfo = context.getScreenInfo();
+        var view = FloorView.initFloorGraphics(margin, margin, w, h, floor, screenInfo.width(), screenInfo.height());
         FloorView.draw(context, floor, view);
 
         while (true) {
@@ -120,7 +143,7 @@ public class App {
             return Result.QUIT;
         }
         if (ke.key() == KeyboardEvent.Key.I) {
-            Result res = InventoryView.openInventory(context, hero, null, null);
+            Result res = InventoryView.openInventory(context, hero);
             FloorView.draw(context, floor, view);
             if (res == Result.QUIT) {
                 return Result.QUIT;
@@ -144,7 +167,7 @@ public class App {
         var invBtn = FloorView.getInventoryButton(screenInfo.width(), screenInfo.height());
 
         if (invBtn.contains(location.x(), location.y())) {
-            Result res = InventoryView.openInventory(context, hero, null, null);
+            Result res = InventoryView.openInventory(context, hero);
             FloorView.draw(context, floor, view);
             if (res == Result.QUIT) {
                 return Result.QUIT;
@@ -227,7 +250,6 @@ public class App {
     }
 
     private static Result handlePostCombat(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
-        // 1. Level up d'abord
         if (hero.getExpansionPoints() > 0) {
             if (!handleLevelUp(context, hero)) {
                 return Result.QUIT;
@@ -235,11 +257,16 @@ public class App {
         }
 
         var lootItems = LootTable.offerCombat(1);
-        for (Item lootItem : lootItems) {
-            var lootEquipment = new Equipment(lootItem, 0);
-            String lootMessage = "LOOT: " + lootItem.getName() + " - Place it in your backpack!";
+        if (!lootItems.isEmpty()) {
+            // Create temporary room with loot as Equipment
+            var lootRoom = new Room(RoomType.TREASURE, new Position(0, 0));
+            var lootEquipments = new ArrayList<Equipment>();
+            for (Item item : lootItems) {
+                lootEquipments.add(new Equipment(item, 0));
+            }
+            lootRoom.setRoomInventory(lootEquipments);
 
-            Result lootResult = InventoryView.openInventory(context, hero, lootEquipment, lootMessage);
+            Result lootResult = TreasureView.treasureLoop(context, hero, lootRoom);
             if (lootResult == Result.QUIT) {
                 return Result.QUIT;
             }
@@ -292,8 +319,9 @@ public class App {
     private static void renderLevelUp(ApplicationContext context, Hero hero, BackpackView bpView) {
         context.renderFrame(g -> {
             var screen = context.getScreenInfo();
-            g.setColor(Color.GRAY);
-            g.fill(new Rectangle2D.Float(0, 0, screen.width(), screen.height()));
+            // Use enemy background for level-up screen
+            var background = App.getBackgrounds().image(RoomType.ENEMY.ordinal());
+            ViewUtils.drawBackground(g, background, screen.width(), screen.height());
 
             g.setColor(Color.WHITE);
             String msg = "LEVEL UP! Choose " + hero.getExpansionPoints() + " cells to unlock.";

@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="BackpackHero" basedir="." default="jar">
-
-    <!-- clean -->
     <target name="clean">
         <delete dir="build"/>
         <delete file="BackpackHero.jar"/>
         <delete dir="docs/doc"/>
     </target>
-
-    <!-- compile -->
     <target name="compile">
         <mkdir dir="build"/>
         <javac srcdir="src" destdir="build">
@@ -17,23 +13,15 @@
             </classpath>
         </javac>
     </target>
-
-    <!-- jar (à la racine !) -->
     <target name="jar" depends="compile">
         <jar destfile="BackpackHero.jar">
-            <!-- classes compilées du projet -->
             <fileset dir="build"/>
-
-            <!-- contenu de tous les .jar dans lib/ fusionné dans BackpackHero.jar -->
             <zipgroupfileset dir="lib" includes="**/*.jar"/>
-
             <manifest>
                 <attribute name="Main-Class" value="backpackhero.ui.App"/>
             </manifest>
         </jar>
     </target>
-
-    <!-- javadoc (dans docs/doc) -->
     <target name="javadoc">
         <mkdir dir="docs"/>
         <mkdir dir="docs/doc"/>

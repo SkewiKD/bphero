@@ -19,7 +19,6 @@ import backpackhero.model.item.Equipment;
  * Allows free item pickup with drag-and-drop placement in the backpack.
  */
 public class TreasureView {
-    private static final Color BG_COLOR = new Color(100, 80, 20); // gold/brownish
     private static final int PREVIEW_CELL_SIZE = 30;
 
     /**
@@ -37,7 +36,7 @@ public class TreasureView {
         var screenInfo = context.getScreenInfo();
 
         BackpackView bpView = ViewUtils.createCenteredBackpackView(
-                screenInfo.width(), screenInfo.height(), hero.backpack(), 0.45, 20);
+                screenInfo.width(), screenInfo.height(), hero.backpack(), 0.5, 50);
 
         ItemManagementState state = new ItemManagementState();
         List<Equipment> treasure = room.getRoomInventory();
@@ -153,6 +152,7 @@ public class TreasureView {
         if (!treasure.isEmpty() && getTreasureItemBounds(w, h).contains(x, y)) {
             state.setHeldItem(treasure.remove(0));
             state.setHeldItemFromExternal(true);
+            state.setGrabOffset(0, 0);
             return null;
         }
         Equipment fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
@@ -174,7 +174,7 @@ public class TreasureView {
             ItemManagementState state, BackpackView bpView,
             int w, int h, int x, int y) {
         boolean dropped = ViewUtils.tryDrop(bpView, hero.backpack(), state.getHeldItem(),
-                x, y, state.getFloatingItems());
+                x, y, state.getFloatingItems(), state);
         if (dropped) {
             state.clearHeldItem();
         } else {
@@ -219,13 +219,14 @@ public class TreasureView {
             var heldItem = state.getHeldItem();
             if (heldItem != null) {
                 ViewUtils.drawHeldItem(g, bpView, heldItem,
-                        state.getPointerX(), state.getPointerY(), hero.backpack());
+                        state.getPointerX(), state.getPointerY(), hero.backpack(), state);
             }
         });
     }
 
     private static void drawBackground(Graphics2D g, int w, int h) {
-        ViewUtils.drawBackground(g, BG_COLOR, w, h);
+        var background = App.getBackgrounds().image(backpackhero.model.RoomType.TREASURE.ordinal());
+        ViewUtils.drawBackground(g, background, w, h);
     }
 
     private static void drawText(Graphics2D g, int w) {

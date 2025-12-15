@@ -16,14 +16,16 @@ import backpackhero.model.RoomType;
  * Displays rooms as colored shapes with door connections.
  * Highlights the current room.
  *
- * @param xOrigin    left edge
- * @param yOrigin    top edge
- * @param height     total height in pixels
- * @param width      total width in pixels
- * @param squareSize pixel size of each room cell
+ * @param xOrigin      left edge
+ * @param yOrigin      top edge
+ * @param height       total height in pixels
+ * @param width        total width in pixels
+ * @param screenWidth  full screen width for background
+ * @param screenHeight full screen height for background
+ * @param squareSize   pixel size of each room cell
  */
-public record FloorView(int xOrigin, int yOrigin, int height, int width, int squareSize) {
-    private static final Color BG_COLOR = Color.BLACK;
+public record FloorView(int xOrigin, int yOrigin, int height, int width, int squareSize, int screenWidth,
+        int screenHeight) {
 
     public FloorView {
         if (squareSize <= 0) {
@@ -35,16 +37,19 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     /**
-     * Factory method to create a FloorView for a floor.
+     * Factory to create a FloorView for rendering.
      *
-     * @param xOrigin   x-coordinate origin
-     * @param yOrigin   y-coordinate origin
-     * @param maxWidth  maximum available width
-     * @param maxHeight maximum available height
-     * @param floor     the floor model
+     * @param xOrigin      x-coordinate origin
+     * @param yOrigin      y-coordinate origin
+     * @param maxWidth     maximum available width for grid
+     * @param maxHeight    maximum available height for grid
+     * @param floor        the floor model
+     * @param screenWidth  full screen width for background
+     * @param screenHeight full screen height for background
      * @return configured FloorView
      */
-    public static FloorView initFloorGraphics(int xOrigin, int yOrigin, int maxWidth, int maxHeight, Floor floor) {
+    public static FloorView initFloorGraphics(int xOrigin, int yOrigin, int maxWidth, int maxHeight,
+            Floor floor, int screenWidth, int screenHeight) {
         Objects.requireNonNull(floor);
         int rows = floor.getGrid().length;
         int cols = floor.getGrid()[0].length;
@@ -56,7 +61,7 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         int width = cols * squareSize;
         int height = rows * squareSize;
 
-        return new FloorView(xOrigin, yOrigin, height, width, squareSize);
+        return new FloorView(xOrigin, yOrigin, height, width, squareSize, screenWidth, screenHeight);
     }
 
     private static void checkRange(double min, double value, double max) {
@@ -171,9 +176,9 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     private void draw(Graphics2D g, Floor floor) {
-        // renders the floor view
-        g.setColor(BG_COLOR);
-        g.fill(new Rectangle2D.Float(0, 0, 3000, 2000));
+        // Draw corridor background image using actual screen dimensions
+        var corridorBackground = App.getBackgrounds().image(RoomType.CORRIDOR.ordinal());
+        ViewUtils.drawBackground(g, corridorBackground, screenWidth, screenHeight);
 
         drawGrid(g, floor);
         drawInventoryButton(g);

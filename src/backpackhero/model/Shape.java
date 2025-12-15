@@ -22,25 +22,18 @@ public record Shape(int width, int height, boolean[][] pattern) {
   }
 
   /**
-   * Returns a new Shape rotated by the specified quarter turns (90° each).
+   * Returns a new Shape rotated 90° clockwise.
    *
-   * @param quarterTurns number of 90° clockwise rotations (0-3, normalized via
-   *                     modulo)
    * @return rotated Shape
    */
-  public Shape rotated(int quarterTurns) {
-    int t = Math.floorMod(quarterTurns, 4);
-    Shape s = this;
-    for (int k = 0; k < t; k++) {
-      boolean[][] rotatedPattern = new boolean[s.width][s.height];
-      for (int i = 0; i < s.height; i++) {
-        for (int j = 0; j < s.width; j++) {
-          rotatedPattern[j][s.height - 1 - i] = s.pattern[i][j];
-        }
+  public Shape rotated() {
+    boolean[][] rotatedPattern = new boolean[width][height];
+    for (int i = 0; i < height; i++) {
+      for (int j = 0; j < width; j++) {
+        rotatedPattern[j][height - 1 - i] = pattern[i][j];
       }
-      s = new Shape(s.height, s.width, rotatedPattern);
     }
-    return s;
+    return new Shape(height, width, rotatedPattern);
   }
 
   /**

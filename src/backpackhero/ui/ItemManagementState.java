@@ -24,6 +24,10 @@ public final class ItemManagementState {
     int pointerX;
     /** Current pointer Y coordinate. */
     int pointerY;
+    /** Grab offset: row within item shape where grab occurred. */
+    int grabOffsetRow;
+    /** Grab offset: column within item shape where grab occurred. */
+    int grabOffsetCol;
     /** Items that cannot fit in the backpack yet (awaiting placement). */
     final List<FloatingItem> floatingItems = new ArrayList<>();
 
@@ -102,9 +106,40 @@ public final class ItemManagementState {
     }
 
     /**
-     * Clears the held item (sets to null).
+     * Returns the grab offset row.
+     *
+     * @return row offset within item shape
+     */
+    public int getGrabOffsetRow() {
+        return grabOffsetRow;
+    }
+
+    /**
+     * Returns the grab offset column.
+     *
+     * @return column offset within item shape
+     */
+    public int getGrabOffsetCol() {
+        return grabOffsetCol;
+    }
+
+    /**
+     * Sets the grab offset.
+     *
+     * @param row row offset within item shape
+     * @param col column offset within item shape
+     */
+    public void setGrabOffset(int row, int col) {
+        grabOffsetRow = row;
+        grabOffsetCol = col;
+    }
+
+    /**
+     * Clears the held item and resets grab offset.
      */
     public void clearHeldItem() {
         heldItem = null;
+        grabOffsetRow = 0;
+        grabOffsetCol = 0;
     }
 }

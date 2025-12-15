@@ -20,7 +20,6 @@ import backpackhero.model.item.Equipment;
  * Items and prices are provided by the {@link Room} model.
  */
 public class MerchantView {
-    private static final Color BG_COLOR = new Color(70, 50, 30); // brownish
 
     /**
      * Runs the merchant shop interaction loop.
@@ -37,7 +36,7 @@ public class MerchantView {
         Objects.requireNonNull(room, "room");
         var screenInfo = context.getScreenInfo();
         BackpackView bpView = ViewUtils.createCenteredBackpackView(
-                screenInfo.width(), screenInfo.height(), hero.backpack(), 0.45, 20);
+                screenInfo.width(), screenInfo.height(), hero.backpack(), 0.5, 50);
 
         ItemManagementState state = new ItemManagementState();
 
@@ -175,7 +174,7 @@ public class MerchantView {
         }
 
         boolean dropped = ViewUtils.tryDrop(bpView, hero.backpack(), state.getHeldItem(),
-                x, y, state.getFloatingItems());
+                x, y, state.getFloatingItems(), state);
         if (dropped) {
             state.clearHeldItem();
         }
@@ -195,6 +194,7 @@ public class MerchantView {
                 if (hero.backpack().payGold(price)) {
                     state.setHeldItem(shopInventory.remove(i));
                     state.setHeldItemFromExternal(true);
+                    state.setGrabOffset(0, 0);
                     if (i < room.getItemPrices().size()) {
                         room.getItemPrices().remove(i);
                     }
@@ -223,13 +223,14 @@ public class MerchantView {
             var heldItem = state.getHeldItem();
             if (heldItem != null) {
                 ViewUtils.drawHeldItem(g, bpView, heldItem,
-                        state.getPointerX(), state.getPointerY(), hero.backpack());
+                        state.getPointerX(), state.getPointerY(), hero.backpack(), state);
             }
         });
     }
 
     private static void drawBackground(Graphics2D g, int w, int h) {
-        ViewUtils.drawBackground(g, BG_COLOR, w, h);
+        var background = App.getBackgrounds().image(backpackhero.model.RoomType.MERCHANT.ordinal());
+        ViewUtils.drawBackground(g, background, w, h);
     }
 
     private static void drawText(Graphics2D g, Hero hero, int w) {

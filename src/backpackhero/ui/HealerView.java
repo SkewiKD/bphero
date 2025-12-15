@@ -12,7 +12,6 @@ import com.github.forax.zen.PointerEvent;
 import backpackhero.model.Hero;
 
 public class HealerView {
-    private static final Color BG_COLOR = new Color(50, 100, 50);
     /** Gold cost per heal. */
     private static final int HEAL_COST = 5;
     /** HP restored per heal. */
@@ -105,8 +104,8 @@ public class HealerView {
     }
 
     private static void drawBackground(Graphics2D g, int w, int h) {
-        g.setColor(BG_COLOR);
-        g.fill(new Rectangle2D.Float(0, 0, w, h));
+        var background = App.getBackgrounds().image(backpackhero.model.RoomType.HEALER.ordinal());
+        ViewUtils.drawBackground(g, background, w, h);
     }
 
     private static void drawInfo(Graphics2D g, Hero hero, int w, int h) {

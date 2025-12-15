@@ -59,6 +59,16 @@ public final class Backpack {
   }
 
   /**
+   * Returns the top-left position of the given equipment in the backpack.
+   *
+   * @param equipment the equipment to find
+   * @return the Position of the equipment's top-left cell, or null if not found
+   */
+  public Position getPositionOf(Equipment equipment) {
+    return positions.get(equipment);
+  }
+
+  /**
    * Checks whether a cell is within the active (unlocked) zone.
    *
    * @param r row index
@@ -215,7 +225,6 @@ public final class Backpack {
           return existing;
         }
         default -> {
-          return null;
         }
       }
     }

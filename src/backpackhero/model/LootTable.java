@@ -51,7 +51,6 @@ public final class LootTable {
       new ShopItem(new Shield("Iron Shield", 8, 1), 3, 15),
       new ShopItem(new Armor("Iron Armor", 5), 2, 20),
       new ShopItem(new ManaStone(3), 2, 8),
-      new ShopItem(new HealthPotion("Large Potion", 25), 2, 12),
       new ShopItem(new Hatchet(4, 1), 3, 10));
 
   // ---------------------------------------------------------------------------
@@ -64,7 +63,7 @@ public final class LootTable {
       new LootEntry(new Armor("Leather Armor", 2), 2),
       new LootEntry(new Dart(3), 3),
       new LootEntry(new ManaStone(3), 2),
-      new LootEntry(new HealthPotion("Small Potion", 15), 3),
+      new LootEntry(new HealthPotion("Potion", 15), 3),
       new LootEntry(new Gold(10), 3));
 
   // ---------------------------------------------------------------------------
@@ -73,7 +72,7 @@ public final class LootTable {
   private static final List<LootEntry> COMBAT_ENTRIES = List.of(
       new LootEntry(new Gold(5), 5),
       new LootEntry(new Gold(10), 3),
-      new LootEntry(new HealthPotion("Small Potion", 5), 3),
+      new LootEntry(new HealthPotion("Potion", 5), 3),
       new LootEntry(new Dart(2), 2),
       new LootEntry(new Sword("Wooden Sword", 6, 1), 3),
       new LootEntry(new Shield("Wooden Shield", 8, 1), 3));

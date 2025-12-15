@@ -11,6 +11,7 @@ import com.github.forax.zen.PointerEvent;
 
 import backpackhero.model.Combat;
 import backpackhero.model.Hero;
+import backpackhero.model.RoomType;
 import backpackhero.model.enemy.Enemy;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Curse;
@@ -22,8 +23,7 @@ import backpackhero.model.item.HealthPotion;
  * Handles item usage, end-turn logic, and curse resolution flow.
  */
 public class CombatView {
-    private static final Color BG_COLOR = Color.GRAY;
-    private static final Color TEXT_COLOR = Color.BLACK;
+    private static final Color TEXT_COLOR = Color.WHITE;
 
     /**
      * Runs the main combat loop until the encounter ends.
@@ -60,8 +60,8 @@ public class CombatView {
             BackpackView bpView, Rectangle2D.Float btn,
             int w, int h) {
         context.renderFrame(g -> {
-            g.setColor(BG_COLOR);
-            g.fill(new Rectangle2D.Float(0, 0, w, h));
+            var background = App.getBackgrounds().image(RoomType.ENEMY.ordinal());
+            ViewUtils.drawBackground(g, background, w, h);
 
             drawHUD(g, combat, w, h);
             bpView.draw(g, combat.hero().backpack());

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Objects;
 
 import backpackhero.model.Backpack;
+import backpackhero.model.Position;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Curse;
 
@@ -35,6 +36,7 @@ public final class ViewUtils {
     /**
      * Attempts to place an item at screen coordinates.
      * If placement fails but coordinates are valid, adds to floating items.
+     * Uses grab offset from state to calculate actual top-left position.
      *
      * @param bpView        the backpack view
      * @param bp            backpack model
@@ -42,17 +44,22 @@ public final class ViewUtils {
      * @param x             screen x-coordinate
      * @param y             screen y-coordinate
      * @param floatingItems list to add displaced items
+     * @param state         item management state containing grab offset
      * @return {@code true} if the item was handled (placed or floated)
      */
     public static boolean tryDrop(BackpackView bpView, Backpack bp, Equipment item,
-            int x, int y, List<FloatingItem> floatingItems) {
+            int x, int y, List<FloatingItem> floatingItems, ItemManagementState state) {
         Objects.requireNonNull(bpView, "bpView");
         Objects.requireNonNull(bp, "bp");
         Objects.requireNonNull(item, "item");
         Objects.requireNonNull(floatingItems, "floatingItems");
+        Objects.requireNonNull(state, "state");
         try {
-            int row = bpView.rowFromY(y);
-            int col = bpView.columnFromX(x);
+            int cursorRow = bpView.rowFromY(y);
+            int cursorCol = bpView.columnFromX(x);
+            // Calculate top-left position based on grab offset
+            int row = cursorRow - state.getGrabOffsetRow();
+            int col = cursorCol - state.getGrabOffsetCol();
             if (bp.canPlaceEquipment(item, row, col)) {
                 bp.addEquipment(item, row, col);
                 return true;
@@ -209,6 +216,7 @@ public final class ViewUtils {
      * Draws a held item following the cursor with grid snapping.
      * When the pointer is inside the backpack area, the item snaps to grid cells
      * and is colored based on placement validity. Outside, it follows clicks.
+     * The grab offset determines which cell of the item follows the cursor.
      *
      * @param g        Graphics2D context
      * @param bpView   backpack view for coordinate conversion
@@ -216,36 +224,45 @@ public final class ViewUtils {
      * @param x        pointer x-coordinate
      * @param y        pointer y-coordinate
      * @param backpack backpack model for validity checking
+     * @param state    item management state containing grab offset
      */
     public static void drawHeldItem(Graphics2D g, BackpackView bpView, Equipment item,
-            int x, int y, Backpack backpack) {
+            int x, int y, Backpack backpack, ItemManagementState state) {
         Objects.requireNonNull(g, "g");
         Objects.requireNonNull(bpView, "bpView");
         Objects.requireNonNull(item, "item");
         Objects.requireNonNull(backpack, "backpack");
-        int row = -1;
-        int col = -1;
+        Objects.requireNonNull(state, "state");
+
+        int grabOffsetRow = state.getGrabOffsetRow();
+        int grabOffsetCol = state.getGrabOffsetCol();
+
+        int targetRow = -1;
+        int targetCol = -1;
         boolean valid = false;
 
         try {
-            row = bpView.rowFromY(y);
-            col = bpView.columnFromX(x);
-            if (isValidGridPos(backpack, row, col)) {
-                valid = backpack.canPlaceEquipment(item, row, col);
+            int cursorRow = bpView.rowFromY(y);
+            int cursorCol = bpView.columnFromX(x);
+            // Calculate top-left position based on grab offset
+            targetRow = cursorRow - grabOffsetRow;
+            targetCol = cursorCol - grabOffsetCol;
+            if (isValidGridPos(backpack, targetRow, targetCol)) {
+                valid = backpack.canPlaceEquipment(item, targetRow, targetCol);
             } else {
-                row = -1;
-                col = -1;
+                targetRow = -1;
+                targetCol = -1;
             }
         } catch (IllegalArgumentException e) {
             // outside backpack -> free preview
         }
 
-        int drawX = x;
-        int drawY = y;
+        int drawX = x - grabOffsetCol * bpView.cellSize();
+        int drawY = y - grabOffsetRow * bpView.cellSize();
         // Snap to grid if inside backpack
-        if (row != -1 && col != -1) {
-            drawX = bpView.xFromColumn(col);
-            drawY = bpView.yFromRow(row);
+        if (targetRow != -1 && targetCol != -1) {
+            drawX = bpView.xFromColumn(targetCol);
+            drawY = bpView.yFromRow(targetRow);
         }
 
         drawItemShape(g, bpView, item, drawX, drawY, valid);
@@ -253,7 +270,7 @@ public final class ViewUtils {
 
     /**
      * Attempts to pick up an item from the backpack at screen coordinates.
-     * If found, removes from backpack and sets as held item
+     * If found, removes from backpack and sets as held item with grab offset.
      * 
      * @param bpView   backpack view for coordinate conversion
      * @param backpack backpack model
@@ -268,10 +285,18 @@ public final class ViewUtils {
         Objects.requireNonNull(backpack, "backpack");
         Objects.requireNonNull(state, "state");
         try {
-            int row = bpView.rowFromY(y);
-            int col = bpView.columnFromX(x);
-            Equipment eq = backpack.equipmentAt(row, col);
+            int clickRow = bpView.rowFromY(y);
+            int clickCol = bpView.columnFromX(x);
+            Equipment eq = backpack.equipmentAt(clickRow, clickCol);
             if (eq != null) {
+                Position topLeft = backpack.getPositionOf(eq);
+                if (topLeft != null) {
+                    int grabOffsetRow = clickRow - topLeft.row();
+                    int grabOffsetCol = clickCol - topLeft.col();
+                    state.setGrabOffset(grabOffsetRow, grabOffsetCol);
+                } else {
+                    state.setGrabOffset(0, 0);
+                }
                 state.setHeldItemFromExternal(false);
                 backpack.removeEquipment(eq);
                 return eq;
@@ -297,11 +322,16 @@ public final class ViewUtils {
         Objects.requireNonNull(bpView, "bpView");
         Objects.requireNonNull(state, "state");
         try {
-            int row = bpView.rowFromY(y);
-            int col = bpView.columnFromX(x);
+            int clickRow = bpView.rowFromY(y);
+            int clickCol = bpView.columnFromX(x);
             for (int i = 0; i < state.getFloatingItems().size(); i++) {
                 FloatingItem fi = state.getFloatingItems().get(i);
-                if (fi.containsClick(row, col)) {
+                if (fi.containsClick(clickRow, clickCol)) {
+                    // Calculate grab offset based on click position relative to floating item's
+                    // position
+                    int grabOffsetRow = clickRow - fi.row();
+                    int grabOffsetCol = clickCol - fi.col();
+                    state.setGrabOffset(grabOffsetRow, grabOffsetCol);
                     state.setHeldItemFromExternal(false);
                     state.getFloatingItems().remove(i);
                     return fi.equipment();
@@ -316,6 +346,7 @@ public final class ViewUtils {
     /**
      * Rotates the currently held item by 90° clockwise.
      * Only rotates if the item allows rotation (curses cannot be rotated).
+     * Updates the grab offset so rotation appears centered on the grabbed cell.
      *
      * @param state item management state containing the held item
      */
@@ -323,7 +354,19 @@ public final class ViewUtils {
         Objects.requireNonNull(state, "state");
         var item = state.getHeldItem();
         if (item != null && item.item().canRotate()) {
+            // Get the current shape height before rotation
+            int oldHeight = item.getCurrentShape().height();
+            int oldGrabRow = state.getGrabOffsetRow();
+            int oldGrabCol = state.getGrabOffsetCol();
+
+            // Rotate the item
             state.setHeldItem(item.rotate());
+
+            // Transform grab offset for 90° clockwise rotation:
+            // (row, col) -> (col, height - 1 - row)
+            int newGrabRow = oldGrabCol;
+            int newGrabCol = oldHeight - 1 - oldGrabRow;
+            state.setGrabOffset(newGrabRow, newGrabCol);
         }
     }
 
@@ -348,7 +391,7 @@ public final class ViewUtils {
     }
 
     /**
-     * Draws a full-screen background with the specified color.
+     * Draws a solid color background filling the entire screen.
      *
      * @param g       Graphics2D context
      * @param bgColor background color
@@ -360,6 +403,20 @@ public final class ViewUtils {
         Objects.requireNonNull(bgColor, "bgColor");
         g.setColor(bgColor);
         g.fill(new Rectangle2D.Float(0, 0, width, height));
+    }
+
+    /**
+     * Draws an image background scaled to fill the entire screen.
+     *
+     * @param g      Graphics2D context
+     * @param image  background image to draw
+     * @param width  screen width
+     * @param height screen height
+     */
+    public static void drawBackground(Graphics2D g, java.awt.image.BufferedImage image, int width, int height) {
+        Objects.requireNonNull(g, "g");
+        Objects.requireNonNull(image, "image");
+        g.drawImage(image, 0, 0, width, height, null);
     }
 
     /**
