@@ -1,5 +1,7 @@
 package backpackhero.model.item;
 
+import backpackhero.model.Combat;
+import backpackhero.model.Hero;
 import backpackhero.model.Shape;
 
 /**
@@ -43,5 +45,15 @@ public record Hatchet(int damage, int damageWithArmor) implements Item {
   @Override
   public String getName() {
     return "Hatchet";
+  }
+
+  @Override
+  public boolean execute(Combat combat, Hero hero) {
+    var backpack = hero.backpack();
+    boolean armorEquipped = backpack != null &&
+        backpack.getEquipments().stream().anyMatch(eq -> eq.item() instanceof Armor);
+    int finalDamage = armorEquipped ? damageWithArmor : damage;
+    combat.heroDealDamage(finalDamage);
+    return true;
   }
 }

@@ -1,5 +1,7 @@
 package backpackhero.model.item;
 
+import backpackhero.model.Combat;
+import backpackhero.model.Hero;
 import backpackhero.model.Shape;
 
 /**
@@ -51,12 +53,9 @@ public record Sword(String name, int damage, int energyCost) implements Item {
         return name;
     }
 
-    /**
-     * Returns the damage value.
-     *
-     * @return base damage
-     */
-    public int damage() {
-        return damage;
+    @Override
+    public boolean execute(Combat combat, Hero hero) {
+        combat.heroDealDamage(damage);
+        return true;
     }
 }

@@ -1,5 +1,7 @@
 package backpackhero.model.item;
 
+import backpackhero.model.Combat;
+import backpackhero.model.Hero;
 import backpackhero.model.Shape;
 
 /**
@@ -44,6 +46,17 @@ public record HealthPotion(String name, int healAmount) implements Item {
     @Override
     public String getName() {
         return name;
+    }
+
+    @Override
+    public boolean shouldConsumeAfterUse() {
+        return true;
+    }
+
+    @Override
+    public boolean execute(Combat combat, Hero hero) {
+        hero.heal(healAmount);
+        return true;
     }
 
     /**

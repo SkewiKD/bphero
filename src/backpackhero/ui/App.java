@@ -53,7 +53,7 @@ public class App {
         hero.setBackpack(backpack);
 
         backpack.addEquipment(new Equipment(new Sword("Broken Sword", 300, 1), 0), 1, 2);
-        backpack.addEquipment(new Equipment(new Gold(30), 0), 3, 3);
+        backpack.addEquipment(new Equipment(new Gold(15), 0), 3, 3);
         backpack.applyPassivesTo(hero);
         return hero;
 

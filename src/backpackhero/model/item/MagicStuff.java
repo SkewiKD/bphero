@@ -1,5 +1,7 @@
 package backpackhero.model.item;
 
+import backpackhero.model.Combat;
+import backpackhero.model.Hero;
 import backpackhero.model.Shape;
 
 /**
@@ -52,5 +54,11 @@ public record MagicStuff(int att, int attBonus, int def, int defBonus, int heal,
     @Override
     public String getName() {
         return "Magic Staff";
+    }
+
+    @Override
+    public boolean execute(Combat combat, Hero hero) {
+        combat.heroDealDamage(att);
+        return true;
     }
 }

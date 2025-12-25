@@ -10,6 +10,7 @@ import com.github.forax.zen.PointerEvent;
 
 import backpackhero.model.Backpack;
 import backpackhero.model.Hero;
+import backpackhero.model.item.Curse;
 import backpackhero.model.item.Equipment;
 
 /**
@@ -49,6 +50,113 @@ public final class InventoryView {
         Result result = inventoryLoop(context, hero, layout, state);
         backpack.applyPassivesTo(hero);
         return result;
+    }
+
+    /**
+     * Opens the inventory in curse removal mode.
+     * Clicking on a curse removes it and deducts gold.
+     * Player can remove multiple curses if they have enough gold.
+     *
+     * @param context   Zen5 application context
+     * @param hero      the hero whose backpack to display
+     * @param curseCost gold cost per curse removal
+     */
+    public static void openCurseRemovalMode(ApplicationContext context, Hero hero, int curseCost) {
+        Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(hero, "hero");
+        var layout = createLayout(context, hero);
+        curseRemovalLoop(context, hero, layout, curseCost);
+    }
+
+    private static void curseRemovalLoop(ApplicationContext context, Hero hero,
+            Layout layout, int curseCost) {
+        while (true) {
+            renderCurseRemoval(context, hero, layout, curseCost);
+
+            var event = context.pollOrWaitEvent(10);
+
+            switch (event) {
+                case null -> {
+                }
+                case PointerEvent pe -> {
+                    if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
+                        if (handleCurseRemovalClick(hero, layout, pe, curseCost)) {
+                            return;
+                        }
+                    }
+                }
+                case KeyboardEvent ke -> {
+                    if (ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
+                        if (ke.key() == KeyboardEvent.Key.I || ke.key() == KeyboardEvent.Key.Q) {
+                            return;
+                        }
+                    }
+                }
+                default -> {
+                }
+            }
+        }
+    }
+
+    private static void renderCurseRemoval(ApplicationContext context, Hero hero,
+            Layout layout, int curseCost) {
+        BackpackView bpView = layout.backpackView();
+        int width = layout.screenWidth();
+        int height = layout.screenHeight();
+        int titleY = layout.titleY();
+
+        context.renderFrame(g -> {
+            var bg = App.getBackgrounds().image(backpackhero.model.RoomType.HEALER.ordinal());
+            ViewUtils.drawBackground(g, bg, width, height);
+            g.setColor(Color.WHITE);
+            String title = "CURSE REMOVAL - Click a curse to remove it (" + curseCost + " Gold each)";
+            int titleW = g.getFontMetrics().stringWidth(title);
+            g.drawString(title, (width - titleW) / 2, titleY);
+
+            String goldInfo = "Your Gold: " + hero.backpack().getGoldAmount();
+            int goldW = g.getFontMetrics().stringWidth(goldInfo);
+            g.drawString(goldInfo, (width - goldW) / 2, titleY + 20);
+
+            bpView.draw(g, hero.backpack());
+
+            ViewUtils.drawButton(g, ViewUtils.getLeaveButton(width, height), "Close (I)");
+        });
+    }
+
+    private static boolean handleCurseRemovalClick(Hero hero, Layout layout,
+            PointerEvent pe, int curseCost) {
+        int x = pe.location().x();
+        int y = pe.location().y();
+        int width = layout.screenWidth();
+        int height = layout.screenHeight();
+
+        if (ViewUtils.getLeaveButton(width, height).contains(x, y)) {
+            return true;
+        }
+        BackpackView bpView = layout.backpackView();
+        Backpack backpack = hero.backpack();
+        if (x >= bpView.xOrigin() && x < bpView.xOrigin() + bpView.width()
+                && y >= bpView.yOrigin() && y < bpView.yOrigin() + bpView.height()) {
+            try {
+                int col = bpView.columnFromX(x);
+                int row = bpView.rowFromY(y);
+                Equipment eq = backpack.equipmentAt(row, col);
+
+                if (eq != null) {
+                    switch (eq.item()) {
+                        case Curse _ -> {
+                            if (backpack.payGold(curseCost)) {
+                                backpack.removeEquipment(eq);
+                            }
+                        }
+                        default -> {
+                        }
+                    }
+                }
+            } catch (IllegalArgumentException e) {
+            }
+        }
+        return false;
     }
 
     private static Layout createLayout(ApplicationContext context, Hero hero) {

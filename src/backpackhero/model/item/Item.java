@@ -64,6 +64,26 @@ public sealed interface Item
   }
 
   /**
+   * Indicates whether the item should be removed from the backpack after being
+   * used successfully.
+   *
+   * @return {@code true} for consumables (potions), {@code false} by default
+   */
+  default boolean shouldConsumeAfterUse() {
+    return false;
+  }
+
+  /**
+   * Executes the item's effect during combat.
+   * Checks resource costs, pays them, and applies damage or block.
+   *
+   * @param combat the current combat context (must not be null)
+   * @param hero   the hero using the item (must not be null)
+   * @return {@code true} if the item had an effect
+   */
+  boolean execute(Combat combat, Hero hero);
+
+  /**
    * Executes the item's effect during combat.
    * Checks resource costs, pays them, and applies damage or block.
    *
@@ -77,28 +97,6 @@ public sealed interface Item
 
     if (!isUsable())
       return false;
-
-    int damage = 0;
-    int block = 0;
-    switch (this) {
-      case Sword s -> damage = s.damage();
-      case Shield sh -> block = sh.defense();
-      case Dart d -> damage = d.damage();
-      case MagicStuff ms -> damage = ms.att();
-      case Hatchet h -> {
-        var backpack = hero.backpack();
-        boolean armorEquipped = backpack != null &&
-            backpack.getEquipments().stream().anyMatch(eq -> eq.item() instanceof Armor);
-        damage = armorEquipped ? h.damageWithArmor() : h.damage();
-      }
-      case HealthPotion hp -> {
-        hero.heal(hp.healAmount());
-        return true; // consumed
-      }
-      case ManaStone _,Armor _,Gold _,Curse _ -> {
-        return false;
-      }
-    }
 
     int eCost = getEnergyCost();
     int mCost = getManaCost();
@@ -121,11 +119,6 @@ public sealed interface Item
       return false;
 
     // application
-    if (damage > 0)
-      combat.heroDealDamage(damage); // awards xp if kill
-    if (block > 0)
-      hero.addProtection(block);
-
-    return (damage > 0) || (block > 0);
+    return execute(combat, hero);
   }
 }

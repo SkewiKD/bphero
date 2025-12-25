@@ -1,5 +1,7 @@
 package backpackhero.model.item;
 
+import backpackhero.model.Combat;
+import backpackhero.model.Hero;
 import backpackhero.model.Shape;
 
 /**
@@ -43,5 +45,11 @@ public record Dart(int damage) implements Item {
     @Override
     public String getName() {
         return "Dart";
+    }
+
+    @Override
+    public boolean execute(Combat combat, Hero hero) {
+        combat.heroDealDamage(damage);
+        return true;
     }
 }

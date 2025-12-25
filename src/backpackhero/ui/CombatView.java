@@ -15,7 +15,6 @@ import backpackhero.model.RoomType;
 import backpackhero.model.enemy.Enemy;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Curse;
-import backpackhero.model.item.HealthPotion;
 
 /**
  * Manages the combat screen UI, including backpack display, HUD, and input
@@ -104,7 +103,7 @@ public class CombatView {
     }
 
     private static void drawTelegraph(Graphics2D g, Enemy enemy, int x, int y) {
-        g.setColor(Color.BLACK);
+        g.setColor(Color.WHITE);
         g.drawString("Next Action:", x, y);
         y += 20;
         if (enemy.getPlannedAction() != null) {
@@ -178,13 +177,8 @@ public class CombatView {
                 int row = bpView.rowFromY(y);
                 Equipment eq = combat.hero().backpack().equipmentAt(row, col);
                 if (eq != null) {
-                    eq.item().use(combat, combat.hero());
-                    // Si c'est une potion, la retirer après utilisation
-                    switch (eq.item()) {
-                        case HealthPotion _ ->
-                            combat.hero().backpack().removeEquipment(eq);
-                        default -> {
-                        }
+                    if (eq.item().use(combat, combat.hero()) && eq.item().shouldConsumeAfterUse()) {
+                        combat.hero().backpack().removeEquipment(eq);
                     }
                 }
             }
@@ -294,7 +288,7 @@ public class CombatView {
     private static void drawAcceptButton(Graphics2D g, Rectangle2D.Float btn) {
         g.setColor(Color.GREEN.darker());
         g.fill(btn);
-        g.setColor(Color.BLACK);
+        g.setColor(Color.WHITE);
         g.draw(btn);
         g.setColor(Color.WHITE);
         ViewUtils.drawCenteredString(g, "Accept (Place)",
@@ -304,7 +298,7 @@ public class CombatView {
     private static void drawRefuseButton(Graphics2D g, Rectangle2D.Float btn) {
         g.setColor(Color.RED.darker());
         g.fill(btn);
-        g.setColor(Color.BLACK);
+        g.setColor(Color.WHITE);
         g.draw(btn);
         g.setColor(Color.WHITE);
         ViewUtils.drawCenteredString(g, "Refuse (Damage)",

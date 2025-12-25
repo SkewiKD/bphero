@@ -1,5 +1,7 @@
 package backpackhero.model.item;
 
+import backpackhero.model.Combat;
+import backpackhero.model.Hero;
 import backpackhero.model.Shape;
 
 /**
@@ -48,6 +50,11 @@ public final class Gold implements Item {
     @Override
     public String getName() {
         return "Gold";
+    }
+
+    @Override
+    public boolean execute(Combat combat, Hero hero) {
+        return false;
     }
 
     /**

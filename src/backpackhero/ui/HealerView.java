@@ -16,6 +16,8 @@ public class HealerView {
     private static final int HEAL_COST = 5;
     /** HP restored per heal. */
     private static final int HEAL_AMOUNT = 10;
+    /** Gold cost to remove a curse. */
+    private static final int CURSE_COST = 15;
 
     /**
      * Runs the healer room interaction loop.
@@ -44,8 +46,12 @@ public class HealerView {
         return new Rectangle2D.Float(width / 2f - 100, height / 2f + 30, 200, 40);
     }
 
+    private static Rectangle2D.Float getCurseButton(int width, int height) {
+        return new Rectangle2D.Float(width / 2f - 100, height / 2f + 80, 200, 40);
+    }
+
     private static Rectangle2D.Float getLeaveButton(int width, int height) {
-        return new Rectangle2D.Float(width / 2f - 50, height / 2f + 80, 100, 40);
+        return new Rectangle2D.Float(width / 2f - 50, height / 2f + 130, 100, 40);
     }
 
     private static Result handleInput(ApplicationContext context, Hero hero, int width, int height) {
@@ -64,7 +70,7 @@ public class HealerView {
                 return null;
             }
             case PointerEvent pe -> {
-                return handlePointer(hero, width, height, pe);
+                return handlePointer(context, hero, width, height, pe);
             }
             default -> {
                 return null;
@@ -72,7 +78,7 @@ public class HealerView {
         }
     }
 
-    private static Result handlePointer(Hero hero, int width, int height, PointerEvent pe) {
+    private static Result handlePointer(ApplicationContext context, Hero hero, int width, int height, PointerEvent pe) {
         if (pe.action() != PointerEvent.Action.POINTER_DOWN) {
             return null;
         }
@@ -84,6 +90,11 @@ public class HealerView {
         }
         if (getHealButton(width, height).contains(x, y)) {
             tryHeal(hero);
+        }
+        if (getCurseButton(width, height).contains(x, y)) {
+            if (hero.backpack().getGoldAmount() >= CURSE_COST) {
+                InventoryView.openCurseRemovalMode(context, hero, CURSE_COST);
+            }
         }
         return null;
     }
@@ -99,6 +110,7 @@ public class HealerView {
             drawBackground(g, w, h);
             drawInfo(g, hero, w, h);
             drawHealOption(g, hero, w, h);
+            drawCurseOption(g, hero, w, h);
             drawLeaveButton(g, w, h);
         });
     }
@@ -142,6 +154,23 @@ public class HealerView {
         } else {
             fill = Color.RED.darker();
             text = "Not enough gold (" + HEAL_COST + ")";
+        }
+
+        drawButton(g, btn, fill, text);
+    }
+
+    private static void drawCurseOption(Graphics2D g, Hero hero, int w, int h) {
+        var btn = getCurseButton(w, h);
+
+        Color fill;
+        String text;
+
+        if (hero.backpack().getGoldAmount() >= CURSE_COST) {
+            fill = Color.MAGENTA;
+            text = "Remove Curse (" + CURSE_COST + " Gold)";
+        } else {
+            fill = Color.RED.darker();
+            text = "Not enough gold (" + CURSE_COST + ")";
         }
 
         drawButton(g, btn, fill, text);
