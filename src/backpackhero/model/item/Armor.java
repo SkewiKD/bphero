@@ -50,6 +50,11 @@ public record Armor(String name, int defense) implements Item {
     }
 
     @Override
+    public String getShortStats() {
+        return "+" + defense + " def";
+    }
+
+    @Override
     public boolean execute(Combat combat, Hero hero) {
         return false;
     }

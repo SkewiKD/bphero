@@ -7,15 +7,18 @@ import backpackhero.model.Shape;
 /**
  * Ranged weapon for quick strikes.
  * Shape: 1×2 vertical.
- * Energy Cost: 1.
  *
- * @param damage damage dealt (must be positive)
+ * @param damage     damage dealt (must be positive)
+ * @param energyCost energy required (must be non-negative)
  */
-public record Dart(int damage) implements Item {
+public record Dart(int damage, int energyCost) implements Item {
 
     public Dart {
         if (damage <= 0) {
             throw new IllegalArgumentException("Damage must be positive");
+        }
+        if (energyCost < 0) {
+            throw new IllegalArgumentException("Energy cost cannot be negative");
         }
     }
 
@@ -34,7 +37,7 @@ public record Dart(int damage) implements Item {
 
     @Override
     public int getEnergyCost() {
-        return 1;
+        return energyCost;
     }
 
     @Override
@@ -45,6 +48,11 @@ public record Dart(int damage) implements Item {
     @Override
     public String getName() {
         return "Dart";
+    }
+
+    @Override
+    public String getShortStats() {
+        return damage + " dmg, " + energyCost + " Energy";
     }
 
     @Override

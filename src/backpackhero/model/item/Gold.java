@@ -53,6 +53,11 @@ public final class Gold implements Item {
     }
 
     @Override
+    public String getShortStats() {
+        return amount + " gold";
+    }
+
+    @Override
     public boolean execute(Combat combat, Hero hero) {
         return false;
     }

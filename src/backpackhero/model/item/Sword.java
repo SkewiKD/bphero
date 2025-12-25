@@ -54,6 +54,11 @@ public record Sword(String name, int damage, int energyCost) implements Item {
     }
 
     @Override
+    public String getShortStats() {
+        return damage + " dmg, " + energyCost + " Energy";
+    }
+
+    @Override
     public boolean execute(Combat combat, Hero hero) {
         combat.heroDealDamage(damage);
         return true;

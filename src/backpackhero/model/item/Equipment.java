@@ -53,7 +53,7 @@ public final class Equipment {
    * @return rotated Shape
    */
   public Shape getCurrentShape() {
-    Shape shape = item.getShape();
+    var shape = item.getShape();
     for (int i = 0; i < rotation; i++) {
       shape = shape.rotated();
     }

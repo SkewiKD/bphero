@@ -67,7 +67,7 @@ public final class Enemy {
         throw new IllegalArgumentException("weight for " + action + " < 0");
     });
 
-    int totalWeight = actionWeights.values().stream()
+    var totalWeight = actionWeights.values().stream()
         .mapToInt(Integer::intValue)
         .filter(w -> w > 0)
         .sum();
@@ -169,12 +169,12 @@ public final class Enemy {
    * Randomly selects the next action based on weights.
    */
   public void planNextAction() {
-    int total = actionWeights.values().stream().mapToInt(Integer::intValue).sum();
+    var total = actionWeights.values().stream().mapToInt(Integer::intValue).sum();
     if (total <= 0)
       throw new IllegalStateException("sum(weights) <= 0");
 
-    int r = Randoms.nextInt(total);
-    int acc = 0;
+    var r = Randoms.nextInt(total);
+    var acc = 0;
     for (var entry : actionWeights.entrySet()) {
       acc += entry.getValue();
       if (r < acc) {
@@ -219,7 +219,7 @@ public final class Enemy {
       throw new IllegalArgumentException("dmg < 0");
     if (dmg == 0)
       return;
-    int overflow = Math.max(0, dmg - protection);
+    var overflow = Math.max(0, dmg - protection);
     protection = Math.max(0, protection - dmg);
     currentHp = Math.max(0, currentHp - overflow);
   }

@@ -30,12 +30,12 @@ public class HealerView {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(hero, "hero");
         var screenInfo = context.getScreenInfo();
-        int width = screenInfo.width();
-        int height = screenInfo.height();
+        var width = screenInfo.width();
+        var height = screenInfo.height();
 
         while (true) {
             renderHealer(context, hero, width, height);
-            Result res = handleInput(context, hero, width, height);
+            var res = handleInput(context, hero, width, height);
             if (res != null) {
                 return res;
             }
@@ -82,8 +82,8 @@ public class HealerView {
         if (pe.action() != PointerEvent.Action.POINTER_DOWN) {
             return null;
         }
-        int x = pe.location().x();
-        int y = pe.location().y();
+        var x = pe.location().x();
+        var y = pe.location().y();
 
         if (getLeaveButton(width, height).contains(x, y)) {
             return Result.CONTINUE;

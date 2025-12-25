@@ -54,6 +54,11 @@ public record HealthPotion(String name, int healAmount) implements Item {
     }
 
     @Override
+    public String getShortStats() {
+        return "+" + healAmount + " HP";
+    }
+
+    @Override
     public boolean execute(Combat combat, Hero hero) {
         hero.heal(healAmount);
         return true;

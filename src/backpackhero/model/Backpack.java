@@ -36,10 +36,10 @@ public final class Backpack {
    * Initializes the backpack with a 3x3 active zone centered in the grid.
    */
   public Backpack() {
-    int startRow = (MAX_ROWS - INITIAL_ROWS) / 2; // = 1
-    int startCol = (MAX_COLS - INITIAL_COLS) / 2; // = 2
-    for (int r = startRow; r < startRow + INITIAL_ROWS; r++) {
-      for (int c = startCol; c < startCol + INITIAL_COLS; c++) {
+    var startRow = (MAX_ROWS - INITIAL_ROWS) / 2; // = 1
+    var startCol = (MAX_COLS - INITIAL_COLS) / 2; // = 2
+    for (var r = startRow; r < startRow + INITIAL_ROWS; r++) {
+      for (var c = startCol; c < startCol + INITIAL_COLS; c++) {
         activeCells[r][c] = true;
       }
     }
@@ -153,7 +153,7 @@ public final class Backpack {
       }
     }
 
-    Position pos = new Position(row, col);
+    var pos = new Position(row, col);
     if (!canPlaceEquipment(equipment, row, col))
       return false;
     placeEquipment(equipment, pos);
@@ -197,7 +197,7 @@ public final class Backpack {
 
     switch (goldEq.item()) {
       case Gold existingGold -> {
-        int total = existingGold.getAmount() + amount;
+        var total = existingGold.getAmount() + amount;
         replaceGoldStack(goldEq, total);
         return true;
       }
@@ -208,7 +208,7 @@ public final class Backpack {
   }
 
   private void replaceGoldStack(Equipment existingEq, int newAmount) {
-    Position pos = positions.get(existingEq);
+    var pos = positions.get(existingEq);
     removeEquipment(existingEq);
 
     var newGold = new Gold(newAmount);
@@ -242,11 +242,11 @@ public final class Backpack {
    */
   public boolean canPlaceEquipment(Equipment equipment, int row, int col) {
     Objects.requireNonNull(equipment, "equipment");
-    Shape shape = equipment.getCurrentShape();
+    var shape = equipment.getCurrentShape();
 
     for (Position pos : shape.getOccupiedPositions()) {
-      int r = row + pos.row();
-      int c = col + pos.col();
+      var r = row + pos.row();
+      var c = col + pos.col();
       if (!isActiveCell(r, c))
         return false;
       if (grid[r][c] != null)
@@ -256,12 +256,12 @@ public final class Backpack {
   }
 
   private void placeEquipment(Equipment equipment, Position topLeft) {
-    Shape shape = equipment.getCurrentShape();
-    int baseR = topLeft.row();
-    int baseC = topLeft.col();
+    var shape = equipment.getCurrentShape();
+    var baseR = topLeft.row();
+    var baseC = topLeft.col();
     for (Position pos : shape.getOccupiedPositions()) {
-      int r = baseR + pos.row();
-      int c = baseC + pos.col();
+      var r = baseR + pos.row();
+      var c = baseC + pos.col();
       grid[r][c] = equipment;
     }
   }
@@ -306,14 +306,14 @@ public final class Backpack {
   public void applyPassivesTo(Hero hero) {
     Objects.requireNonNull(hero, "hero");
 
-    int maxMana = positions.keySet().stream()
+    var maxMana = positions.keySet().stream()
         .map(Equipment::item)
         .filter(it -> it instanceof ManaStone)
         .mapToInt(it -> ((ManaStone) it).manaProvided())
         .sum();
     hero.setMaxMana(maxMana);
 
-    int baseProtection = positions.keySet().stream()
+    var baseProtection = positions.keySet().stream()
         .map(Equipment::item)
         .filter(it -> it instanceof Armor)
         .mapToInt(it -> ((Armor) it).defense())
@@ -341,8 +341,8 @@ public final class Backpack {
   private boolean fitsInsideActive(Equipment equipment, int baseR, int baseC) {
     var shape = equipment.getCurrentShape();
     for (var pos : shape.getOccupiedPositions()) {
-      int r = baseR + pos.row();
-      int c = baseC + pos.col();
+      var r = baseR + pos.row();
+      var c = baseC + pos.col();
       if (!isActiveCell(r, c))
         return false;
     }
@@ -357,13 +357,13 @@ public final class Backpack {
       return false;
     }
 
-    Shape shape = equipment.getCurrentShape();
-    List<Equipment> toRemove = new ArrayList<>();
+    var shape = equipment.getCurrentShape();
+    var toRemove = new ArrayList<Equipment>();
     for (Position pos : shape.getOccupiedPositions()) {
-      int r = row + pos.row();
-      int c = col + pos.col();
+      var r = row + pos.row();
+      var c = col + pos.col();
       if (grid[r][c] != null) {
-        Equipment existing = grid[r][c];
+        var existing = grid[r][c];
         if (existing.item() instanceof Curse) {
           return false;
         }
@@ -377,7 +377,7 @@ public final class Backpack {
       removeEquipment(eq);
     }
 
-    Position pos = new Position(row, col);
+    var pos = new Position(row, col);
     placeEquipment(equipment, pos);
     positions.put(equipment, pos);
     return true;
@@ -405,13 +405,13 @@ public final class Backpack {
   public boolean payGold(int amount) {
     if (amount <= 0)
       return true;
-    int current = getGoldAmount();
+    var current = getGoldAmount();
     if (current < amount)
       return false;
 
     Equipment goldEq = findGoldEquipment();
     if (goldEq != null && goldEq.item() instanceof Gold) {
-      int newAmount = current - amount;
+      var newAmount = current - amount;
       if (newAmount == 0) {
         removeEquipment(goldEq);
       } else {

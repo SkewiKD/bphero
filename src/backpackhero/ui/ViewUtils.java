@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Objects;
 
 import backpackhero.model.Backpack;
-import backpackhero.model.Position;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Curse;
 
@@ -55,11 +54,11 @@ public final class ViewUtils {
         Objects.requireNonNull(floatingItems, "floatingItems");
         Objects.requireNonNull(state, "state");
         try {
-            int cursorRow = bpView.rowFromY(y);
-            int cursorCol = bpView.columnFromX(x);
+            var cursorRow = bpView.rowFromY(y);
+            var cursorCol = bpView.columnFromX(x);
             // Calculate top-left position based on grab offset
-            int row = cursorRow - state.getGrabOffsetRow();
-            int col = cursorCol - state.getGrabOffsetCol();
+            var row = cursorRow - state.getGrabOffsetRow();
+            var col = cursorCol - state.getGrabOffsetCol();
             if (bp.canPlaceEquipment(item, row, col)) {
                 bp.addEquipment(item, row, col);
                 return true;
@@ -83,7 +82,7 @@ public final class ViewUtils {
         Objects.requireNonNull(bp, "bp");
         Objects.requireNonNull(items, "items");
         for (int i = items.size() - 1; i >= 0; i--) {
-            FloatingItem fi = items.get(i);
+            var fi = items.get(i);
             if (bp.canPlaceEquipment(fi.equipment(), fi.row(), fi.col())) {
                 bp.addEquipment(fi.equipment(), fi.row(), fi.col());
                 items.remove(i);
@@ -106,7 +105,7 @@ public final class ViewUtils {
         g.fill(btn);
         g.setColor(Color.BLACK);
         g.draw(btn);
-        int textW = g.getFontMetrics().stringWidth(text);
+        var textW = g.getFontMetrics().stringWidth(text);
         g.drawString(text, btn.x + (btn.width - textW) / 2, btn.y + 25);
     }
 
@@ -143,7 +142,7 @@ public final class ViewUtils {
     public static void drawCenteredString(Graphics2D g, String text, int x, int y) {
         Objects.requireNonNull(g, "g");
         Objects.requireNonNull(text, "text");
-        int width = g.getFontMetrics().stringWidth(text);
+        var width = g.getFontMetrics().stringWidth(text);
         g.drawString(text, x - width / 2, y);
     }
 
@@ -163,11 +162,11 @@ public final class ViewUtils {
         Objects.requireNonNull(bpView, "bpView");
         Objects.requireNonNull(item, "item");
         var occupied = item.getCurrentShape().getOccupiedPositions();
-        int cellSize = bpView.cellSize();
+        var cellSize = bpView.cellSize();
         Color baseColor = valid ? BackpackView.colorFor(item.item()) : new Color(255, 0, 0, 150);
         for (var rel : occupied) {
-            int cellX = x + rel.col() * cellSize;
-            int cellY = y + rel.row() * cellSize;
+            var cellX = x + rel.col() * cellSize;
+            var cellY = y + rel.row() * cellSize;
             g.setColor(baseColor);
             g.fillRect(cellX, cellY, cellSize, cellSize);
             g.setColor(Color.WHITE);
@@ -186,8 +185,8 @@ public final class ViewUtils {
         Objects.requireNonNull(g, "g");
         Objects.requireNonNull(bpView, "bpView");
         Objects.requireNonNull(fi, "fi");
-        int drawX = bpView.xFromColumn(fi.col());
-        int drawY = bpView.yFromRow(fi.row());
+        var drawX = bpView.xFromColumn(fi.col());
+        var drawY = bpView.yFromRow(fi.row());
         drawItemShape(g, bpView, fi.equipment(), drawX, drawY, false);
     }
 
@@ -204,11 +203,11 @@ public final class ViewUtils {
     public static BackpackView createCenteredBackpackView(int width, int height, Backpack bp, double scale,
             int bottomMargin) {
         Objects.requireNonNull(bp, "bp");
-        int bpHeight = (int) (Math.min(width, height) * scale);
+        var bpHeight = (int) (Math.min(width, height) * scale);
         var tempView = BackpackView.initBackpackGraphics(0, 0, bpHeight, bp);
-        int bpWidth = tempView.width();
-        int bpX = (width - bpWidth) / 2;
-        int bpY = height - bpHeight - bottomMargin;
+        var bpWidth = tempView.width();
+        var bpX = (width - bpWidth) / 2;
+        var bpY = height - bpHeight - bottomMargin;
         return BackpackView.initBackpackGraphics(bpX, bpY, bpHeight, bp);
     }
 
@@ -234,16 +233,16 @@ public final class ViewUtils {
         Objects.requireNonNull(backpack, "backpack");
         Objects.requireNonNull(state, "state");
 
-        int grabOffsetRow = state.getGrabOffsetRow();
-        int grabOffsetCol = state.getGrabOffsetCol();
+        var grabOffsetRow = state.getGrabOffsetRow();
+        var grabOffsetCol = state.getGrabOffsetCol();
 
-        int targetRow = -1;
-        int targetCol = -1;
-        boolean valid = false;
+        var targetRow = -1;
+        var targetCol = -1;
+        var valid = false;
 
         try {
-            int cursorRow = bpView.rowFromY(y);
-            int cursorCol = bpView.columnFromX(x);
+            var cursorRow = bpView.rowFromY(y);
+            var cursorCol = bpView.columnFromX(x);
             // Calculate top-left position based on grab offset
             targetRow = cursorRow - grabOffsetRow;
             targetCol = cursorCol - grabOffsetCol;
@@ -257,8 +256,8 @@ public final class ViewUtils {
             // outside backpack -> free preview
         }
 
-        int drawX = x - grabOffsetCol * bpView.cellSize();
-        int drawY = y - grabOffsetRow * bpView.cellSize();
+        var drawX = x - grabOffsetCol * bpView.cellSize();
+        var drawY = y - grabOffsetRow * bpView.cellSize();
         // Snap to grid if inside backpack
         if (targetRow != -1 && targetCol != -1) {
             drawX = bpView.xFromColumn(targetCol);
@@ -285,14 +284,14 @@ public final class ViewUtils {
         Objects.requireNonNull(backpack, "backpack");
         Objects.requireNonNull(state, "state");
         try {
-            int clickRow = bpView.rowFromY(y);
-            int clickCol = bpView.columnFromX(x);
-            Equipment eq = backpack.equipmentAt(clickRow, clickCol);
+            var clickRow = bpView.rowFromY(y);
+            var clickCol = bpView.columnFromX(x);
+            var eq = backpack.equipmentAt(clickRow, clickCol);
             if (eq != null) {
-                Position topLeft = backpack.getPositionOf(eq);
+                var topLeft = backpack.getPositionOf(eq);
                 if (topLeft != null) {
-                    int grabOffsetRow = clickRow - topLeft.row();
-                    int grabOffsetCol = clickCol - topLeft.col();
+                    var grabOffsetRow = clickRow - topLeft.row();
+                    var grabOffsetCol = clickCol - topLeft.col();
                     state.setGrabOffset(grabOffsetRow, grabOffsetCol);
                 } else {
                     state.setGrabOffset(0, 0);
@@ -322,15 +321,15 @@ public final class ViewUtils {
         Objects.requireNonNull(bpView, "bpView");
         Objects.requireNonNull(state, "state");
         try {
-            int clickRow = bpView.rowFromY(y);
-            int clickCol = bpView.columnFromX(x);
-            for (int i = 0; i < state.getFloatingItems().size(); i++) {
-                FloatingItem fi = state.getFloatingItems().get(i);
+            var clickRow = bpView.rowFromY(y);
+            var clickCol = bpView.columnFromX(x);
+            for (var i = 0; i < state.getFloatingItems().size(); i++) {
+                var fi = state.getFloatingItems().get(i);
                 if (fi.containsClick(clickRow, clickCol)) {
                     // Calculate grab offset based on click position relative to floating item's
                     // position
-                    int grabOffsetRow = clickRow - fi.row();
-                    int grabOffsetCol = clickCol - fi.col();
+                    var grabOffsetRow = clickRow - fi.row();
+                    var grabOffsetCol = clickCol - fi.col();
                     state.setGrabOffset(grabOffsetRow, grabOffsetCol);
                     state.setHeldItemFromExternal(false);
                     state.getFloatingItems().remove(i);
@@ -355,17 +354,17 @@ public final class ViewUtils {
         var item = state.getHeldItem();
         if (item != null && item.item().canRotate()) {
             // Get the current shape height before rotation
-            int oldHeight = item.getCurrentShape().height();
-            int oldGrabRow = state.getGrabOffsetRow();
-            int oldGrabCol = state.getGrabOffsetCol();
+            var oldHeight = item.getCurrentShape().height();
+            var oldGrabRow = state.getGrabOffsetRow();
+            var oldGrabCol = state.getGrabOffsetCol();
 
             // Rotate the item
             state.setHeldItem(item.rotate());
 
             // Transform grab offset for 90° clockwise rotation:
             // (row, col) -> (col, height - 1 - row)
-            int newGrabRow = oldGrabCol;
-            int newGrabCol = oldHeight - 1 - oldGrabRow;
+            var newGrabRow = oldGrabCol;
+            var newGrabCol = oldHeight - 1 - oldGrabRow;
             state.setGrabOffset(newGrabRow, newGrabCol);
         }
     }
@@ -435,8 +434,8 @@ public final class ViewUtils {
         var shape = eq.getCurrentShape();
         g.setColor(BackpackView.colorFor(eq.item()));
         for (var pos : shape.getOccupiedPositions()) {
-            int cellX = x + pos.col() * cellSize;
-            int cellY = y + pos.row() * cellSize;
+            var cellX = x + pos.col() * cellSize;
+            var cellY = y + pos.row() * cellSize;
             g.fillRect(cellX, cellY, cellSize, cellSize);
             g.setColor(Color.WHITE);
             g.drawRect(cellX, cellY, cellSize, cellSize);

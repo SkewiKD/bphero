@@ -7,23 +7,16 @@ import backpackhero.model.Shape;
 /**
  * Magical weapon consuming mana instead of energy.
  * Shape: L-shaped (2×2 with one corner empty).
- * Mana Cost: 2.
  *
  * @param att      attack damage
- * @param attBonus bonus attack
- * @param def      defense value
- * @param defBonus bonus defense
- * @param heal     healing amount
- * @param hpBonus  bonus HP
+ * @param manaCost mana required to use
  */
-public record MagicStuff(int att, int attBonus, int def, int defBonus, int heal, int hpBonus) implements Item {
+public record MagicStuff(int att, int manaCost) implements Item {
     public MagicStuff {
         if (att < 0)
             throw new IllegalArgumentException("att < 0");
-        if (def < 0)
-            throw new IllegalArgumentException("def < 0");
-        if (heal < 0)
-            throw new IllegalArgumentException("heal < 0");
+        if (manaCost < 0)
+            throw new IllegalArgumentException("manaCost < 0");
     }
 
     @Override
@@ -33,7 +26,6 @@ public record MagicStuff(int att, int attBonus, int def, int defBonus, int heal,
 
     @Override
     public Shape getShape() {
-        // returns the shape of the magic staff
         return new Shape(2, 2, new boolean[][] {
                 { true, false },
                 { true, true }
@@ -47,13 +39,17 @@ public record MagicStuff(int att, int attBonus, int def, int defBonus, int heal,
 
     @Override
     public int getManaCost() {
-        // returns the mana cost
-        return 2;
+        return manaCost;
     }
 
     @Override
     public String getName() {
         return "Magic Staff";
+    }
+
+    @Override
+    public String getShortStats() {
+        return att + " dmg, " + manaCost + " Mana";
     }
 
     @Override

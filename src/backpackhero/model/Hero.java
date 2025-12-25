@@ -112,7 +112,7 @@ public final class Hero {
     checkPositive(dmg, "dmg");
     if (dmg == 0)
       return;
-    int overflow = Math.max(0, dmg - protection);
+    var overflow = Math.max(0, dmg - protection);
     protection = Math.max(0, protection - dmg);
     hp = Math.max(0, hp - overflow);
   }
@@ -230,7 +230,7 @@ public final class Hero {
    * Refuses a curse, dealing damage based on the number of refusals.
    */
   public void refuseCurse() {
-    int dmg = incrementCurseRefusals();
+    var dmg = incrementCurseRefusals();
     takeDamage(dmg);
   }
 

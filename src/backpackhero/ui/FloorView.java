@@ -51,15 +51,15 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     public static FloorView initFloorGraphics(int xOrigin, int yOrigin, int maxWidth, int maxHeight,
             Floor floor, int screenWidth, int screenHeight) {
         Objects.requireNonNull(floor);
-        int rows = floor.getGrid().length;
-        int cols = floor.getGrid()[0].length;
+        var rows = floor.getGrid().length;
+        var cols = floor.getGrid()[0].length;
 
-        int sizeByWidth = maxWidth / cols;
-        int sizeByHeight = maxHeight / rows;
-        int squareSize = Math.min(sizeByWidth, sizeByHeight);
+        var sizeByWidth = maxWidth / cols;
+        var sizeByHeight = maxHeight / rows;
+        var squareSize = Math.min(sizeByWidth, sizeByHeight);
 
-        int width = cols * squareSize;
-        int height = rows * squareSize;
+        var width = cols * squareSize;
+        var height = rows * squareSize;
 
         return new FloorView(xOrigin, yOrigin, height, width, squareSize, screenWidth, screenHeight);
     }
@@ -109,14 +109,14 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
     }
 
     private void drawGrid(Graphics2D g, Floor floor) {
-        Room[][] grid = floor.getGrid();
-        for (int r = 0; r < grid.length; r++) {
+        var grid = floor.getGrid();
+        for (var r = 0; r < grid.length; r++) {
             drawRow(g, floor, grid, r);
         }
     }
 
     private void drawRow(Graphics2D g, Floor floor, Room[][] grid, int r) {
-        for (int c = 0; c < grid[0].length; c++) {
+        for (var c = 0; c < grid[0].length; c++) {
             drawCell(g, floor, grid[r][c], r, c);
         }
     }
@@ -125,8 +125,8 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         if (room == null)
             return;
 
-        int x = xFromCol(c);
-        int y = yFromRow(r);
+        var x = xFromCol(c);
+        var y = yFromRow(r);
         drawRoomShape(g, room, x, y);
         highlightIfCurrent(g, floor, room, x, y);
         drawLabel(g, room, x, y);
@@ -134,8 +134,8 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
 
     private void drawRoomShape(Graphics2D g, Room room, int x, int y) {
         g.setColor(colorFor(room.getType()));
-        int gap = squareSize / 8;
-        int innerSize = squareSize - 2 * gap;
+        var gap = squareSize / 8;
+        var innerSize = squareSize - 2 * gap;
 
         g.fillRect(x + gap, y + gap, innerSize, innerSize);
 
@@ -153,7 +153,7 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
         if (room == floor.getCurrentRoom()) {
             g.setColor(Color.WHITE);
             g.setStroke(new BasicStroke(2f));
-            int gap = squareSize / 8;
+            var gap = squareSize / 8;
             g.drawRect(x + gap + 2, y + gap + 2, squareSize - 2 * gap - 4, squareSize - 2 * gap - 4);
             g.setStroke(new BasicStroke(1f));
         }

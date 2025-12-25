@@ -38,8 +38,8 @@ public final class Randoms {
 		if (weights == null || weights.length == 0)
 			throw new IllegalArgumentException("weights must not be null/empty");
 
-		int total = 0;
-		for (int w : weights) {
+		var total = 0;
+		for (var w : weights) {
 			if (w < 0)
 				throw new IllegalArgumentException("weight < 0: " + w);
 			total += w;
@@ -48,10 +48,10 @@ public final class Randoms {
 		if (total == 0)
 			throw new IllegalArgumentException("all weights are zero");
 
-		int r = RNG.nextInt(total);
-		int acc = 0;
+		var r = RNG.nextInt(total);
+		var acc = 0;
 
-		for (int i = 0; i < weights.length; i++) {
+		for (var i = 0; i < weights.length; i++) {
 			acc += weights[i];
 			if (r < acc)
 				return i;

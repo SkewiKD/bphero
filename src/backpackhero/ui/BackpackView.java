@@ -7,7 +7,6 @@ import java.awt.geom.Rectangle2D;
 import java.util.Objects;
 
 import backpackhero.model.Backpack;
-import backpackhero.model.Position;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Item;
 import backpackhero.model.item.Sword;
@@ -167,12 +166,12 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
   }
 
   private void drawEquipment(Graphics2D graphics, Backpack backpack, Equipment equipment) {
-    Position topLeft = backpack.getPosition(equipment);
+    var topLeft = backpack.getPosition(equipment);
     if (topLeft == null)
       return;
 
-    int baseRow = topLeft.row();
-    int baseCol = topLeft.col();
+    var baseRow = topLeft.row();
+    var baseCol = topLeft.col();
     var occupied = equipment.getCurrentShape().getOccupiedPositions();
 
     graphics.setColor(colorFor(equipment.item()));
@@ -187,13 +186,14 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
     var textX = xFromColumn(baseCol) + 4;
     var textY = yFromRow(baseRow) + 14;
 
-    String label = equipment.item().getName();
-    switch (equipment.item()) {
-      case backpackhero.model.item.Gold g -> label += " (" + g.getAmount() + ")";
-      default -> {
-      }
-    }
+    var label = equipment.item().getName();
     graphics.drawString(label, textX, textY);
+
+    // Draw stats on second line
+    var stats = equipment.item().getShortStats();
+    if (!stats.isEmpty()) {
+      graphics.drawString(stats, textX, textY + 12);
+    }
   }
 
   private void fillCell(Graphics2D g, int r, int c) {

@@ -53,7 +53,7 @@ public class App {
         hero.setBackpack(backpack);
 
         backpack.addEquipment(new Equipment(new Sword("Broken Sword", 300, 1), 0), 1, 2);
-        backpack.addEquipment(new Equipment(new Gold(15), 0), 3, 3);
+        backpack.addEquipment(new Equipment(new Gold(30), 0), 3, 3);
         backpack.applyPassivesTo(hero);
         return hero;
 
@@ -76,7 +76,7 @@ public class App {
         var availH = screenInfo.height() - 2 * margin;
 
         var hero = initHero();
-        int floorLevel = 1;
+        var floorLevel = 1;
         while (true) {
             if (!playFloor(context, hero, floorLevel, margin, availW, availH)) {
                 IO.println("Thank you for playing!");
@@ -143,7 +143,7 @@ public class App {
             return Result.QUIT;
         }
         if (ke.key() == KeyboardEvent.Key.I) {
-            Result res = InventoryView.openInventory(context, hero);
+            var res = InventoryView.openInventory(context, hero);
             FloorView.draw(context, floor, view);
             if (res == Result.QUIT) {
                 return Result.QUIT;
@@ -167,7 +167,7 @@ public class App {
         var invBtn = FloorView.getInventoryButton(screenInfo.width(), screenInfo.height());
 
         if (invBtn.contains(location.x(), location.y())) {
-            Result res = InventoryView.openInventory(context, hero);
+            var res = InventoryView.openInventory(context, hero);
             FloorView.draw(context, floor, view);
             if (res == Result.QUIT) {
                 return Result.QUIT;
@@ -176,8 +176,8 @@ public class App {
         }
 
         try {
-            int row = view.rowFromY(location.y());
-            int col = view.columnFromX(location.x());
+            var row = view.rowFromY(location.y());
+            var col = view.columnFromX(location.x());
             return handleMovement(context, floor, view, hero, row, col);
         } catch (IllegalArgumentException e) {
             return Result.CONTINUE;
@@ -205,7 +205,7 @@ public class App {
     }
 
     private static Result handleTreasure(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
-        Result res = TreasureView.treasureLoop(context, hero, floor.getCurrentRoom());
+        var res = TreasureView.treasureLoop(context, hero, floor.getCurrentRoom());
         if (res == Result.QUIT) {
             return Result.QUIT;
         }
@@ -214,7 +214,7 @@ public class App {
     }
 
     private static Result handleMerchant(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
-        Result res = MerchantView.merchantLoop(context, hero, floor.getCurrentRoom());
+        var res = MerchantView.merchantLoop(context, hero, floor.getCurrentRoom());
         if (res == Result.QUIT) {
             return Result.QUIT;
         }
@@ -223,7 +223,7 @@ public class App {
     }
 
     private static Result handleHealer(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
-        Result res = HealerView.healerLoop(context, hero);
+        var res = HealerView.healerLoop(context, hero);
         if (res == Result.QUIT) {
             return Result.QUIT;
         }
@@ -266,7 +266,7 @@ public class App {
             }
             lootRoom.setRoomInventory(lootEquipments);
 
-            Result lootResult = TreasureView.treasureLoop(context, hero, lootRoom);
+            var lootResult = TreasureView.treasureLoop(context, hero, lootRoom);
             if (lootResult == Result.QUIT) {
                 return Result.QUIT;
             }
@@ -279,7 +279,7 @@ public class App {
 
     private static boolean handleLevelUp(ApplicationContext context, Hero hero) {
         var screenInfo = context.getScreenInfo();
-        BackpackView bpView = ViewUtils.createCenteredBackpackView(
+        var bpView = ViewUtils.createCenteredBackpackView(
                 screenInfo.width(), screenInfo.height(), hero.backpack(), 0.5, 50);
 
         while (hero.getExpansionPoints() > 0) {
@@ -324,8 +324,8 @@ public class App {
             ViewUtils.drawBackground(g, background, screen.width(), screen.height());
 
             g.setColor(Color.WHITE);
-            String msg = "LEVEL UP! Choose " + hero.getExpansionPoints() + " cells to unlock.";
-            int textX = (screen.width() / 2) - (msg.length() * 3);
+            var msg = "LEVEL UP! Choose " + hero.getExpansionPoints() + " cells to unlock.";
+            var textX = (screen.width() / 2) - (msg.length() * 3);
             g.drawString(msg, textX, 100);
 
             bpView.draw(g, hero.backpack());
@@ -334,8 +334,8 @@ public class App {
 
     private static void handleLevelUpClick(PointerEvent pe, Hero hero, BackpackView bpView) {
         try {
-            int row = bpView.rowFromY(pe.location().y());
-            int col = bpView.columnFromX(pe.location().x());
+            var row = bpView.rowFromY(pe.location().y());
+            var col = bpView.columnFromX(pe.location().x());
             tryActivateCell(hero, row, col);
         } catch (IllegalArgumentException e) {
             // ignore
@@ -343,7 +343,7 @@ public class App {
     }
 
     private static void tryActivateCell(Hero hero, int row, int col) {
-        Backpack bp = hero.backpack();
+        var bp = hero.backpack();
         if (bp.isActiveCell(row, col))
             return;
 

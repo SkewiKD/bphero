@@ -42,7 +42,7 @@ public record Shape(int width, int height, boolean[][] pattern) {
    * @return unmodifiable list of Position objects for each {@code true} cell
    */
   public List<Position> getOccupiedPositions() {
-    List<Position> positions = new ArrayList<>();
+    var positions = new ArrayList<Position>();
     for (int i = 0; i < height; i++) {
       for (int j = 0; j < width; j++) {
         if (pattern[i][j])

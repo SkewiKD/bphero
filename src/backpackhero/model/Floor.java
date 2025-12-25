@@ -2,9 +2,6 @@ package backpackhero.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Queue;
-import java.util.Set;
-
 import java.util.LinkedList;
 import java.util.HashSet;
 
@@ -40,7 +37,7 @@ public class Floor {
 
     private void generateHardcodedFloor(int floorNumber) {
         // selects a floor layout based on the floor number
-        int layout = (floorNumber - 1) % 3 + 1;
+        var layout = (floorNumber - 1) % 3 + 1;
         switch (layout) {
             case 1 -> generateFloor1();
             case 2 -> generateFloor2();
@@ -137,7 +134,7 @@ public class Floor {
     }
 
     private void createRoom(RoomType type, int r, int c) {
-        Room room = new Room(type, new Position(r, c));
+        var room = new Room(type, new Position(r, c));
         room.setDoors(false, false, false, false);
         grid[r][c] = room;
         rooms.add(room);
@@ -151,7 +148,7 @@ public class Floor {
 
     private void initTreasureInventory(Room room) {
         var list = new ArrayList<Equipment>();
-        List<Item> items = LootTable.offerTreasure(1);
+        var items = LootTable.offerTreasure(1);
         for (Item item : items) {
             list.add(new Equipment(item, 0));
         }
@@ -162,7 +159,7 @@ public class Floor {
         var equipmentList = new ArrayList<Equipment>();
         var priceList = new ArrayList<Integer>();
 
-        List<LootTable.ShopItem> shopItems = LootTable.offerShop(3);
+        var shopItems = LootTable.offerShop(3);
         for (var shopItem : shopItems) {
             equipmentList.add(new Equipment(shopItem.item(), 0));
             priceList.add(shopItem.price());
@@ -171,7 +168,7 @@ public class Floor {
     }
 
     private void connectRooms(Room r1, Room r2) {
-        Direction dir = getDirection(r1.getPosition(), r2.getPosition());
+        var dir = getDirection(r1.getPosition(), r2.getPosition());
         if (dir != null) {
             r1.setDoor(dir, true);
             r2.setDoor(dir.opposite(), true);
@@ -199,11 +196,11 @@ public class Floor {
      * @return {@code true} if the room is reachable
      */
     public boolean canMoveTo(int targetRow, int targetCol) {
-        Position targetPos = new Position(targetRow, targetCol);
+        var targetPos = new Position(targetRow, targetCol);
         if (!isValid(targetPos))
             return false;
 
-        Room target = grid[targetPos.row()][targetPos.col()];
+        var target = grid[targetPos.row()][targetPos.col()];
         if (target == null)
             return false;
         if (target == currentRoom)
@@ -213,14 +210,14 @@ public class Floor {
     }
 
     private boolean isPathPossible(Room start, Room end) {
-        Queue<Room> queue = new LinkedList<>();
-        Set<Room> visited = new HashSet<>();
+        var queue = new LinkedList<Room>();
+        var visited = new HashSet<Room>();
 
         queue.add(start);
         visited.add(start);
 
         while (!queue.isEmpty()) {
-            Room curr = queue.poll();
+            var curr = queue.poll();
             if (processNeighbors(curr, end, queue, visited)) {
                 return true;
             }
@@ -241,11 +238,11 @@ public class Floor {
 
     private boolean checkNeighbor(Room curr, Direction dir, Room end, java.util.Queue<Room> queue,
             java.util.Set<Room> visited) {
-        Position nextPos = curr.getPosition().moved(dir);
+        var nextPos = curr.getPosition().moved(dir);
         if (!isValid(nextPos))
             return false;
 
-        Room next = grid[nextPos.row()][nextPos.col()];
+        var next = grid[nextPos.row()][nextPos.col()];
         if (next != null && next.hasDoor(dir.opposite())) {
             if (next == end)
                 return true;
@@ -309,8 +306,8 @@ public class Floor {
     public void clearCurrentRoom() {
         if (currentRoom == null)
             return;
-        Room old = currentRoom;
-        Room newRoom = new Room(RoomType.CORRIDOR, old.getPosition());
+        var old = currentRoom;
+        var newRoom = new Room(RoomType.CORRIDOR, old.getPosition());
         for (Direction dir : Direction.values()) {
             newRoom.setDoor(dir, old.hasDoor(dir));
         }

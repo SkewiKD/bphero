@@ -3,7 +3,6 @@ package backpackhero.ui;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
-import java.util.List;
 import java.util.Objects;
 
 import com.github.forax.zen.ApplicationContext;
@@ -35,15 +34,15 @@ public class MerchantView {
         Objects.requireNonNull(hero, "hero");
         Objects.requireNonNull(room, "room");
         var screenInfo = context.getScreenInfo();
-        BackpackView bpView = ViewUtils.createCenteredBackpackView(
+        var bpView = ViewUtils.createCenteredBackpackView(
                 screenInfo.width(), screenInfo.height(), hero.backpack(), 0.5, 50);
 
-        ItemManagementState state = new ItemManagementState();
+        var state = new ItemManagementState();
 
         while (true) {
             renderMerchant(context, hero, room, state, bpView,
                     screenInfo.width(), screenInfo.height());
-            Result res = handleInput(context, hero, room, state, bpView,
+            var res = handleInput(context, hero, room, state, bpView,
                     screenInfo.width(), screenInfo.height());
             if (res != null) {
                 hero.backpack().applyPassivesTo(hero);
@@ -108,10 +107,10 @@ public class MerchantView {
     private static Result handleClick(Hero hero, Room room,
             ItemManagementState state, BackpackView bpView,
             int width, int height, PointerEvent pe) {
-        int x = pe.location().x();
-        int y = pe.location().y();
+        var x = pe.location().x();
+        var y = pe.location().y();
 
-        Result btnRes = handleButtons(hero, room, state, width, height, x, y);
+        var btnRes = handleButtons(hero, room, state, width, height, x, y);
         if (btnRes != null || ViewUtils.getTrashButton(width, height).contains(x, y)) {
             return btnRes;
         }
@@ -152,13 +151,13 @@ public class MerchantView {
         if (tryBuyFromShop(hero, room, state, w, x, y))
             return null;
 
-        Equipment fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
+        var fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
         if (fromFloating != null) {
             state.setHeldItem(fromFloating);
             return null;
         }
 
-        Equipment fromBp = ViewUtils.tryPickUpFromBackpack(bpView, hero.backpack(), x, y, state);
+        var fromBp = ViewUtils.tryPickUpFromBackpack(bpView, hero.backpack(), x, y, state);
         if (fromBp != null) {
             state.setHeldItem(fromBp);
             return null;
@@ -173,7 +172,7 @@ public class MerchantView {
             return null;
         }
 
-        boolean dropped = ViewUtils.tryDrop(bpView, hero.backpack(), state.getHeldItem(),
+        var dropped = ViewUtils.tryDrop(bpView, hero.backpack(), state.getHeldItem(),
                 x, y, state.getFloatingItems(), state);
         if (dropped) {
             state.clearHeldItem();
@@ -184,13 +183,13 @@ public class MerchantView {
 
     private static boolean tryBuyFromShop(Hero hero, Room room,
             ItemManagementState state, int w, int x, int y) {
-        List<Equipment> shopInventory = room.getRoomInventory();
-        int shopStartX = (w - (shopInventory.size() * 150)) / 2;
-        int shopStartY = 100;
+        var shopInventory = room.getRoomInventory();
+        var shopStartX = (w - (shopInventory.size() * 150)) / 2;
+        var shopStartY = 100;
 
-        for (int i = 0; i < shopInventory.size(); i++) {
+        for (var i = 0; i < shopInventory.size(); i++) {
             if (getShopItemBounds(shopStartX, shopStartY, i).contains(x, y)) {
-                int price = room.getItemPrice(i);
+                var price = room.getItemPrice(i);
                 if (hero.backpack().payGold(price)) {
                     state.setHeldItem(shopInventory.remove(i));
                     state.setHeldItemFromExternal(true);
@@ -243,11 +242,11 @@ public class MerchantView {
     }
 
     private static void drawShopItems(Graphics2D g, Room room, int w) {
-        List<Equipment> shopInventory = room.getRoomInventory();
-        int shopStartX = (w - (shopInventory.size() * 150)) / 2;
-        int shopStartY = 100;
-        for (int i = 0; i < shopInventory.size(); i++) {
-            int price = room.getItemPrice(i);
+        var shopInventory = room.getRoomInventory();
+        var shopStartX = (w - (shopInventory.size() * 150)) / 2;
+        var shopStartY = 100;
+        for (var i = 0; i < shopInventory.size(); i++) {
+            var price = room.getItemPrice(i);
             drawShopItem(g, shopInventory.get(i), price, shopStartX, shopStartY, i);
         }
     }

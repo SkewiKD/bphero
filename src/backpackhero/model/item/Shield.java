@@ -53,6 +53,11 @@ public record Shield(String name, int defense, int energyCost) implements Item {
     }
 
     @Override
+    public String getShortStats() {
+        return defense + " def, " + energyCost + " Energy";
+    }
+
+    @Override
     public boolean execute(Combat combat, Hero hero) {
         hero.addProtection(defense);
         return true;

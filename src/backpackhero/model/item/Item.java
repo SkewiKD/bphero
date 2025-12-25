@@ -74,6 +74,16 @@ public sealed interface Item
   }
 
   /**
+   * Returns a short string describing the item's key stats.
+   * Used for inline display on the backpack grid.
+   *
+   * @return short stats string (e.g., "6 dmg", "5 def", "+10 HP")
+   */
+  default String getShortStats() {
+    return "";
+  }
+
+  /**
    * Executes the item's effect during combat.
    * Checks resource costs, pays them, and applies damage or block.
    *
@@ -98,8 +108,8 @@ public sealed interface Item
     if (!isUsable())
       return false;
 
-    int eCost = getEnergyCost();
-    int mCost = getManaCost();
+    var eCost = getEnergyCost();
+    var mCost = getManaCost();
 
     if (eCost < 0)
       throw new IllegalStateException("energy cost < 0 for item " + getName());

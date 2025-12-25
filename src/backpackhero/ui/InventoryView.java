@@ -8,10 +8,8 @@ import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
 import com.github.forax.zen.PointerEvent;
 
-import backpackhero.model.Backpack;
 import backpackhero.model.Hero;
 import backpackhero.model.item.Curse;
-import backpackhero.model.item.Equipment;
 
 /**
  * Full-screen inventory management overlay.
@@ -47,7 +45,7 @@ public final class InventoryView {
         var state = new ItemManagementState();
         var backpack = hero.backpack();
 
-        Result result = inventoryLoop(context, hero, layout, state);
+        var result = inventoryLoop(context, hero, layout, state);
         backpack.applyPassivesTo(hero);
         return result;
     }
@@ -100,21 +98,21 @@ public final class InventoryView {
 
     private static void renderCurseRemoval(ApplicationContext context, Hero hero,
             Layout layout, int curseCost) {
-        BackpackView bpView = layout.backpackView();
-        int width = layout.screenWidth();
-        int height = layout.screenHeight();
-        int titleY = layout.titleY();
+        var bpView = layout.backpackView();
+        var width = layout.screenWidth();
+        var height = layout.screenHeight();
+        var titleY = layout.titleY();
 
         context.renderFrame(g -> {
             var bg = App.getBackgrounds().image(backpackhero.model.RoomType.HEALER.ordinal());
             ViewUtils.drawBackground(g, bg, width, height);
             g.setColor(Color.WHITE);
-            String title = "CURSE REMOVAL - Click a curse to remove it (" + curseCost + " Gold each)";
-            int titleW = g.getFontMetrics().stringWidth(title);
+            var title = "CURSE REMOVAL - Click a curse to remove it (" + curseCost + " Gold each)";
+            var titleW = g.getFontMetrics().stringWidth(title);
             g.drawString(title, (width - titleW) / 2, titleY);
 
-            String goldInfo = "Your Gold: " + hero.backpack().getGoldAmount();
-            int goldW = g.getFontMetrics().stringWidth(goldInfo);
+            var goldInfo = "Your Gold: " + hero.backpack().getGoldAmount();
+            var goldW = g.getFontMetrics().stringWidth(goldInfo);
             g.drawString(goldInfo, (width - goldW) / 2, titleY + 20);
 
             bpView.draw(g, hero.backpack());
@@ -125,22 +123,22 @@ public final class InventoryView {
 
     private static boolean handleCurseRemovalClick(Hero hero, Layout layout,
             PointerEvent pe, int curseCost) {
-        int x = pe.location().x();
-        int y = pe.location().y();
-        int width = layout.screenWidth();
-        int height = layout.screenHeight();
+        var x = pe.location().x();
+        var y = pe.location().y();
+        var width = layout.screenWidth();
+        var height = layout.screenHeight();
 
         if (ViewUtils.getLeaveButton(width, height).contains(x, y)) {
             return true;
         }
-        BackpackView bpView = layout.backpackView();
-        Backpack backpack = hero.backpack();
+        var bpView = layout.backpackView();
+        var backpack = hero.backpack();
         if (x >= bpView.xOrigin() && x < bpView.xOrigin() + bpView.width()
                 && y >= bpView.yOrigin() && y < bpView.yOrigin() + bpView.height()) {
             try {
-                int col = bpView.columnFromX(x);
-                int row = bpView.rowFromY(y);
-                Equipment eq = backpack.equipmentAt(row, col);
+                var col = bpView.columnFromX(x);
+                var row = bpView.rowFromY(y);
+                var eq = backpack.equipmentAt(row, col);
 
                 if (eq != null) {
                     switch (eq.item()) {
@@ -161,16 +159,16 @@ public final class InventoryView {
 
     private static Layout createLayout(ApplicationContext context, Hero hero) {
         var screen = context.getScreenInfo();
-        int width = screen.width();
-        int height = screen.height();
+        var width = screen.width();
+        var height = screen.height();
 
-        int bpHeight = height / 2;
-        int bpWidth = width / 2;
-        int bpX = (width - bpWidth) / 2;
-        int bpY = (height - bpHeight) / 2;
+        var bpHeight = height / 2;
+        var bpWidth = width / 2;
+        var bpX = (width - bpWidth) / 2;
+        var bpY = (height - bpHeight) / 2;
 
-        BackpackView bpView = BackpackView.initBackpackGraphics(bpX, bpY, bpHeight, hero.backpack());
-        int titleY = bpY - 50;
+        var bpView = BackpackView.initBackpackGraphics(bpX, bpY, bpHeight, hero.backpack());
+        var titleY = bpY - 50;
 
         return new Layout(width, height, titleY, bpView);
     }
@@ -192,7 +190,7 @@ public final class InventoryView {
                 }
                 case KeyboardEvent ke -> {
                     if (ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
-                        Result result = handleKeyEvent(hero, state, ke);
+                        var result = handleKeyEvent(hero, state, ke);
                         if (result != null) {
                             return result;
                         }
@@ -206,21 +204,21 @@ public final class InventoryView {
 
     private static void renderInventory(ApplicationContext context, Hero hero,
             Layout layout, ItemManagementState state) {
-        Equipment currentHeld = state.getHeldItem();
-        int px = state.getPointerX();
-        int py = state.getPointerY();
+        var currentHeld = state.getHeldItem();
+        var px = state.getPointerX();
+        var py = state.getPointerY();
         var floatingItems = state.getFloatingItems();
-        BackpackView bpView = layout.backpackView();
-        int width = layout.screenWidth();
-        int height = layout.screenHeight();
-        int titleY = layout.titleY();
+        var bpView = layout.backpackView();
+        var width = layout.screenWidth();
+        var height = layout.screenHeight();
+        var titleY = layout.titleY();
 
         context.renderFrame(g -> {
             var corridorBackground = App.getBackgrounds().image(backpackhero.model.RoomType.CORRIDOR.ordinal());
             ViewUtils.drawBackground(g, corridorBackground, width, height);
             g.setColor(Color.WHITE);
-            String title = "INVENTORY (Press I to close, R to rotate an item, D to drop it)";
-            int titleW = g.getFontMetrics().stringWidth(title);
+            var title = "INVENTORY (Press I to close, R to rotate an item, D to drop it)";
+            var titleW = g.getFontMetrics().stringWidth(title);
             g.drawString(title, (width - titleW) / 2, titleY);
 
             bpView.draw(g, hero.backpack());
@@ -250,10 +248,10 @@ public final class InventoryView {
             return false;
         }
 
-        int width = layout.screenWidth();
-        int height = layout.screenHeight();
-        int x = pe.location().x();
-        int y = pe.location().y();
+        var width = layout.screenWidth();
+        var height = layout.screenHeight();
+        var x = pe.location().x();
+        var y = pe.location().y();
 
         if (ViewUtils.getLeaveButton(width, height).contains(x, y)) {
             ViewUtils.revalidateFloatingItems(hero.backpack(), state.getFloatingItems());
@@ -268,20 +266,20 @@ public final class InventoryView {
             return false;
         }
 
-        BackpackView bpView = layout.backpackView();
-        Backpack backpack = hero.backpack();
+        var bpView = layout.backpackView();
+        var backpack = hero.backpack();
         if (state.getHeldItem() == null) {
-            Equipment fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
+            var fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
             if (fromFloating != null) {
                 state.setHeldItem(fromFloating);
             } else {
-                Equipment fromBp = ViewUtils.tryPickUpFromBackpack(bpView, backpack, x, y, state);
+                var fromBp = ViewUtils.tryPickUpFromBackpack(bpView, backpack, x, y, state);
                 if (fromBp != null) {
                     state.setHeldItem(fromBp);
                 }
             }
         } else {
-            boolean dropped = ViewUtils.tryDrop(bpView, backpack, state.getHeldItem(),
+            var dropped = ViewUtils.tryDrop(bpView, backpack, state.getHeldItem(),
                     x, y, state.getFloatingItems(), state);
             if (dropped) {
                 state.clearHeldItem();

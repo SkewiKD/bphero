@@ -48,11 +48,16 @@ public record Hatchet(int damage, int damageWithArmor) implements Item {
   }
 
   @Override
+  public String getShortStats() {
+    return damageWithArmor + "-" + damage + " dmg";
+  }
+
+  @Override
   public boolean execute(Combat combat, Hero hero) {
     var backpack = hero.backpack();
-    boolean armorEquipped = backpack != null &&
+    var armorEquipped = backpack != null &&
         backpack.getEquipments().stream().anyMatch(eq -> eq.item() instanceof Armor);
-    int finalDamage = armorEquipped ? damageWithArmor : damage;
+    var finalDamage = armorEquipped ? damageWithArmor : damage;
     combat.heroDealDamage(finalDamage);
     return true;
   }

@@ -13,7 +13,6 @@ import backpackhero.model.Combat;
 import backpackhero.model.Hero;
 import backpackhero.model.RoomType;
 import backpackhero.model.enemy.Enemy;
-import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Curse;
 
 /**
@@ -35,12 +34,12 @@ public class CombatView {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(combat, "combat");
         var screenInfo = context.getScreenInfo();
-        int width = screenInfo.width();
-        int height = screenInfo.height();
-        BackpackView bpView = ViewUtils.createCenteredBackpackView(
+        var width = screenInfo.width();
+        var height = screenInfo.height();
+        var bpView = ViewUtils.createCenteredBackpackView(
                 width, height, combat.hero().backpack(), 0.5, 50);
 
-        Rectangle2D.Float endTurnBtn = createEndTurnButton(width, height);
+        var endTurnBtn = createEndTurnButton(width, height);
 
         while (!combat.finished()) {
             renderCombat(context, combat, bpView, endTurnBtn, width, height);
@@ -71,9 +70,9 @@ public class CombatView {
     private static void drawHUD(Graphics2D g, Combat combat, int w, int h) {
         g.setColor(TEXT_COLOR);
 
-        int heroX = (int) (w * 0.25) - 50;
-        int enemyX = (int) (w * 0.75) - 50;
-        int startY = 50;
+        var heroX = (int) (w * 0.25) - 50;
+        var enemyX = (int) (w * 0.75) - 50;
+        var startY = 50;
 
         drawHeroStats(g, combat.hero(), heroX, startY);
         drawEnemyStats(g, combat.enemy(), enemyX, startY);
@@ -107,7 +106,7 @@ public class CombatView {
         g.drawString("Next Action:", x, y);
         y += 20;
         if (enemy.getPlannedAction() != null) {
-            String intent = switch (enemy.getPlannedAction()) {
+            var intent = switch (enemy.getPlannedAction()) {
                 case ATTACK -> "Attack " + enemy.getAttackDamage();
                 case DEFEND -> "Defend " + enemy.getDefendBlock();
                 case CURSE -> "Curse";
@@ -148,8 +147,8 @@ public class CombatView {
     private static boolean handlePointer(ApplicationContext context, Combat combat,
             BackpackView bpView, Rectangle2D.Float btn,
             PointerEvent pe) {
-        int x = pe.location().x();
-        int y = pe.location().y();
+        var x = pe.location().x();
+        var y = pe.location().y();
 
         // Bouton End Turn
         if (btn.contains(x, y)) {
@@ -168,14 +167,14 @@ public class CombatView {
     private static void handleBackpackClick(Combat combat, BackpackView bpView,
             int x, int y) {
         try {
-            int bpX = bpView.xOrigin();
-            int bpY = bpView.yOrigin();
+            var bpX = bpView.xOrigin();
+            var bpY = bpView.yOrigin();
 
             if (x >= bpX && x < bpX + bpView.width()
                     && y >= bpY && y < bpY + bpView.height()) {
-                int col = bpView.columnFromX(x);
-                int row = bpView.rowFromY(y);
-                Equipment eq = combat.hero().backpack().equipmentAt(row, col);
+                var col = bpView.columnFromX(x);
+                var row = bpView.rowFromY(y);
+                var eq = combat.hero().backpack().equipmentAt(row, col);
                 if (eq != null) {
                     if (eq.item().use(combat, combat.hero()) && eq.item().shouldConsumeAfterUse()) {
                         combat.hero().backpack().removeEquipment(eq);
@@ -188,12 +187,12 @@ public class CombatView {
     }
 
     private static Rectangle2D.Float getAcceptButton(int width, int height) {
-        int centerX = width / 2;
+        var centerX = width / 2;
         return new Rectangle2D.Float(centerX - 150, 130, 140, 40);
     }
 
     private static Rectangle2D.Float getRefuseButton(int width, int height) {
-        int centerX = width / 2;
+        var centerX = width / 2;
         return new Rectangle2D.Float(centerX + 10, 130, 140, 40);
     }
 
@@ -254,8 +253,8 @@ public class CombatView {
             Rectangle2D.Float acceptBtn,
             Rectangle2D.Float refuseBtn,
             PointerEvent pe) {
-        int x = pe.location().x();
-        int y = pe.location().y();
+        var x = pe.location().x();
+        var y = pe.location().y();
 
         if (acceptBtn.contains(x, y)) {
             return handleCursePlacement(context, combat, bpView, curse);
@@ -272,7 +271,7 @@ public class CombatView {
             Rectangle2D.Float acceptBtn,
             Rectangle2D.Float refuseBtn) {
         var screen = context.getScreenInfo();
-        int centerX = screen.width() / 2;
+        var centerX = screen.width() / 2;
 
         context.renderFrame(g -> {
             g.setColor(Color.RED);
@@ -308,9 +307,9 @@ public class CombatView {
     private static boolean handleCursePlacement(ApplicationContext context,
             Combat combat, BackpackView bpView,
             Curse curse) {
-        Hero hero = combat.hero();
+        var hero = combat.hero();
         var screen = context.getScreenInfo();
-        int centerX = screen.width() / 2;
+        var centerX = screen.width() / 2;
 
         while (true) {
             context.renderFrame(g -> {
@@ -346,8 +345,8 @@ public class CombatView {
     private static boolean tryPlaceCurse(Hero hero, BackpackView bpView,
             PointerEvent pe, Curse curse) {
         try {
-            int row = bpView.rowFromY(pe.location().y());
-            int col = bpView.columnFromX(pe.location().x());
+            var row = bpView.rowFromY(pe.location().y());
+            var col = bpView.columnFromX(pe.location().x());
 
             var backpack = hero.backpack();
             if (backpack.insertCurse(curse, row, col)) {

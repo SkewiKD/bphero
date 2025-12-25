@@ -3,7 +3,6 @@ package backpackhero.ui;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
-import java.util.List;
 import java.util.Objects;
 
 import com.github.forax.zen.ApplicationContext;
@@ -13,6 +12,8 @@ import com.github.forax.zen.PointerEvent;
 import backpackhero.model.Hero;
 import backpackhero.model.Room;
 import backpackhero.model.item.Equipment;
+
+import java.util.List;
 
 /**
  * Treasure room interaction screen.
@@ -35,16 +36,16 @@ public class TreasureView {
         Objects.requireNonNull(room, "room");
         var screenInfo = context.getScreenInfo();
 
-        BackpackView bpView = ViewUtils.createCenteredBackpackView(
+        var bpView = ViewUtils.createCenteredBackpackView(
                 screenInfo.width(), screenInfo.height(), hero.backpack(), 0.5, 50);
 
-        ItemManagementState state = new ItemManagementState();
-        List<Equipment> treasure = room.getRoomInventory();
+        var state = new ItemManagementState();
+        var treasure = room.getRoomInventory();
 
         while (true) {
             renderTreasure(context, hero, treasure, state, bpView,
                     screenInfo.width(), screenInfo.height());
-            Result res = handleInput(context, hero, treasure, state, bpView,
+            var res = handleInput(context, hero, treasure, state, bpView,
                     screenInfo.width(), screenInfo.height());
             if (res != null) {
                 hero.backpack().applyPassivesTo(hero);
@@ -110,10 +111,10 @@ public class TreasureView {
     private static Result handleClick(Hero hero, List<Equipment> treasure,
             ItemManagementState state, BackpackView bpView,
             int width, int height, PointerEvent pe) {
-        int x = pe.location().x();
-        int y = pe.location().y();
+        var x = pe.location().x();
+        var y = pe.location().y();
 
-        Result btnRes = handleButtons(hero, treasure, state, width, height, x, y);
+        var btnRes = handleButtons(hero, treasure, state, width, height, x, y);
         if (btnRes != null || ViewUtils.getTrashButton(width, height).contains(x, y)) {
             return btnRes;
         }
@@ -155,13 +156,13 @@ public class TreasureView {
             state.setGrabOffset(0, 0);
             return null;
         }
-        Equipment fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
+        var fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
         if (fromFloating != null) {
             state.setHeldItem(fromFloating);
             return null;
         }
 
-        Equipment fromBp = ViewUtils.tryPickUpFromBackpack(bpView, hero.backpack(), x, y, state);
+        var fromBp = ViewUtils.tryPickUpFromBackpack(bpView, hero.backpack(), x, y, state);
         if (fromBp != null) {
             state.setHeldItem(fromBp);
             return null;
@@ -173,7 +174,7 @@ public class TreasureView {
     private static Result tryPlace(Hero hero, List<Equipment> treasure,
             ItemManagementState state, BackpackView bpView,
             int w, int h, int x, int y) {
-        boolean dropped = ViewUtils.tryDrop(bpView, hero.backpack(), state.getHeldItem(),
+        var dropped = ViewUtils.tryDrop(bpView, hero.backpack(), state.getHeldItem(),
                 x, y, state.getFloatingItems(), state);
         if (dropped) {
             state.clearHeldItem();

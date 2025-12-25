@@ -47,6 +47,11 @@ public record ManaStone(int manaProvided) implements Item {
     }
 
     @Override
+    public String getShortStats() {
+        return "+" + manaProvided + " mana";
+    }
+
+    @Override
     public boolean execute(Combat combat, Hero hero) {
         return false;
     }

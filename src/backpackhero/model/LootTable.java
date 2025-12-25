@@ -61,7 +61,7 @@ public final class LootTable {
       new LootEntry(new Sword("Iron Sword", 10, 1), 2),
       new LootEntry(new Shield("Wooden Shield", 6, 1), 3),
       new LootEntry(new Armor("Leather Armor", 2), 2),
-      new LootEntry(new Dart(3), 3),
+      new LootEntry(new Dart(3, 1), 3),
       new LootEntry(new ManaStone(3), 2),
       new LootEntry(new HealthPotion("Potion", 15), 3),
       new LootEntry(new Gold(10), 3));
@@ -73,7 +73,7 @@ public final class LootTable {
       new LootEntry(new Gold(5), 5),
       new LootEntry(new Gold(10), 3),
       new LootEntry(new HealthPotion("Potion", 5), 3),
-      new LootEntry(new Dart(2), 2),
+      new LootEntry(new Dart(2, 1), 2),
       new LootEntry(new Sword("Wooden Sword", 6, 1), 3),
       new LootEntry(new Shield("Wooden Shield", 8, 1), 3));
 
@@ -87,11 +87,11 @@ public final class LootTable {
   public static List<ShopItem> offerShop(int count) {
     if (count <= 0)
       count = 1;
-    List<ShopItem> out = new ArrayList<>(count);
-    int[] weights = SHOP_ENTRIES.stream().mapToInt(ShopItem::weight).toArray();
+    var out = new ArrayList<ShopItem>(count);
+    var weights = SHOP_ENTRIES.stream().mapToInt(ShopItem::weight).toArray();
 
-    for (int i = 0; i < count; i++) {
-      int idx = Randoms.pickWeightedIndex(weights);
+    for (var i = 0; i < count; i++) {
+      var idx = Randoms.pickWeightedIndex(weights);
       out.add(SHOP_ENTRIES.get(idx));
     }
     return out;
@@ -129,11 +129,11 @@ public final class LootTable {
   private static List<Item> pickFrom(List<LootEntry> entries, int count) {
     if (count <= 0)
       count = 1;
-    List<Item> out = new ArrayList<>(count);
-    int[] weights = entries.stream().mapToInt(LootEntry::weight).toArray();
+    var out = new ArrayList<Item>(count);
+    var weights = entries.stream().mapToInt(LootEntry::weight).toArray();
 
-    for (int i = 0; i < count; i++) {
-      int idx = Randoms.pickWeightedIndex(weights);
+    for (var i = 0; i < count; i++) {
+      var idx = Randoms.pickWeightedIndex(weights);
       out.add(entries.get(idx).item());
     }
     return out;
