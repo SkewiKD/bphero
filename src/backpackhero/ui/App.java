@@ -19,6 +19,7 @@ import backpackhero.model.enemy.Ratwolf;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Item;
 import backpackhero.model.item.Sword;
+import backpackhero.model.item.HeartGem;
 import backpackhero.model.item.Gold;
 import backpackhero.model.LootTable;
 
@@ -53,6 +54,7 @@ public class App {
         hero.setBackpack(backpack);
 
         backpack.addEquipment(new Equipment(new Sword("Broken Sword", 300, 1), 0), 1, 2);
+        backpack.addEquipment(new Equipment(new HeartGem(), 0), 3, 4);
         backpack.addEquipment(new Equipment(new Gold(30), 0), 3, 3);
         backpack.applyPassivesTo(hero);
         return hero;

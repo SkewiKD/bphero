@@ -176,7 +176,7 @@ public class CombatView {
                 var row = bpView.rowFromY(y);
                 var eq = combat.hero().backpack().equipmentAt(row, col);
                 if (eq != null) {
-                    if (eq.item().use(combat, combat.hero()) && eq.item().shouldConsumeAfterUse()) {
+                    if (eq.item().use(combat, combat.hero(), eq) && eq.item().shouldConsumeAfterUse()) {
                         combat.hero().backpack().removeEquipment(eq);
                     }
                 }

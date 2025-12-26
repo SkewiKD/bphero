@@ -1,7 +1,5 @@
 package backpackhero.model.item;
 
-import java.util.Objects;
-
 import backpackhero.model.Combat;
 import backpackhero.model.Hero;
 import backpackhero.model.Shape;
@@ -16,7 +14,7 @@ import backpackhero.model.Shape;
  *
  */
 public sealed interface Item
-    permits Sword, Shield, Dart, MagicStuff, ManaStone, Armor, Gold, Curse, Hatchet, HealthPotion {
+    permits Sword, Shield, Dart, MagicStuff, ManaStone, Armor, Gold, Curse, Hatchet, HealthPotion, HeartGem {
 
   /**
    * Indicates whether this item can be actively used during combat.
@@ -95,40 +93,30 @@ public sealed interface Item
 
   /**
    * Executes the item's effect during combat.
-   * Checks resource costs, pays them, and applies damage or block.
+   * Validates costs, pays them, executes effect, and applies adjacency bonuses.
    *
-   * @param combat the current combat context (must not be null)
-   * @param hero   the hero using the item (must not be null)
+   * @param combat    the current combat context (must not be null)
+   * @param hero      the hero using the item (must not be null)
+   * @param equipment the equipment wrapper for adjacency checks (may be null)
    * @return {@code true} if the item had an effect
    */
-  default boolean use(Combat combat, Hero hero) {
-    Objects.requireNonNull(combat, "combat");
-    Objects.requireNonNull(hero, "hero");
-
-    if (!isUsable())
+  default boolean use(Combat combat, Hero hero, Equipment equipment) {
+    if (!ItemUtils.validateAndPay(this, combat, hero)) {
       return false;
+    }
+    var result = execute(combat, hero);
+    ItemUtils.applyAdjacencyBonuses(this, hero, equipment, result);
+    return result;
+  }
 
-    var eCost = getEnergyCost();
-    var mCost = getManaCost();
-
-    if (eCost < 0)
-      throw new IllegalStateException("energy cost < 0 for item " + getName());
-    if (mCost < 0)
-      throw new IllegalStateException("mana cost < 0 for item " + getName());
-
-    // sufficient resources ?
-    if (eCost > 0 && hero.energy() < eCost)
-      return false;
-    if (mCost > 0 && hero.mana() < mCost)
-      return false;
-
-    // payment (preconditions on negatives already handled in Hero)
-    if (eCost > 0 && !hero.spendEnergy(eCost))
-      return false;
-    if (mCost > 0 && !hero.spendMana(mCost))
-      return false;
-
-    // application
-    return execute(combat, hero);
+  /**
+   * Indicates whether this item is classified as a weapon.
+   * Weapons benefit from HeartGem adjacency bonus.
+   *
+   * @return {@code true} for Sword, Dart, MagicStuff, Hatchet
+   */
+  default boolean isWeapon() {
+    return this instanceof Sword || this instanceof Dart ||
+        this instanceof MagicStuff || this instanceof Hatchet;
   }
 }

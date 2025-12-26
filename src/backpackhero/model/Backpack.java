@@ -431,4 +431,67 @@ public final class Backpack {
     return List.copyOf(positions.keySet());
   }
 
+  /**
+   * Checks whether two pieces of equipment share at least one edge.
+   * Two items are adjacent if any cell of one is orthogonally next to any cell of
+   * the other.
+   *
+   * @param a first equipment
+   * @param b second equipment
+   * @return {@code true} if they share an edge
+   */
+  public boolean isAdjacent(Equipment a, Equipment b) {
+    Objects.requireNonNull(a, "a");
+    Objects.requireNonNull(b, "b");
+    if (a == null || b == null || a == b)
+      return false;
+
+    var posA = positions.get(a);
+    var posB = positions.get(b);
+    if (posA == null || posB == null)
+      return false;
+
+    var occupiedA = a.getCurrentShape().getOccupiedPositions();
+    var occupiedB = b.getCurrentShape().getOccupiedPositions();
+
+    for (var relA : occupiedA) {
+      var cellARow = posA.row() + relA.row();
+      var cellACol = posA.col() + relA.col();
+
+      for (var relB : occupiedB) {
+        var cellBRow = posB.row() + relB.row();
+        var cellBCol = posB.col() + relB.col();
+
+        // Check orthogonal adjacency (not diagonal)
+        var rowDiff = Math.abs(cellARow - cellBRow);
+        var colDiff = Math.abs(cellACol - cellBCol);
+
+        if ((rowDiff == 1 && colDiff == 0) || (rowDiff == 0 && colDiff == 1)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Checks whether the given equipment is adjacent to any item of the specified
+   * type.
+   *
+   * @param eq   equipment to check
+   * @param type the item type class to look for (e.g., HeartGem.class)
+   * @return {@code true} if adjacent to at least one item of that type
+   */
+  public boolean hasAdjacentItemOfType(Equipment eq, Class<?> type) {
+    if (eq == null || type == null)
+      return false;
+
+    for (var other : positions.keySet()) {
+      if (type.isInstance(other.item()) && isAdjacent(eq, other)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
 }
