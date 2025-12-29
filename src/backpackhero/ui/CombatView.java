@@ -22,6 +22,8 @@ import backpackhero.model.item.Curse;
  */
 public class CombatView {
     private static final Color TEXT_COLOR = Color.WHITE;
+    private static final int ENEMY_CARD_WIDTH = 150;
+    private static final int ENEMY_CARD_HEIGHT = 140;
 
     /**
      * Runs the main combat loop until the encounter ends.
@@ -70,12 +72,86 @@ public class CombatView {
     private static void drawHUD(Graphics2D g, Combat combat, int w, int h) {
         g.setColor(TEXT_COLOR);
 
-        var heroX = (int) (w * 0.25) - 50;
-        var enemyX = (int) (w * 0.75) - 50;
+        var heroX = (int) (w * 0.15) - 50;
         var startY = 50;
 
         drawHeroStats(g, combat.hero(), heroX, startY);
-        drawEnemyStats(g, combat.enemy(), enemyX, startY);
+        drawAllEnemies(g, combat, w, h);
+    }
+
+    private static void drawAllEnemies(Graphics2D g, Combat combat, int w, int h) {
+        var aliveEnemies = combat.aliveEnemies();
+        int count = aliveEnemies.size();
+        if (count == 0)
+            return;
+
+        // Calculate positions based on enemy count
+        int startX;
+        int spacing = ENEMY_CARD_WIDTH + 30;
+        int totalWidth = count * ENEMY_CARD_WIDTH + (count - 1) * 30;
+        startX = (int) (w * 0.55) + (w / 4 - totalWidth / 2);
+
+        int y = 30;
+        for (int i = 0; i < count; i++) {
+            var enemy = aliveEnemies.get(i);
+            int x = startX + i * spacing;
+            boolean isSelected = (enemy == combat.selectedTarget());
+            drawEnemyCard(g, enemy, x, y, isSelected);
+        }
+    }
+
+    private static void drawEnemyCard(Graphics2D g, Enemy enemy, int x, int y, boolean isSelected) {
+        // Draw card background
+        if (isSelected) {
+            g.setColor(new Color(80, 80, 0, 180));
+        } else {
+            g.setColor(new Color(40, 40, 40, 180));
+        }
+        g.fillRoundRect(x, y, ENEMY_CARD_WIDTH, ENEMY_CARD_HEIGHT, 10, 10);
+
+        // Draw border
+        g.setColor(isSelected ? Color.YELLOW : Color.GRAY);
+        g.drawRoundRect(x, y, ENEMY_CARD_WIDTH, ENEMY_CARD_HEIGHT, 10, 10);
+
+        // Draw stats
+        g.setColor(TEXT_COLOR);
+        int textX = x + 10;
+        int textY = y + 20;
+        g.drawString(enemy.getName(), textX, textY);
+        textY += 18;
+        g.drawString("HP: " + enemy.hp() + "/" + enemy.maxHp(), textX, textY);
+        textY += 18;
+        g.drawString("Block: " + enemy.protection(), textX, textY);
+        textY += 25;
+        drawTelegraph(g, enemy, textX, textY);
+    }
+
+    // Returns the enemy card bounds for click detection
+    private static Rectangle2D.Float getEnemyCardBounds(Combat combat, int enemyIndex, int w, int h) {
+        var aliveEnemies = combat.aliveEnemies();
+        int count = aliveEnemies.size();
+        if (enemyIndex >= count)
+            return null;
+
+        int spacing = ENEMY_CARD_WIDTH + 30;
+        int totalWidth = count * ENEMY_CARD_WIDTH + (count - 1) * 30;
+        int startX = (int) (w * 0.55) + (w / 4 - totalWidth / 2);
+
+        int x = startX + enemyIndex * spacing;
+        int y = 30;
+        return new Rectangle2D.Float(x, y, ENEMY_CARD_WIDTH, ENEMY_CARD_HEIGHT);
+    }
+
+    // Check if click is on any enemy card and return the enemy
+    private static Enemy getClickedEnemy(Combat combat, int clickX, int clickY, int w, int h) {
+        var aliveEnemies = combat.aliveEnemies();
+        for (int i = 0; i < aliveEnemies.size(); i++) {
+            var bounds = getEnemyCardBounds(combat, i, w, h);
+            if (bounds != null && bounds.contains(clickX, clickY)) {
+                return aliveEnemies.get(i);
+            }
+        }
+        return null;
     }
 
     private static void drawHeroStats(Graphics2D g, Hero hero, int x, int y) {
@@ -90,15 +166,6 @@ public class CombatView {
         g.drawString("Block: " + hero.protection(), x, y);
         y += 20;
         g.drawString("XP: " + hero.experience() + "/" + (hero.level() * 10), x, y);
-    }
-
-    private static void drawEnemyStats(Graphics2D g, Enemy enemy, int x, int y) {
-        g.drawString("Enemy: " + enemy.getName(), x, y);
-        y += 20;
-        g.drawString("HP: " + enemy.hp() + "/" + enemy.maxHp(), x, y);
-        y += 20;
-        g.drawString("Block: " + enemy.protection(), x, y);
-        drawTelegraph(g, enemy, x, y + 40);
     }
 
     private static void drawTelegraph(Graphics2D g, Enemy enemy, int x, int y) {
@@ -149,6 +216,9 @@ public class CombatView {
             PointerEvent pe) {
         var x = pe.location().x();
         var y = pe.location().y();
+        var screen = context.getScreenInfo();
+        int w = screen.width();
+        int h = screen.height();
 
         // Bouton End Turn
         if (btn.contains(x, y)) {
@@ -156,6 +226,13 @@ public class CombatView {
             if (curse != null) {
                 return handleCurseResolution(context, combat, bpView, curse);
             }
+            return true;
+        }
+
+        // Clic sur un ennemi pour le sélectionner comme cible
+        var clickedEnemy = getClickedEnemy(combat, x, y, w, h);
+        if (clickedEnemy != null) {
+            combat.setSelectedTarget(clickedEnemy);
             return true;
         }
 

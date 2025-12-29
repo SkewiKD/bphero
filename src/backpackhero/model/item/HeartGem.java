@@ -45,6 +45,6 @@ public record HeartGem() implements Item {
 
     @Override
     public boolean execute(Combat combat, Hero hero) {
-        return false; // Passive, not directly usable
+        return false;
     }
 }

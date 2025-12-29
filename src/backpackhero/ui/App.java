@@ -6,6 +6,7 @@ import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
 import com.github.forax.zen.PointerEvent;
 import java.util.ArrayList;
+import java.util.List;
 
 import backpackhero.model.Floor;
 import backpackhero.model.Hero;
@@ -15,6 +16,7 @@ import backpackhero.model.Room;
 import backpackhero.model.RoomType;
 import backpackhero.model.Position;
 
+import backpackhero.model.enemy.Enemy;
 import backpackhero.model.enemy.Ratwolf;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Item;
@@ -22,6 +24,7 @@ import backpackhero.model.item.Sword;
 import backpackhero.model.item.HeartGem;
 import backpackhero.model.item.Gold;
 import backpackhero.model.LootTable;
+import backpackhero.model.Randoms;
 
 /**
  * Main application class for the Backpack Hero game.
@@ -234,9 +237,9 @@ public class App {
     }
 
     private static Result handleCombat(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
-        // starts combat with a ratwolf
-        var enemy = Ratwolf.spawn();
-        var combat = new Combat(hero, enemy);
+        // Spawn enemies based on floor level
+        var enemies = spawnEnemiesForFloor(floor.getFloorNumber());
+        var combat = new Combat(hero, enemies);
 
         if (!CombatView.combatLoop(context, combat)) {
             return Result.QUIT;
@@ -249,6 +252,35 @@ public class App {
         }
 
         return handlePostCombat(context, floor, view, hero);
+    }
+
+    /**
+     * Spawns enemies based on floor level.
+     * Floor 1: 1 enemy
+     * Floor 2: 1-2 enemies
+     * Floor 3+: 2-3 enemies
+     */
+    private static List<Enemy> spawnEnemiesForFloor(int floorLevel) {
+        var enemies = new ArrayList<Enemy>();
+
+        int minEnemies, maxEnemies;
+        if (floorLevel == 1) {
+            minEnemies = 1;
+            maxEnemies = 1;
+        } else if (floorLevel == 2) {
+            minEnemies = 1;
+            maxEnemies = 2;
+        } else {
+            minEnemies = 2;
+            maxEnemies = 3;
+        }
+
+        int count = minEnemies + Randoms.nextInt(maxEnemies - minEnemies + 1);
+        for (int i = 0; i < count; i++) {
+            enemies.add(Ratwolf.spawn());
+        }
+
+        return enemies;
     }
 
     private static Result handlePostCombat(ApplicationContext context, Floor floor, FloorView view, Hero hero) {

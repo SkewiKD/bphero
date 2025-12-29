@@ -1,38 +1,50 @@
 package backpackhero.model;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import backpackhero.model.enemy.Enemy;
 import backpackhero.model.item.Curse;
 
 /**
- * Manages a single combat encounter between the hero and an enemy.
+ * Manages a combat encounter between the hero and one or more enemies.
  * Handles turn sequencing, damage, XP awards on kills, and curse delivery.
- * Combat ends when either combatant's HP reaches zero.
+ * Combat ends when the hero dies or all enemies are defeated.
  */
 public final class Combat {
   /** The player character. */
   private final Hero hero;
-  /** The enemy character. */
-  private final Enemy enemy;
+  /** The list of enemies in this combat. */
+  private final List<Enemy> enemies;
+  /** The currently selected target for attacks. */
+  private Enemy selectedTarget;
 
   /**
-   * Initializes a combat encounter.
-   * Resets hero turn state, refills mana, clears enemy protection, and
-   * has the enemy plan its first action (telegraph).
+   * Initializes a combat encounter with multiple enemies.
+   * Resets hero turn state, refills mana, initializes all enemies.
    *
-   * @param hero  the player (must not be null)
-   * @param enemy the opponent (must not be null)
+   * @param hero    the player (must not be null)
+   * @param enemies the opponents (must not be null or empty)
    */
-  public Combat(Hero hero, Enemy enemy) {
+  public Combat(Hero hero, List<Enemy> enemies) {
     Objects.requireNonNull(hero, "hero is null");
-    Objects.requireNonNull(enemy, "enemy is null");
+    Objects.requireNonNull(enemies, "enemies is null");
+    if (enemies.isEmpty()) {
+      throw new IllegalArgumentException("enemies list cannot be empty");
+    }
+
     this.hero = hero;
-    this.enemy = enemy;
+    this.enemies = new ArrayList<>(enemies);
+    this.selectedTarget = enemies.get(0); // Default to first enemy
+
     hero.resetHeroTurn();
     hero.refillMana();
-    enemy.resetProtection();
-    enemy.planNextAction(); // initial telegraph
+
+    for (var enemy : enemies) {
+      enemy.resetProtection();
+      enemy.planNextAction();
+    }
   }
 
   /**
@@ -45,16 +57,60 @@ public final class Combat {
   }
 
   /**
-   * Returns the enemy in this combat.
+   * Returns all enemies in this combat.
    *
-   * @return the Enemy instance
+   * @return unmodifiable list of enemies
    */
-  public Enemy enemy() {
-    return enemy;
+  public List<Enemy> enemies() {
+    return List.copyOf(enemies);
   }
 
   /**
-   * Deals damage from the hero's side (via items or abilities).
+   * Returns only the living enemies.
+   *
+   * @return list of alive enemies
+   */
+  public List<Enemy> aliveEnemies() {
+    return enemies.stream().filter(Enemy::isAlive).toList();
+  }
+
+  /**
+   * Returns the currently selected target for attacks.
+   *
+   * @return the selected Enemy, or null if none selected
+   */
+  public Enemy selectedTarget() {
+    return selectedTarget;
+  }
+
+  /**
+   * Sets the target for the next attack.
+   *
+   * @param target the enemy to target (must be in the combat and alive)
+   */
+  public void setSelectedTarget(Enemy target) {
+    if (target != null && !enemies.contains(target)) {
+      throw new IllegalArgumentException("Target is not in this combat");
+    }
+    if (target != null && !target.isAlive()) {
+      throw new IllegalArgumentException("Cannot target a dead enemy");
+    }
+    this.selectedTarget = target;
+  }
+
+  /**
+   * Automatically selects the first alive enemy as target if current target is
+   * dead.
+   */
+  public void autoSelectTarget() {
+    if (selectedTarget == null || !selectedTarget.isAlive()) {
+      var alive = aliveEnemies();
+      selectedTarget = alive.isEmpty() ? null : alive.get(0);
+    }
+  }
+
+  /**
+   * Deals damage from the hero's side to the selected target.
    * Awards XP if the enemy dies from this damage. Does not consume resources.
    *
    * @param dmg damage to deal (must be non-negative)
@@ -62,26 +118,39 @@ public final class Combat {
   public void heroDealDamage(int dmg) {
     if (dmg < 0)
       throw new IllegalArgumentException("dmg < 0");
-    if (dmg == 0 || !enemy.isAlive())
+
+    autoSelectTarget();
+
+    if (dmg == 0 || selectedTarget == null || !selectedTarget.isAlive())
       return;
-    enemy.takeDamage(dmg);
-    if (!enemy.isAlive()) {
-      hero.addExperience(enemy.getXpReward());
+
+    selectedTarget.takeDamage(dmg);
+    if (!selectedTarget.isAlive()) {
+      hero.addExperience(selectedTarget.getXpReward());
+      autoSelectTarget(); // Switch to next alive enemy
     }
   }
 
   /**
-   * Ends the hero's turn and executes the enemy's planned action.
-   * After execution, the enemy plans its next action and the hero's turn resets.
+   * Ends the hero's turn and executes all enemies' planned actions.
+   * After execution, each enemy plans its next action and the hero's turn resets.
    *
-   * @return a Curse if the enemy's action was CURSE, otherwise null
+   * @return a Curse if any enemy's action was CURSE, otherwise null
    */
   public Curse endHeroTurnAndPlayEnemy() {
-    if (!enemy.isAlive())
-      return null;
+    Curse curse = null;
 
-    var curse = enemy.executeAction(hero);
-    enemy.planNextAction();
+    for (var enemy : enemies) {
+      if (!enemy.isAlive())
+        continue;
+
+      var enemyCurse = enemy.executeAction(hero);
+      if (enemyCurse != null) {
+        curse = enemyCurse; // Return last curse (could accumulate if needed)
+      }
+      enemy.planNextAction();
+    }
+
     hero.resetHeroTurn();
     return curse;
   }
@@ -89,9 +158,20 @@ public final class Combat {
   /**
    * Checks whether combat has concluded.
    *
-   * @return {@code true} if either combatant is dead
+   * @return {@code true} if hero is dead OR all enemies are dead
    */
   public boolean finished() {
-    return !hero.isAlive() || !enemy.isAlive();
+    return !hero.isAlive() || aliveEnemies().isEmpty();
+  }
+
+  /**
+   * Returns the number of alive enemies.
+   *
+   * @return count of living enemies
+   */
+  public int aliveEnemyCount() {
+    return enemies.stream()
+        .mapToInt(e -> e.isAlive() ? 1 : 0)
+        .sum();
   }
 }
