@@ -16,15 +16,14 @@ import backpackhero.model.Room;
 import backpackhero.model.RoomType;
 import backpackhero.model.Position;
 
+import backpackhero.model.enemy.EnemyPool;
 import backpackhero.model.enemy.Enemy;
-import backpackhero.model.enemy.Ratwolf;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Item;
 import backpackhero.model.item.Sword;
 import backpackhero.model.item.HeartGem;
 import backpackhero.model.item.Gold;
 import backpackhero.model.LootTable;
-import backpackhero.model.Randoms;
 
 /**
  * Main application class for the Backpack Hero game.
@@ -255,32 +254,12 @@ public class App {
     }
 
     /**
-     * Spawns enemies based on floor level.
-     * Floor 1: 1 enemy
-     * Floor 2: 1-2 enemies
-     * Floor 3+: 2-3 enemies
+     * Spawns enemies for a floor using EnemyPool.
+     * Delegates to the data-driven pool system.
      */
     private static List<Enemy> spawnEnemiesForFloor(int floorLevel) {
-        var enemies = new ArrayList<Enemy>();
-
-        int minEnemies, maxEnemies;
-        if (floorLevel == 1) {
-            minEnemies = 1;
-            maxEnemies = 1;
-        } else if (floorLevel == 2) {
-            minEnemies = 1;
-            maxEnemies = 2;
-        } else {
-            minEnemies = 2;
-            maxEnemies = 3;
-        }
-
-        int count = minEnemies + Randoms.nextInt(maxEnemies - minEnemies + 1);
-        for (int i = 0; i < count; i++) {
-            enemies.add(Ratwolf.spawn());
-        }
-
-        return enemies;
+        int count = EnemyPool.getEnemyCount(floorLevel);
+        return EnemyPool.spawnMultipleForFloor(floorLevel, count);
     }
 
     private static Result handlePostCombat(ApplicationContext context, Floor floor, FloorView view, Hero hero) {

@@ -2,7 +2,6 @@ package backpackhero.model.enemy;
 
 import backpackhero.model.Hero;
 import backpackhero.model.Randoms;
-import backpackhero.model.item.Curse;
 
 import java.util.Map;
 import java.util.Objects;
@@ -167,46 +166,60 @@ public final class Enemy {
 
   /**
    * Randomly selects the next action based on weights.
+   * Uses deterministic iteration order (EnemyAction.values()) for consistency.
    */
   public void planNextAction() {
-    var total = actionWeights.values().stream().mapToInt(Integer::intValue).sum();
+    // Sum only positive weights
+    var total = actionWeights.values().stream()
+        .filter(w -> w > 0)
+        .mapToInt(Integer::intValue)
+        .sum();
     if (total <= 0)
       throw new IllegalStateException("sum(weights) <= 0");
 
     var r = Randoms.nextInt(total);
     var acc = 0;
-    for (var entry : actionWeights.entrySet()) {
-      acc += entry.getValue();
+    // Iterate in deterministic order (enum declaration order)
+    for (var action : EnemyAction.values()) {
+      var weight = actionWeights.getOrDefault(action, 0);
+      if (weight <= 0)
+        continue; // Skip zero/negative weights
+      acc += weight;
       if (r < acc) {
-        plannedAction = entry.getKey();
+        plannedAction = action;
         return;
       }
     }
   }
 
   /**
+   * Starts the enemy's turn by resetting temporary state.
+   * Should be called at the beginning of each enemy turn.
+   */
+  public void startTurn() {
+    resetProtection();
+  }
+
+  /**
    * Executes the planned action against the hero.
-   * Resets protection before acting. Returns a Curse if the action was CURSE.
+   * Returns the action that was executed.
+   * Does NOT reset protection - call startTurn() first.
    *
    * @param hero the target (must not be null)
-   * @return Curse if applicable, otherwise null
+   * @return the EnemyAction that was executed
    */
-  public Curse executeAction(Hero hero) {
+  public EnemyAction act(Hero hero) {
     Objects.requireNonNull(hero, "hero");
     if (plannedAction == null)
       throw new IllegalStateException("plannedAction is null (call planNextAction first)");
 
-    resetProtection();
-
-    Curse curse = null;
     switch (plannedAction) {
       case ATTACK -> hero.takeDamage(attackDamage);
       case DEFEND -> addProtection(defendBlock);
       case CURSE -> {
-        curse = new Curse();
       }
     }
-    return curse;
+    return plannedAction;
   }
 
   /**

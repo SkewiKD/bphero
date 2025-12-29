@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 import backpackhero.model.enemy.Enemy;
+import backpackhero.model.enemy.EnemyAction;
 import backpackhero.model.item.Curse;
 
 /**
@@ -19,6 +20,8 @@ public final class Combat {
   private final List<Enemy> enemies;
   /** The currently selected target for attacks. */
   private Enemy selectedTarget;
+  /** List of pending curses to resolve. */
+  private final List<Curse> pendingCurses = new ArrayList<>();
 
   /**
    * Initializes a combat encounter with multiple enemies.
@@ -36,13 +39,13 @@ public final class Combat {
 
     this.hero = hero;
     this.enemies = new ArrayList<>(enemies);
-    this.selectedTarget = enemies.get(0); // Default to first enemy
+    this.selectedTarget = enemies.get(0);
 
     hero.resetHeroTurn();
     hero.refillMana();
 
     for (var enemy : enemies) {
-      enemy.resetProtection();
+      enemy.startTurn();
       enemy.planNextAction();
     }
   }
@@ -111,7 +114,7 @@ public final class Combat {
 
   /**
    * Deals damage from the hero's side to the selected target.
-   * Awards XP if the enemy dies from this damage. Does not consume resources.
+   * Awards XP if the enemy dies from this damage.
    *
    * @param dmg damage to deal (must be non-negative)
    */
@@ -127,32 +130,86 @@ public final class Combat {
     selectedTarget.takeDamage(dmg);
     if (!selectedTarget.isAlive()) {
       hero.addExperience(selectedTarget.getXpReward());
-      autoSelectTarget(); // Switch to next alive enemy
+      autoSelectTarget();
     }
   }
 
   /**
-   * Ends the hero's turn and executes all enemies' planned actions.
-   * After execution, each enemy plans its next action and the hero's turn resets.
+   * Checks if there are pending curses to resolve.
    *
-   * @return a Curse if any enemy's action was CURSE, otherwise null
+   * @return true if at least one curse is waiting
    */
-  public Curse endHeroTurnAndPlayEnemy() {
-    Curse curse = null;
+  public boolean hasPendingCurse() {
+    return !pendingCurses.isEmpty();
+  }
 
+  /**
+   * Returns the number of pending curses.
+   *
+   * @return count of pending curses
+   */
+  public int pendingCurseCount() {
+    return pendingCurses.size();
+  }
+
+  /**
+   * Refuses the current pending curse (hero takes damage instead).
+   *
+   * @throws IllegalStateException if no pending curse
+   */
+  public void refusePendingCurse() {
+    if (pendingCurses.isEmpty()) {
+      throw new IllegalStateException("No pending curse to refuse");
+    }
+    pendingCurses.remove(0); // Remove the curse
+    hero.refuseCurse(); // Apply damage
+  }
+
+  /**
+   * Attempts to place the current pending curse at the specified position.
+   * Also applies passives after successful placement.
+   *
+   * @param row target row in backpack
+   * @param col target column in backpack
+   * @return true if placement succeeded
+   * @throws IllegalStateException if no pending curse
+   */
+  public boolean placePendingCurse(int row, int col) {
+    if (pendingCurses.isEmpty()) {
+      throw new IllegalStateException("No pending curse to place");
+    }
+
+    var curse = pendingCurses.get(0);
+    var backpack = hero.backpack();
+
+    if (backpack.insertCurse(curse, row, col)) {
+      pendingCurses.remove(0); // Remove only if successfully placed
+      backpack.applyPassivesTo(hero);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Ends the hero's turn and executes all enemies' planned actions.
+   * Curses are queued for later resolution (not returned).
+   */
+  public void endHeroTurnAndPlayEnemy() {
     for (var enemy : enemies) {
       if (!enemy.isAlive())
         continue;
 
-      var enemyCurse = enemy.executeAction(hero);
-      if (enemyCurse != null) {
-        curse = enemyCurse; // Return last curse (could accumulate if needed)
+      enemy.startTurn();
+      var action = enemy.act(hero);
+
+      if (action == EnemyAction.CURSE) {
+        pendingCurses.add(new Curse());
       }
+
       enemy.planNextAction();
     }
 
     hero.resetHeroTurn();
-    return curse;
   }
 
   /**

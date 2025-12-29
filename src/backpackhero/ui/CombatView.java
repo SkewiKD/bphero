@@ -13,7 +13,6 @@ import backpackhero.model.Combat;
 import backpackhero.model.Hero;
 import backpackhero.model.RoomType;
 import backpackhero.model.enemy.Enemy;
-import backpackhero.model.item.Curse;
 
 /**
  * Manages the combat screen UI, including backpack display, HUD, and input
@@ -222,9 +221,12 @@ public class CombatView {
 
         // Bouton End Turn
         if (btn.contains(x, y)) {
-            var curse = combat.endHeroTurnAndPlayEnemy();
-            if (curse != null) {
-                return handleCurseResolution(context, combat, bpView, curse);
+            combat.endHeroTurnAndPlayEnemy();
+            // Handle all pending curses
+            while (combat.hasPendingCurse()) {
+                if (!handleCurseResolution(context, combat, bpView)) {
+                    return false;
+                }
             }
             return true;
         }
@@ -274,25 +276,26 @@ public class CombatView {
     }
 
     private static boolean handleCurseResolution(ApplicationContext context,
-            Combat combat, BackpackView bpView,
-            Curse curse) {
+            Combat combat, BackpackView bpView) {
         var screen = context.getScreenInfo();
         var acceptBtn = getAcceptButton(screen.width(), screen.height());
         var refuseBtn = getRefuseButton(screen.width(), screen.height());
 
-        while (true) {
+        while (combat.hasPendingCurse()) {
             renderCurseChoice(context, combat.hero(), bpView, acceptBtn, refuseBtn);
-            Boolean res = processCurseEvent(context, combat, bpView,
-                    curse, acceptBtn, refuseBtn);
-            if (res != null) {
-                return res;
+            var res = processCurseEvent(context, combat, bpView, acceptBtn, refuseBtn);
+            if (res == null) {
+                continue;
+            }
+            if (!res) {
+                return false;
             }
         }
+        return true;
     }
 
     private static Boolean processCurseEvent(ApplicationContext context,
             Combat combat, BackpackView bpView,
-            Curse curse,
             Rectangle2D.Float acceptBtn,
             Rectangle2D.Float refuseBtn) {
         var event = context.pollOrWaitEvent(10);
@@ -311,8 +314,7 @@ public class CombatView {
             }
             case PointerEvent pe -> {
                 if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
-                    if (handleCurseClick(context, combat, bpView,
-                            curse, acceptBtn, refuseBtn, pe)) {
+                    if (handleCurseClick(context, combat, bpView, acceptBtn, refuseBtn, pe)) {
                         return true;
                     }
                 }
@@ -326,7 +328,6 @@ public class CombatView {
 
     private static boolean handleCurseClick(ApplicationContext context,
             Combat combat, BackpackView bpView,
-            Curse curse,
             Rectangle2D.Float acceptBtn,
             Rectangle2D.Float refuseBtn,
             PointerEvent pe) {
@@ -334,10 +335,10 @@ public class CombatView {
         var y = pe.location().y();
 
         if (acceptBtn.contains(x, y)) {
-            return handleCursePlacement(context, combat, bpView, curse);
+            return handleCursePlacement(context, combat, bpView);
         }
         if (refuseBtn.contains(x, y)) {
-            combat.hero().refuseCurse();
+            combat.refusePendingCurse();
             return true;
         }
         return false;
@@ -382,8 +383,7 @@ public class CombatView {
     }
 
     private static boolean handleCursePlacement(ApplicationContext context,
-            Combat combat, BackpackView bpView,
-            Curse curse) {
+            Combat combat, BackpackView bpView) {
         var hero = combat.hero();
         var screen = context.getScreenInfo();
         var centerX = screen.width() / 2;
@@ -408,7 +408,7 @@ public class CombatView {
                 }
                 case PointerEvent pe -> {
                     if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
-                        if (tryPlaceCurse(hero, bpView, pe, curse)) {
+                        if (tryPlaceCurse(combat, bpView, pe)) {
                             return true;
                         }
                     }
@@ -419,17 +419,12 @@ public class CombatView {
         }
     }
 
-    private static boolean tryPlaceCurse(Hero hero, BackpackView bpView,
-            PointerEvent pe, Curse curse) {
+    private static boolean tryPlaceCurse(Combat combat, BackpackView bpView,
+            PointerEvent pe) {
         try {
             var row = bpView.rowFromY(pe.location().y());
             var col = bpView.columnFromX(pe.location().x());
-
-            var backpack = hero.backpack();
-            if (backpack.insertCurse(curse, row, col)) {
-                backpack.applyPassivesTo(hero);
-                return true;
-            }
+            return combat.placePendingCurse(row, col);
         } catch (IllegalArgumentException e) {
         }
         return false;
