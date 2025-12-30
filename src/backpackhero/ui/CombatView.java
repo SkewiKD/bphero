@@ -21,8 +21,8 @@ import backpackhero.model.enemy.Enemy;
  */
 public class CombatView {
     private static final Color TEXT_COLOR = Color.WHITE;
-    private static final int ENEMY_CARD_WIDTH = 150;
-    private static final int ENEMY_CARD_HEIGHT = 140;
+    private static final int CARD_WIDTH = 150;
+    private static final int CARD_HEIGHT = 140;
 
     /**
      * Runs the main combat loop until the encounter ends.
@@ -86,8 +86,8 @@ public class CombatView {
 
         // Calculate positions based on enemy count
         int startX;
-        int spacing = ENEMY_CARD_WIDTH + 30;
-        int totalWidth = count * ENEMY_CARD_WIDTH + (count - 1) * 30;
+        int spacing = CARD_WIDTH + 30;
+        int totalWidth = count * CARD_WIDTH + (count - 1) * 30;
         startX = (int) (w * 0.55) + (w / 4 - totalWidth / 2);
 
         int y = 30;
@@ -106,11 +106,11 @@ public class CombatView {
         } else {
             g.setColor(new Color(40, 40, 40, 180));
         }
-        g.fillRoundRect(x, y, ENEMY_CARD_WIDTH, ENEMY_CARD_HEIGHT, 10, 10);
+        g.fillRoundRect(x, y, CARD_WIDTH, CARD_HEIGHT, 10, 10);
 
         // Draw border
         g.setColor(isSelected ? Color.YELLOW : Color.GRAY);
-        g.drawRoundRect(x, y, ENEMY_CARD_WIDTH, ENEMY_CARD_HEIGHT, 10, 10);
+        g.drawRoundRect(x, y, CARD_WIDTH, CARD_HEIGHT, 10, 10);
 
         // Draw stats
         g.setColor(TEXT_COLOR);
@@ -132,13 +132,13 @@ public class CombatView {
         if (enemyIndex >= count)
             return null;
 
-        int spacing = ENEMY_CARD_WIDTH + 30;
-        int totalWidth = count * ENEMY_CARD_WIDTH + (count - 1) * 30;
+        int spacing = CARD_WIDTH + 30;
+        int totalWidth = count * CARD_WIDTH + (count - 1) * 30;
         int startX = (int) (w * 0.55) + (w / 4 - totalWidth / 2);
 
         int x = startX + enemyIndex * spacing;
         int y = 30;
-        return new Rectangle2D.Float(x, y, ENEMY_CARD_WIDTH, ENEMY_CARD_HEIGHT);
+        return new Rectangle2D.Float(x, y, CARD_WIDTH, CARD_HEIGHT);
     }
 
     // Check if click is on any enemy card and return the enemy
@@ -154,6 +154,16 @@ public class CombatView {
     }
 
     private static void drawHeroStats(Graphics2D g, Hero hero, int x, int y) {
+        // Draw card background
+        g.setColor(new Color(40, 40, 40, 180));
+        g.fillRoundRect(x - 10, y - 15, CARD_WIDTH, CARD_HEIGHT, 10, 10);
+
+        // Draw white border
+        g.setColor(Color.WHITE);
+        g.drawRoundRect(x - 10, y - 15, CARD_WIDTH, CARD_HEIGHT, 10, 10);
+
+        // Draw stats
+        g.setColor(TEXT_COLOR);
         g.drawString("Hero Stats:", x, y);
         y += 20;
         g.drawString("HP: " + hero.hp() + "/" + Hero.MAX_HP, x, y);
