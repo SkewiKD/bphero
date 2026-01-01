@@ -61,6 +61,7 @@ public record HealthPotion(String name, int healAmount) implements Item {
     @Override
     public boolean execute(Combat combat, Hero hero) {
         hero.heal(healAmount);
+        hero.removeStatusEffect(backpackhero.model.StatusEffect.POISON);
         return true;
     }
 

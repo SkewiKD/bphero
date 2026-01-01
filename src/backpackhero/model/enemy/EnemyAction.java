@@ -9,5 +9,11 @@ public enum EnemyAction {
     /** Gains protection (shield). */
     DEFEND,
     /** Attempts to place a curse in the hero's backpack. */
-    CURSE
+    CURSE,
+    /** Applies poison stacks to the hero. */
+    POISON,
+    /** Increases self RAGE (permanent damage boost). */
+    RAGE,
+    /** Applies weakness to the hero (decreases hero damage). */
+    WEAK
 }

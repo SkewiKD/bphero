@@ -100,17 +100,21 @@ public class CombatView {
     }
 
     private static void drawEnemyCard(Graphics2D g, Enemy enemy, int x, int y, boolean isSelected) {
+        // Calculate dynamic height based on effects count
+        int effectsCount = enemy.getStatusEffects().size();
+        int cardHeight = CARD_HEIGHT + (effectsCount > 0 ? effectsCount * 8 : 0);
+
         // Draw card background
         if (isSelected) {
             g.setColor(new Color(80, 80, 0, 180));
         } else {
             g.setColor(new Color(40, 40, 40, 180));
         }
-        g.fillRoundRect(x, y, CARD_WIDTH, CARD_HEIGHT, 10, 10);
+        g.fillRoundRect(x, y, CARD_WIDTH, cardHeight, 10, 10);
 
         // Draw border
         g.setColor(isSelected ? Color.YELLOW : Color.GRAY);
-        g.drawRoundRect(x, y, CARD_WIDTH, CARD_HEIGHT, 10, 10);
+        g.drawRoundRect(x, y, CARD_WIDTH, cardHeight, 10, 10);
 
         // Draw stats
         g.setColor(TEXT_COLOR);
@@ -121,7 +125,22 @@ public class CombatView {
         g.drawString("HP: " + enemy.hp() + "/" + enemy.maxHp(), textX, textY);
         textY += 18;
         g.drawString("Block: " + enemy.protection(), textX, textY);
-        textY += 25;
+
+        // Show active effects (Poison, etc.)
+        var effects = enemy.getStatusEffects();
+        if (!effects.isEmpty()) {
+            textY += 15;
+            g.setColor(Color.GREEN);
+            for (var instance : effects) {
+                g.drawString(instance.effect() + ": " + instance.power() + " (" + instance.duration() + " Turns)",
+                        textX,
+                        textY);
+                textY += 12;
+            }
+            g.setColor(TEXT_COLOR); // Reset color
+        }
+
+        textY += 15;
         drawTelegraph(g, enemy, textX, textY);
     }
 
@@ -154,13 +173,17 @@ public class CombatView {
     }
 
     private static void drawHeroStats(Graphics2D g, Hero hero, int x, int y) {
+        // Calculate dynamic height based on effects count
+        int effectsCount = hero.getStatusEffects().size();
+        int cardHeight = CARD_HEIGHT + (effectsCount > 0 ? effectsCount * 8 : 0);
+
         // Draw card background
         g.setColor(new Color(40, 40, 40, 180));
-        g.fillRoundRect(x - 10, y - 15, CARD_WIDTH, CARD_HEIGHT, 10, 10);
+        g.fillRoundRect(x - 10, y - 15, CARD_WIDTH, cardHeight, 10, 10);
 
         // Draw white border
         g.setColor(Color.WHITE);
-        g.drawRoundRect(x - 10, y - 15, CARD_WIDTH, CARD_HEIGHT, 10, 10);
+        g.drawRoundRect(x - 10, y - 15, CARD_WIDTH, cardHeight, 10, 10);
 
         // Draw stats
         g.setColor(TEXT_COLOR);
@@ -175,6 +198,18 @@ public class CombatView {
         g.drawString("Block: " + hero.protection(), x, y);
         y += 20;
         g.drawString("XP: " + hero.experience() + "/" + (hero.level() * 10), x, y);
+
+        // Show active effects
+        var effects = hero.getStatusEffects();
+        if (!effects.isEmpty()) {
+            y += 15;
+            g.setColor(Color.GREEN);
+            for (var instance : effects) {
+                g.drawString(instance.effect() + ": " + instance.power() + " (" + instance.duration() + " Turns)",
+                        x, y);
+                y += 15;
+            }
+        }
     }
 
     private static void drawTelegraph(Graphics2D g, Enemy enemy, int x, int y) {
@@ -186,6 +221,9 @@ public class CombatView {
                 case ATTACK -> "Attack " + enemy.getAttackDamage();
                 case DEFEND -> "Defend " + enemy.getDefendBlock();
                 case CURSE -> "Curse";
+                case POISON -> "Poison 2";
+                case RAGE -> "Rage 2";
+                case WEAK -> "Weak 2";
             };
             g.drawString(intent, x, y);
         } else {

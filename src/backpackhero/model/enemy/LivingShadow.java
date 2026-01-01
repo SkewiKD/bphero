@@ -15,7 +15,8 @@ public final class LivingShadow {
     private static final Map<EnemyAction, Integer> ACTION_WEIGHTS = Map.of(
             EnemyAction.ATTACK, 5,
             EnemyAction.DEFEND, 2,
-            EnemyAction.CURSE, 2);
+            EnemyAction.CURSE, 2,
+            EnemyAction.RAGE, 3);
 
     /**
      * Creates a new Living Shadow enemy instance.

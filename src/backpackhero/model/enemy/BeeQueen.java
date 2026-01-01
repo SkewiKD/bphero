@@ -13,9 +13,11 @@ public final class BeeQueen {
     private static final String NAME = "Queen Bee";
     private static final int MAX_HP = 60, ATK = 14, DEF_BLOCK = 14, XP = 25;
     private static final Map<EnemyAction, Integer> ACTION_WEIGHTS = Map.of(
-            EnemyAction.ATTACK, 3,
+            EnemyAction.ATTACK, 4,
             EnemyAction.DEFEND, 3,
-            EnemyAction.CURSE, 2);
+            EnemyAction.CURSE, 2,
+            EnemyAction.POISON, 3,
+            EnemyAction.WEAK, 2);
 
     /**
      * Creates a new Queen Bee enemy instance.

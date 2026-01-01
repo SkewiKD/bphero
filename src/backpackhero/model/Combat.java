@@ -124,10 +124,18 @@ public final class Combat {
 
     autoSelectTarget();
 
-    if (dmg == 0 || selectedTarget == null || !selectedTarget.isAlive())
+    if (selectedTarget == null || !selectedTarget.isAlive())
       return;
 
-    selectedTarget.takeDamage(dmg);
+    // Apply RAGE and WEAK modifiers
+    int rage = hero.getStatusStacks(StatusEffect.RAGE);
+    int weak = hero.getStatusStacks(StatusEffect.WEAK);
+    int finalDamage = Math.max(0, dmg + rage - weak);
+
+    if (finalDamage == 0)
+      return;
+
+    selectedTarget.takeDamage(finalDamage);
     if (!selectedTarget.isAlive()) {
       hero.addExperience(selectedTarget.getXpReward());
       autoSelectTarget();
@@ -195,20 +203,33 @@ public final class Combat {
    * Curses are queued for later resolution (not returned).
    */
   public void endHeroTurnAndPlayEnemy() {
+    // 1. Hero turn-end effects
+    hero.applyTurnEndEffects(); // POISON damage
+    hero.decayStatusEffects(); // All effects -1
+
+    // 2. Enemies act
     for (var enemy : enemies) {
       if (!enemy.isAlive())
         continue;
 
       enemy.startTurn();
-      var action = enemy.act(hero);
+      var action = enemy.act(hero); // POISON is applied here in Enemy.act()
 
       if (action == EnemyAction.CURSE) {
         pendingCurses.add(new Curse());
       }
 
       enemy.planNextAction();
+      enemy.applyTurnEndEffects(); // Take poison damage
+      enemy.decayStatusEffects();
+
+      // Check for death from poison/turn-end effects
+      if (!enemy.isAlive()) {
+        hero.addExperience(enemy.getXpReward());
+      }
     }
 
+    // 3. Hero new turn
     hero.resetHeroTurn();
   }
 

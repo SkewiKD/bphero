@@ -1,0 +1,68 @@
+package backpackhero.model.item;
+
+import backpackhero.model.Combat;
+import backpackhero.model.Hero;
+import backpackhero.model.Shape;
+import backpackhero.model.StatusEffect;
+
+/**
+ * Potion that increases hero RAGE (damage boost).
+ * Consumed on use.
+ * Shape: 1x1.
+ */
+public record RagePotion(int rageStacks, int duration) implements Item {
+
+    public RagePotion {
+        if (rageStacks < 0)
+            throw new IllegalArgumentException("Rage stacks cannot be negative");
+        if (duration <= 0)
+            throw new IllegalArgumentException("Duration must be positive");
+    }
+
+    @Override
+    public boolean isUsable() {
+        return true;
+    }
+
+    @Override
+    public Shape getShape() {
+        // 1x1 shape
+        return new Shape(1, 1, new boolean[][] { { true } });
+    }
+
+    @Override
+    public String getName() {
+        return "Rage Potion";
+    }
+
+    @Override
+    public String getShortStats() {
+        return "+" + rageStacks + " Rage";
+    }
+
+    @Override
+    public int getManaCost() {
+        return 0;
+    }
+
+    @Override
+    public int getEnergyCost() {
+        return 0;
+    }
+
+    @Override
+    public boolean execute(Combat combat, Hero hero) {
+        hero.addStatusEffect(StatusEffect.RAGE, rageStacks, duration);
+        return true; // Item is consumed if execute returns true (depending on how Combat handles it)
+    }
+
+    @Override
+    public boolean shouldConsumeAfterUse() {
+        return true;
+    }
+
+    @Override
+    public boolean isWeapon() {
+        return false;
+    }
+}

@@ -13,7 +13,8 @@ public final class Slime {
     private static final int MAX_HP = 18, ATK = 5, DEF_BLOCK = 8, XP = 4;
     private static final Map<EnemyAction, Integer> ACTION_WEIGHTS = Map.of(
             EnemyAction.ATTACK, 2,
-            EnemyAction.DEFEND, 3);
+            EnemyAction.DEFEND, 3,
+            EnemyAction.POISON, 10);
 
     /**
      * Creates a new Slime enemy instance.

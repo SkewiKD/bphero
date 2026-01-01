@@ -441,6 +441,7 @@ public final class ViewUtils {
             g.drawRect(cellX, cellY, cellSize, cellSize);
             g.setColor(BackpackView.colorFor(eq.item()));
         }
+        g.setColor(Color.WHITE);
     }
 
 }

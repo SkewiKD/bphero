@@ -57,4 +57,9 @@ public record MagicStuff(int att, int manaCost) implements Item {
         combat.heroDealDamage(att);
         return true;
     }
+
+    @Override
+    public boolean isWeapon() {
+        return true;
+    }
 }

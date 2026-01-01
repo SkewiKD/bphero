@@ -12,6 +12,8 @@ import backpackhero.model.item.ManaStone;
 import backpackhero.model.item.Shield;
 import backpackhero.model.item.Sword;
 import backpackhero.model.item.Hatchet;
+import backpackhero.model.item.PoisonDagger;
+import backpackhero.model.item.RagePotion;
 
 /**
  * Weighted random item generator for different game contexts.
@@ -51,7 +53,8 @@ public final class LootTable {
       new ShopItem(new Shield("Iron Shield", 8, 1), 3, 15),
       new ShopItem(new Armor("Iron Armor", 5), 2, 20),
       new ShopItem(new ManaStone(3), 2, 8),
-      new ShopItem(new Hatchet(4, 1), 3, 10));
+      new ShopItem(new Hatchet(4, 1), 3, 10),
+      new ShopItem(new PoisonDagger(5, 2, 3), 2, 18));
 
   // ---------------------------------------------------------------------------
   // Treasure items (items classiques, gratuits)
@@ -61,10 +64,12 @@ public final class LootTable {
       new LootEntry(new Sword("Iron Sword", 10, 1), 2),
       new LootEntry(new Shield("Wooden Shield", 6, 1), 3),
       new LootEntry(new Armor("Leather Armor", 2), 2),
-      new LootEntry(new Dart(3, 1), 3),
+      new LootEntry(new Dart(3, 1, 8, 2), 3),
       new LootEntry(new ManaStone(3), 2),
       new LootEntry(new HealthPotion("Potion", 15), 3),
-      new LootEntry(new Gold(10), 3));
+      new LootEntry(new Gold(10), 3),
+      new LootEntry(new PoisonDagger(4, 2, 3), 2),
+      new LootEntry(new RagePotion(2, 3), 2));
 
   // ---------------------------------------------------------------------------
   // Combat drop items (gold, potions, items basiques, gratuits)
@@ -73,7 +78,7 @@ public final class LootTable {
       new LootEntry(new Gold(5), 5),
       new LootEntry(new Gold(10), 3),
       new LootEntry(new HealthPotion("Potion", 5), 3),
-      new LootEntry(new Dart(2, 1), 2),
+      new LootEntry(new Dart(3, 1, 8, 2), 2),
       new LootEntry(new Sword("Wooden Sword", 6, 1), 3),
       new LootEntry(new Shield("Wooden Shield", 8, 1), 3));
 

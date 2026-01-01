@@ -61,4 +61,9 @@ public record Hatchet(int damage, int damageWithArmor) implements Item {
     combat.heroDealDamage(finalDamage);
     return true;
   }
+
+  @Override
+  public boolean isWeapon() {
+    return true;
+  }
 }

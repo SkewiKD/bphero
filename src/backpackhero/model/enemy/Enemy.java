@@ -2,7 +2,12 @@ package backpackhero.model.enemy;
 
 import backpackhero.model.Hero;
 import backpackhero.model.Randoms;
+import backpackhero.model.StatusEffect;
+import backpackhero.model.StatusInstance;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -22,6 +27,12 @@ public final class Enemy {
   private final int defendBlock;
   /** Experience awarded on death. */
   private final int xpReward;
+  /** Amount of poison stacks applied. */
+  private int poisonAmount = 2;
+  /** Amount of rage stacks applied. */
+  private int rageAmount = 2;
+  /** Amount of weak stacks applied. */
+  private int weakAmount = 2;
 
   /** Action selection weights (e.g., {ATTACK=3, DEFEND=2, CURSE=1}). */
   private final Map<EnemyAction, Integer> actionWeights;
@@ -32,6 +43,8 @@ public final class Enemy {
   private int protection;
   /** The action the enemy will execute this turn. */
   private EnemyAction plannedAction;
+  /** Active status effects instances. */
+  private List<StatusInstance> statusEffects = new ArrayList<>();
 
   /**
    * Creates an enemy with the specified attributes.
@@ -214,10 +227,18 @@ public final class Enemy {
       throw new IllegalStateException("plannedAction is null (call planNextAction first)");
 
     switch (plannedAction) {
-      case ATTACK -> hero.takeDamage(attackDamage);
+      case ATTACK -> {
+        int rage = getStatusStacks(StatusEffect.RAGE);
+        int weak = getStatusStacks(StatusEffect.WEAK);
+        int finalDamage = Math.max(0, attackDamage + rage - weak);
+        hero.takeDamage(finalDamage);
+      }
       case DEFEND -> addProtection(defendBlock);
       case CURSE -> {
       }
+      case POISON -> hero.addStatusEffect(StatusEffect.POISON, poisonAmount, 3);
+      case RAGE -> addStatusEffect(StatusEffect.RAGE, rageAmount, 3);
+      case WEAK -> hero.addStatusEffect(StatusEffect.WEAK, weakAmount, 2);
     }
     return plannedAction;
   }
@@ -235,6 +256,17 @@ public final class Enemy {
     var overflow = Math.max(0, dmg - protection);
     protection = Math.max(0, protection - dmg);
     currentHp = Math.max(0, currentHp - overflow);
+  }
+
+  /**
+   * Applies turn-end effects (POISON damage).
+   * Poison damage ignores block and directly damages HP.
+   */
+  public void applyTurnEndEffects() {
+    int totalPoison = getStatusStacks(StatusEffect.POISON);
+    if (totalPoison > 0) {
+      currentHp = Math.max(0, currentHp - totalPoison); // Direct HP damage, ignores protection
+    }
   }
 
   /**
@@ -257,4 +289,75 @@ public final class Enemy {
     protection += amount;
   }
 
+  /**
+   * Adds stacks of a status effect.
+   *
+   * @param effect the status effect to add
+   * @param stacks number of stacks to add (must be positive)
+   */
+  /**
+   * Adds a status effect instance.
+   *
+   * @param effect   the status effect to add
+   * @param power    the intensity of the effect
+   * @param duration number of turns the effect lasts
+   */
+  public void addStatusEffect(StatusEffect effect, int power, int duration) {
+    Objects.requireNonNull(effect, "effect");
+    if (power <= 0 || duration <= 0)
+      return;
+
+    statusEffects.add(new StatusInstance(effect, power, duration));
+  }
+
+  /**
+   * Returns the number of stacks of a status effect.
+   *
+   * @param effect the status effect to check
+   * @return number of stacks (0 if not present)
+   */
+  public int getStatusStacks(StatusEffect effect) {
+    Objects.requireNonNull(effect, "effect");
+    return statusEffects.stream()
+        .filter(i -> i.effect() == effect)
+        .mapToInt(StatusInstance::power)
+        .sum();
+  }
+
+  /**
+   * Returns all active status effects.
+   *
+   * @return map of effects to stack counts
+   */
+  public Map<StatusEffect, Integer> getActiveEffects() {
+    var map = new HashMap<StatusEffect, Integer>();
+    for (var instance : statusEffects) {
+      map.merge(instance.effect(), instance.power(), Integer::sum);
+    }
+    return map;
+  }
+
+  /**
+   * Returns all status effect instances.
+   * 
+   * @return unmodifiable list of status instances
+   */
+  public List<StatusInstance> getStatusEffects() {
+    return List.copyOf(statusEffects);
+  }
+
+  /**
+   * Decays all status effects by decreasing their duration by 1.
+   * Removes effects that have expired (duration <= 0).
+   */
+  public void decayStatusEffects() {
+    var nextEffects = new ArrayList<StatusInstance>();
+    for (var instance : statusEffects) {
+      var decayed = instance.decay();
+      if (decayed.duration() > 0) {
+        nextEffects.add(decayed);
+      }
+    }
+    statusEffects = nextEffects;
+  }
 }

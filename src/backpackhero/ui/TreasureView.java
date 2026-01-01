@@ -262,6 +262,7 @@ public class TreasureView {
         drawItemPreview(g, item,
                 (int) bounds.x + 10, (int) bounds.y + 10);
 
+        g.setColor(Color.WHITE);
         ViewUtils.drawCenteredString(g, item.item().getName(),
                 (int) bounds.getCenterX(), (int) bounds.getMaxY() + 15);
     }

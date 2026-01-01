@@ -14,7 +14,8 @@ import backpackhero.model.Shape;
  *
  */
 public sealed interface Item
-    permits Sword, Shield, Dart, MagicStuff, ManaStone, Armor, Gold, Curse, Hatchet, HealthPotion, HeartGem {
+    permits Sword, Shield, Dart, MagicStuff, ManaStone, Armor, Gold, Curse, Hatchet, HealthPotion, HeartGem,
+    PoisonDagger, RagePotion {
 
   /**
    * Indicates whether this item can be actively used during combat.
@@ -112,11 +113,11 @@ public sealed interface Item
   /**
    * Indicates whether this item is classified as a weapon.
    * Weapons benefit from HeartGem adjacency bonus.
+   * Override this method in weapon classes to return true.
    *
-   * @return {@code true} for Sword, Dart, MagicStuff, Hatchet
+   * @return {@code true} if this is a weapon, {@code false} otherwise
    */
   default boolean isWeapon() {
-    return this instanceof Sword || this instanceof Dart ||
-        this instanceof MagicStuff || this instanceof Hatchet;
+    return false;
   }
 }

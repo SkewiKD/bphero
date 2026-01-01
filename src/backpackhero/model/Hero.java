@@ -1,6 +1,10 @@
 package backpackhero.model;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Represents the player character with all combat stats, resources, and
@@ -29,6 +33,9 @@ public final class Hero {
   private int maxMana = 0;
   private int curseRefusals = 0;
   private Backpack backpack;
+
+  /** Active status effects instances. */
+  private List<StatusInstance> statusEffects = new ArrayList<>();
 
   /**
    * Returns current hit points.
@@ -285,6 +292,100 @@ public final class Hero {
    * @param bp backpack to set (must not be null)
    */
   public void setBackpack(Backpack bp) {
-    backpack = Objects.requireNonNull(bp, "backpack");
+    Objects.requireNonNull(bp, "backpack");
+    backpack = bp;
+  }
+
+  /**
+   * Adds a status effect instance.
+   *
+   * @param effect   the status effect to add
+   * @param power    the intensity of the effect
+   * @param duration number of turns the effect lasts
+   */
+  public void addStatusEffect(StatusEffect effect, int power, int duration) {
+    Objects.requireNonNull(effect, "effect");
+    if (power <= 0 || duration <= 0)
+      return;
+
+    statusEffects.add(new StatusInstance(effect, power, duration));
+  }
+
+  /**
+   * Returns the number of stacks of a status effect.
+   *
+   * @param effect the status effect to check
+   * @return number of stacks (0 if not present)
+   */
+  public int getStatusStacks(StatusEffect effect) {
+    Objects.requireNonNull(effect, "effect");
+    return statusEffects.stream()
+        .filter(i -> i.effect() == effect)
+        .mapToInt(StatusInstance::power)
+        .sum();
+  }
+
+  /**
+   * Returns all active status effects.
+   *
+   * @return map of effects to stack counts
+   */
+  public Map<StatusEffect, Integer> getActiveEffects() {
+    var map = new HashMap<StatusEffect, Integer>();
+    for (var instance : statusEffects) {
+      map.merge(instance.effect(), instance.power(), Integer::sum);
+    }
+    return map;
+  }
+
+  /**
+   * Returns all status effect instances.
+   * 
+   * @return unmodifiable list of status instances
+   */
+  public List<StatusInstance> getStatusEffects() {
+    return List.copyOf(statusEffects);
+  }
+
+  /**
+   * Applies turn-end effects (POISON damage).
+   * Poison damage ignores block and directly damages HP.
+   */
+  public void applyTurnEndEffects() {
+    int totalPoison = getStatusStacks(StatusEffect.POISON);
+    if (totalPoison > 0) {
+      hp = Math.max(0, hp - totalPoison); // Direct HP damage, ignores protection
+    }
+  }
+
+  /**
+   * Decays all status effects by decreasing their duration by 1.
+   * Removes effects that have expired (duration <= 0).
+   */
+  public void decayStatusEffects() {
+    var nextEffects = new ArrayList<StatusInstance>();
+    for (var instance : statusEffects) {
+      var decayed = instance.decay();
+      if (decayed.duration() > 0) {
+        nextEffects.add(decayed);
+      }
+    }
+    statusEffects = nextEffects;
+  }
+
+  /**
+   * Removes all instances of a specific status effect.
+   *
+   * @param effect the status effect to remove
+   */
+  public void removeStatusEffect(StatusEffect effect) {
+    statusEffects.removeIf(i -> i.effect() == effect);
+  }
+
+  /**
+   * Clears all active status effects.
+   */
+  public void clearStatusEffects() {
+    statusEffects.clear();
   }
 }

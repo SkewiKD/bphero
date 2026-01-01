@@ -20,6 +20,8 @@ import backpackhero.model.item.HealthPotion;
 import backpackhero.model.item.ManaStone;
 import backpackhero.model.item.HeartGem;
 import backpackhero.model.item.MagicStuff;
+import backpackhero.model.item.PoisonDagger;
+import backpackhero.model.item.RagePotion;
 
 /**
  * View component for rendering the hero's backpack grid.
@@ -240,6 +242,8 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
       case MagicStuff _ -> new Color(180, 100, 220); // purple/pink
       case HealthPotion _ -> new Color(50, 180, 100); // green
       case HeartGem _ -> new Color(220, 50, 100); // pinkish red for heart
+      case PoisonDagger _ -> new Color(100, 120, 30); // khaki/poison green
+      case RagePotion _ -> new Color(255, 69, 0); // Orange Red
     };
   }
 }

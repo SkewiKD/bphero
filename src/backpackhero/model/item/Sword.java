@@ -63,4 +63,9 @@ public record Sword(String name, int damage, int energyCost) implements Item {
         combat.heroDealDamage(damage);
         return true;
     }
+
+    @Override
+    public boolean isWeapon() {
+        return true;
+    }
 }

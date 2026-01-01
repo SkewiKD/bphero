@@ -15,7 +15,8 @@ public final class FrogSorcerer {
     private static final Map<EnemyAction, Integer> ACTION_WEIGHTS = Map.of(
             EnemyAction.ATTACK, 2,
             EnemyAction.DEFEND, 1,
-            EnemyAction.CURSE, 4);
+            EnemyAction.CURSE, 3,
+            EnemyAction.POISON, 4);
 
     /**
      * Creates a new Frog Wizard enemy instance.
