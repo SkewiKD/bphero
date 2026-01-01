@@ -303,14 +303,7 @@ public final class InventoryView {
             }
         }
 
-        if (ke.key() == KeyboardEvent.Key.R) {
-            ViewUtils.rotateHeldItem(state);
-        }
-
-        if (ke.key() == KeyboardEvent.Key.D) {
-            ViewUtils.trashHeldItem(state);
-        }
-
+        ViewUtils.handleCommonItemKeys(ke.key(), state);
         return null;
     }
 }

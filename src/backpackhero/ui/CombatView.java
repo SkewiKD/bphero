@@ -3,6 +3,7 @@ package backpackhero.ui;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
+import java.util.List;
 import java.util.Objects;
 
 import com.github.forax.zen.ApplicationContext;
@@ -13,6 +14,7 @@ import backpackhero.model.Combat;
 import backpackhero.model.Hero;
 import backpackhero.model.RoomType;
 import backpackhero.model.enemy.Enemy;
+import backpackhero.model.StatusInstance;
 
 /**
  * Manages the combat screen UI, including backpack display, HUD, and input
@@ -100,48 +102,51 @@ public class CombatView {
     }
 
     private static void drawEnemyCard(Graphics2D g, Enemy enemy, int x, int y, boolean isSelected) {
-        // Calculate dynamic height based on effects count
-        int effectsCount = enemy.getStatusEffects().size();
+        var effects = enemy.getStatusEffects();
+        var bgColor = isSelected ? new Color(80, 80, 0, 180) : new Color(40, 40, 40, 180);
+        var borderColor = isSelected ? Color.YELLOW : Color.GRAY;
+
+        var lines = java.util.List.of(
+                enemy.getName(),
+                "HP: " + enemy.hp() + "/" + enemy.maxHp(),
+                "Block: " + enemy.protection());
+
+        int textY = drawStatCard(g, x, y, lines, effects, bgColor, borderColor);
+        textY += 15;
+        drawTelegraph(g, enemy, x + 10, textY);
+    }
+
+    private static int drawStatCard(Graphics2D g, int x, int y,
+            List<String> lines,
+            List<StatusInstance> effects,
+            Color bgColor, Color borderColor) {
+        int effectsCount = effects.size();
         int cardHeight = CARD_HEIGHT + (effectsCount > 0 ? effectsCount * 8 : 0);
 
-        // Draw card background
-        if (isSelected) {
-            g.setColor(new Color(80, 80, 0, 180));
-        } else {
-            g.setColor(new Color(40, 40, 40, 180));
-        }
+        g.setColor(bgColor);
         g.fillRoundRect(x, y, CARD_WIDTH, cardHeight, 10, 10);
-
-        // Draw border
-        g.setColor(isSelected ? Color.YELLOW : Color.GRAY);
+        g.setColor(borderColor);
         g.drawRoundRect(x, y, CARD_WIDTH, cardHeight, 10, 10);
 
-        // Draw stats
         g.setColor(TEXT_COLOR);
         int textX = x + 10;
         int textY = y + 20;
-        g.drawString(enemy.getName(), textX, textY);
-        textY += 18;
-        g.drawString("HP: " + enemy.hp() + "/" + enemy.maxHp(), textX, textY);
-        textY += 18;
-        g.drawString("Block: " + enemy.protection(), textX, textY);
+        for (var line : lines) {
+            g.drawString(line, textX, textY);
+            textY += 18;
+        }
 
-        // Show active effects (Poison, etc.)
-        var effects = enemy.getStatusEffects();
         if (!effects.isEmpty()) {
-            textY += 15;
+            textY += 3;
             g.setColor(Color.GREEN);
             for (var instance : effects) {
                 g.drawString(instance.effect() + ": " + instance.power() + " (" + instance.duration() + " Turns)",
-                        textX,
-                        textY);
+                        textX, textY);
                 textY += 12;
             }
-            g.setColor(TEXT_COLOR); // Reset color
+            g.setColor(TEXT_COLOR);
         }
-
-        textY += 15;
-        drawTelegraph(g, enemy, textX, textY);
+        return textY;
     }
 
     // Returns the enemy card bounds for click detection
@@ -173,43 +178,19 @@ public class CombatView {
     }
 
     private static void drawHeroStats(Graphics2D g, Hero hero, int x, int y) {
-        // Calculate dynamic height based on effects count
-        int effectsCount = hero.getStatusEffects().size();
-        int cardHeight = CARD_HEIGHT + (effectsCount > 0 ? effectsCount * 8 : 0);
-
-        // Draw card background
-        g.setColor(new Color(40, 40, 40, 180));
-        g.fillRoundRect(x - 10, y - 15, CARD_WIDTH, cardHeight, 10, 10);
-
-        // Draw white border
-        g.setColor(Color.WHITE);
-        g.drawRoundRect(x - 10, y - 15, CARD_WIDTH, cardHeight, 10, 10);
-
-        // Draw stats
-        g.setColor(TEXT_COLOR);
-        g.drawString("Hero Stats:", x, y);
-        y += 20;
-        g.drawString("HP: " + hero.hp() + "/" + Hero.MAX_HP, x, y);
-        y += 20;
-        g.drawString("Mana: " + hero.mana() + "/" + hero.maxMana(), x, y);
-        y += 20;
-        g.drawString("Energy: " + hero.energy() + "/" + Hero.BASE_ENERGY, x, y);
-        y += 20;
-        g.drawString("Block: " + hero.protection(), x, y);
-        y += 20;
-        g.drawString("XP: " + hero.experience() + "/" + (hero.level() * 10), x, y);
-
-        // Show active effects
         var effects = hero.getStatusEffects();
-        if (!effects.isEmpty()) {
-            y += 15;
-            g.setColor(Color.GREEN);
-            for (var instance : effects) {
-                g.drawString(instance.effect() + ": " + instance.power() + " (" + instance.duration() + " Turns)",
-                        x, y);
-                y += 15;
-            }
-        }
+        var bgColor = new Color(40, 40, 40, 180);
+        var borderColor = Color.WHITE;
+
+        var lines = java.util.List.of(
+                "Hero Stats:",
+                "HP: " + hero.hp() + "/" + Hero.MAX_HP,
+                "Mana: " + hero.mana() + "/" + hero.maxMana(),
+                "Energy: " + hero.energy() + "/" + Hero.BASE_ENERGY,
+                "Block: " + hero.protection(),
+                "XP: " + hero.experience() + "/" + (hero.level() * 10));
+
+        drawStatCard(g, x - 10, y - 15, lines, effects, bgColor, borderColor);
     }
 
     private static void drawTelegraph(Graphics2D g, Enemy enemy, int x, int y) {
@@ -410,24 +391,20 @@ public class CombatView {
         });
     }
 
-    private static void drawAcceptButton(Graphics2D g, Rectangle2D.Float btn) {
-        g.setColor(Color.GREEN.darker());
+    private static void drawColoredButton(Graphics2D g, Rectangle2D.Float btn, Color fillColor, String text) {
+        g.setColor(fillColor);
         g.fill(btn);
         g.setColor(Color.WHITE);
         g.draw(btn);
-        g.setColor(Color.WHITE);
-        ViewUtils.drawCenteredString(g, "Accept (Place)",
-                (int) btn.getCenterX(), (int) btn.getCenterY() + 5);
+        ViewUtils.drawCenteredString(g, text, (int) btn.getCenterX(), (int) btn.getCenterY() + 5);
+    }
+
+    private static void drawAcceptButton(Graphics2D g, Rectangle2D.Float btn) {
+        drawColoredButton(g, btn, Color.GREEN.darker(), "Accept (Place)");
     }
 
     private static void drawRefuseButton(Graphics2D g, Rectangle2D.Float btn) {
-        g.setColor(Color.RED.darker());
-        g.fill(btn);
-        g.setColor(Color.WHITE);
-        g.draw(btn);
-        g.setColor(Color.WHITE);
-        ViewUtils.drawCenteredString(g, "Refuse (Damage)",
-                (int) btn.getCenterX(), (int) btn.getCenterY() + 5);
+        drawColoredButton(g, btn, Color.RED.darker(), "Refuse (Damage)");
     }
 
     private static boolean handleCursePlacement(ApplicationContext context,

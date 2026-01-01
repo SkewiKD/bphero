@@ -130,13 +130,7 @@ public class HealerView {
     }
 
     private static void drawLeaveButton(Graphics2D g, int w, int h) {
-        var leaveBtn = getLeaveButton(w, h);
-        g.setColor(Color.LIGHT_GRAY);
-        g.fill(leaveBtn);
-        g.setColor(Color.BLACK);
-        g.draw(leaveBtn);
-        ViewUtils.drawCenteredString(g, "Leave",
-                (int) leaveBtn.getCenterX(), (int) leaveBtn.getCenterY() + 5);
+        drawButton(g, getLeaveButton(w, h), Color.LIGHT_GRAY, "Leave");
     }
 
     private static void drawHealOption(Graphics2D g, Hero hero, int w, int h) {

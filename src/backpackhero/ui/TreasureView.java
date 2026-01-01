@@ -259,8 +259,7 @@ public class TreasureView {
 
     private static void drawTreasureItem(Graphics2D g, Equipment item,
             Rectangle2D.Float bounds) {
-        drawItemPreview(g, item,
-                (int) bounds.x + 10, (int) bounds.y + 10);
+        ViewUtils.drawItemPreview(g, item, (int) bounds.x + 10, (int) bounds.y + 10, PREVIEW_CELL_SIZE);
 
         g.setColor(Color.WHITE);
         ViewUtils.drawCenteredString(g, item.item().getName(),
@@ -270,9 +269,5 @@ public class TreasureView {
     private static void drawButtons(Graphics2D g, int w, int h) {
         ViewUtils.drawButton(g, ViewUtils.getLeaveButton(w, h), "Leave");
         ViewUtils.drawButton(g, ViewUtils.getTrashButton(w, h), "Trash (D)");
-    }
-
-    private static void drawItemPreview(Graphics2D g, Equipment eq, int x, int y) {
-        ViewUtils.drawItemPreview(g, eq, x, y, PREVIEW_CELL_SIZE);
     }
 }

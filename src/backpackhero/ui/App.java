@@ -22,9 +22,7 @@ import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Item;
 import backpackhero.model.item.RagePotion;
 import backpackhero.model.item.Sword;
-import backpackhero.model.item.HeartGem;
 import backpackhero.model.item.Gold;
-import backpackhero.model.item.RagePotion;
 import backpackhero.model.LootTable;
 
 /**
@@ -36,12 +34,11 @@ public class App {
     /** Background images for all room types */
     private static final BackgroundLoader BACKGROUNDS = new BackgroundLoader(
             "src/resources/images/background",
-            "corridor.jpg", // CORRIDOR
-            "enemy.jpg", // ENEMY
-            "treasure.jpg", // TREASURE
-            "shop.jpg", // MERCHANT
-            "healer.jpg" // HEALER
-    );
+            "corridor.jpg",
+            "enemy.jpg",
+            "treasure.jpg",
+            "shop.jpg",
+            "healer.jpg");
 
     /**
      * Application entry point.
@@ -57,7 +54,7 @@ public class App {
         var backpack = new Backpack();
         hero.setBackpack(backpack);
 
-        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 1, 1), 0), 1, 2);
+        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 300, 1), 0), 1, 2);
         backpack.addEquipment(new Equipment(new RagePotion(6, 2), 0), 3, 4);
         backpack.addEquipment(new Equipment(new RagePotion(6, 2), 0), 2, 4);
         backpack.addEquipment(new Equipment(new Gold(30), 0), 3, 3);

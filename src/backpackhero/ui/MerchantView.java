@@ -95,12 +95,7 @@ public class MerchantView {
         if (ke.key() == KeyboardEvent.Key.Q) {
             return Result.QUIT;
         }
-        if (ke.key() == KeyboardEvent.Key.R) {
-            ViewUtils.rotateHeldItem(state);
-        }
-        if (ke.key() == KeyboardEvent.Key.D) {
-            ViewUtils.trashHeldItem(state);
-        }
+        ViewUtils.handleCommonItemKeys(ke.key(), state);
         return null;
     }
 
@@ -267,10 +262,6 @@ public class MerchantView {
         g.drawString(price + " G", (int) bounds.x + 10, (int) bounds.y + 20);
         g.drawString(eq.item().getName(), (int) bounds.x + 10, (int) bounds.y + 40);
 
-        drawItemPreview(g, eq, (int) bounds.x + 10, (int) bounds.y + 60);
-    }
-
-    private static void drawItemPreview(Graphics2D g, Equipment eq, int x, int y) {
-        ViewUtils.drawItemPreview(g, eq, x, y, 20);
+        ViewUtils.drawItemPreview(g, eq, (int) bounds.x + 10, (int) bounds.y + 60, 20);
     }
 }

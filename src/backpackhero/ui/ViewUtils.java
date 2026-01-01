@@ -6,6 +6,8 @@ import java.awt.geom.Rectangle2D;
 import java.util.List;
 import java.util.Objects;
 
+import com.github.forax.zen.KeyboardEvent;
+
 import backpackhero.model.Backpack;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Curse;
@@ -161,13 +163,16 @@ public final class ViewUtils {
         Objects.requireNonNull(g, "g");
         Objects.requireNonNull(bpView, "bpView");
         Objects.requireNonNull(item, "item");
-        var occupied = item.getCurrentShape().getOccupiedPositions();
-        var cellSize = bpView.cellSize();
         Color baseColor = valid ? BackpackView.colorFor(item.item()) : new Color(255, 0, 0, 150);
+        drawShapeCells(g, item, x, y, bpView.cellSize(), baseColor);
+    }
+
+    private static void drawShapeCells(Graphics2D g, Equipment eq, int x, int y, int cellSize, Color fillColor) {
+        var occupied = eq.getCurrentShape().getOccupiedPositions();
         for (var rel : occupied) {
             var cellX = x + rel.col() * cellSize;
             var cellY = y + rel.row() * cellSize;
-            g.setColor(baseColor);
+            g.setColor(fillColor);
             g.fillRect(cellX, cellY, cellSize, cellSize);
             g.setColor(Color.WHITE);
             g.drawRect(cellX, cellY, cellSize, cellSize);
@@ -431,17 +436,28 @@ public final class ViewUtils {
     public static void drawItemPreview(Graphics2D g, Equipment eq, int x, int y, int cellSize) {
         Objects.requireNonNull(g, "g");
         Objects.requireNonNull(eq, "eq");
-        var shape = eq.getCurrentShape();
-        g.setColor(BackpackView.colorFor(eq.item()));
-        for (var pos : shape.getOccupiedPositions()) {
-            var cellX = x + pos.col() * cellSize;
-            var cellY = y + pos.row() * cellSize;
-            g.fillRect(cellX, cellY, cellSize, cellSize);
-            g.setColor(Color.WHITE);
-            g.drawRect(cellX, cellY, cellSize, cellSize);
-            g.setColor(BackpackView.colorFor(eq.item()));
+        drawShapeCells(g, eq, x, y, cellSize, BackpackView.colorFor(eq.item()));
+    }
+
+    /**
+     * Handles common keyboard actions for item management (R to rotate, D to
+     * trash).
+     *
+     * @param key   the pressed key
+     * @param state item management state
+     * @return true if a common action was handled
+     */
+    public static boolean handleCommonItemKeys(KeyboardEvent.Key key, ItemManagementState state) {
+        Objects.requireNonNull(state, "state");
+        if (key == KeyboardEvent.Key.R) {
+            rotateHeldItem(state);
+            return true;
         }
-        g.setColor(Color.WHITE);
+        if (key == KeyboardEvent.Key.D) {
+            trashHeldItem(state);
+            return true;
+        }
+        return false;
     }
 
 }
