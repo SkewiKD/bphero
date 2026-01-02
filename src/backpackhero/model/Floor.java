@@ -17,6 +17,9 @@ public class Floor {
     private static final int MAX_ROWS = 5;
     private static final int MAX_COLS = 11;
 
+    private static final int OFFER_SHOP_VALUE = 3;
+    private static final int OFFER_TREASURE_VALUE = 1;
+
     private Room[][] grid;
     private List<Room> rooms;
     private Room currentRoom;
@@ -148,7 +151,7 @@ public class Floor {
 
     private void initTreasureInventory(Room room) {
         var list = new ArrayList<Equipment>();
-        var items = LootTable.offerTreasure(1);
+        var items = LootTable.offerTreasure(OFFER_TREASURE_VALUE);
         for (Item item : items) {
             list.add(new Equipment(item, 0));
         }
@@ -159,7 +162,7 @@ public class Floor {
         var equipmentList = new ArrayList<Equipment>();
         var priceList = new ArrayList<Integer>();
 
-        var shopItems = LootTable.offerShop(3);
+        var shopItems = LootTable.offerShop(OFFER_SHOP_VALUE);
         for (var shopItem : shopItems) {
             equipmentList.add(new Equipment(shopItem.item(), 0));
             priceList.add(shopItem.price());

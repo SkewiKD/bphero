@@ -78,8 +78,8 @@ public final class LootTable {
   // Combat drop items (gold, potions, items basiques, gratuits)
   // ---------------------------------------------------------------------------
   private static final List<LootEntry> COMBAT_ENTRIES = List.of(
-      new LootEntry(new Gold(5), 5),
-      new LootEntry(new Gold(10), 3),
+      new LootEntry(new Gold(5), 6),
+      new LootEntry(new Gold(10), 5),
       new LootEntry(new HealthPotion("Small Potion", 5), 3),
       new LootEntry(new Dart("Dart", 3, 1, 8, 2), 2),
       new LootEntry(new Sword("Wooden Sword", 6, 1), 3),
