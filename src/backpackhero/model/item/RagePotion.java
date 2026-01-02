@@ -10,13 +10,20 @@ import backpackhero.model.StatusEffect;
  * Consumed on use.
  * Shape: 1x1.
  */
-public record RagePotion(int rageStacks, int duration) implements Item {
+public record RagePotion(int rageStacks, int duration, int sellPrice) implements Item {
 
     public RagePotion {
         if (rageStacks < 0)
             throw new IllegalArgumentException("Rage stacks cannot be negative");
         if (duration <= 0)
             throw new IllegalArgumentException("Duration must be positive");
+        if (sellPrice < 0)
+            throw new IllegalArgumentException("Sell price cannot be negative");
+    }
+
+    @Override
+    public int getSellPrice() {
+        return sellPrice;
     }
 
     @Override
@@ -38,11 +45,6 @@ public record RagePotion(int rageStacks, int duration) implements Item {
     @Override
     public String getShortStats() {
         return "+" + rageStacks + " Rage";
-    }
-
-    @Override
-    public int getManaCost() {
-        return 0;
     }
 
     @Override

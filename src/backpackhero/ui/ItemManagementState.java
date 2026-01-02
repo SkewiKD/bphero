@@ -14,22 +14,40 @@ import backpackhero.model.item.Equipment;
  */
 public final class ItemManagementState {
     /** The item currently being dragged, or null if none. */
-    Equipment heldItem;
+    private Equipment heldItem;
     /**
      * True if the held item comes from an external source (shop, treasure) rather
      * than backpack.
      */
-    boolean heldItemFromExternal;
+    private boolean heldItemFromExternal;
     /** Current pointer X coordinate. */
-    int pointerX;
+    private int pointerX;
     /** Current pointer Y coordinate. */
-    int pointerY;
+    private int pointerY;
     /** Grab offset: row within item shape where grab occurred. */
-    int grabOffsetRow;
+    private int grabOffsetRow;
     /** Grab offset: column within item shape where grab occurred. */
-    int grabOffsetCol;
+    private int grabOffsetCol;
     /** Items that cannot fit in the backpack yet (awaiting placement). */
-    final List<FloatingItem> floatingItems = new ArrayList<>();
+    private final List<FloatingItem> floatingItems = new ArrayList<>();
+    /** True if the shop is in sell mode. */
+    private boolean sellMode = false;
+
+    /**
+     * Checks if the shop is in sell mode.
+     *
+     * @return true if selling is active
+     */
+    public boolean isSellMode() {
+        return sellMode;
+    }
+
+    /**
+     * Toggles the sell mode state.
+     */
+    public void toggleSellMode() {
+        sellMode = !sellMode;
+    }
 
     /**
      * Returns the currently held item.

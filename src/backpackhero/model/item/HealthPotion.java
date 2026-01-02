@@ -12,12 +12,20 @@ import backpackhero.model.Shape;
  * @param name       display name
  * @param healAmount HP restored (must be positive)
  */
-public record HealthPotion(String name, int healAmount) implements Item {
+public record HealthPotion(String name, int healAmount, int sellPrice) implements Item {
 
     public HealthPotion {
         if (healAmount <= 0) {
             throw new IllegalArgumentException("Heal amount must be positive: " + healAmount);
         }
+        if (sellPrice < 0) {
+            throw new IllegalArgumentException("Sell price cannot be negative");
+        }
+    }
+
+    @Override
+    public int getSellPrice() {
+        return sellPrice;
     }
 
     @Override
@@ -35,11 +43,6 @@ public record HealthPotion(String name, int healAmount) implements Item {
 
     @Override
     public int getEnergyCost() {
-        return 0;
-    }
-
-    @Override
-    public int getManaCost() {
         return 0;
     }
 

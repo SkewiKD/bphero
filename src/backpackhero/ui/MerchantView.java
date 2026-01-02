@@ -105,12 +105,49 @@ public class MerchantView {
         var x = pe.location().x();
         var y = pe.location().y();
 
+        // Handle sell button toggle
+        if (ViewUtils.getSellButton(width, height).contains(x, y)) {
+            state.toggleSellMode();
+            return null;
+        }
+
+        // If in sell mode, only allow selling (no picking up items)
+        if (state.isSellMode()) {
+            if (state.getHeldItem() == null) {
+                trySellFromBackpack(hero, bpView, x, y);
+            }
+            return null; // Block all other interactions in sell mode
+        }
+
         var btnRes = handleButtons(hero, room, state, width, height, x, y);
         if (btnRes != null || ViewUtils.getTrashButton(width, height).contains(x, y)) {
             return btnRes;
         }
 
         return handleShopInteraction(hero, room, state, bpView, width, height, x, y);
+    }
+
+    private static boolean trySellFromBackpack(Hero hero, BackpackView bpView, int x, int y) {
+        var backpack = hero.backpack();
+        try {
+            var row = bpView.rowFromY(y);
+            var col = bpView.columnFromX(x);
+
+            var eq = backpack.equipmentAt(row, col);
+            if (eq == null)
+                return false;
+
+            var sellPrice = eq.item().getSellPrice();
+            if (sellPrice <= 0)
+                return false; // Cannot sell this item
+
+            backpack.removeEquipment(eq);
+            backpack.collectGold(sellPrice);
+            return true;
+        } catch (IllegalArgumentException e) {
+            // Click was outside backpack bounds
+            return false;
+        }
     }
 
     private static Result handleButtons(Hero hero, Room room,
@@ -204,15 +241,20 @@ public class MerchantView {
             int w, int h) {
         context.renderFrame(g -> {
             drawBackground(g, w, h);
-            drawText(g, hero, w);
+            drawText(g, hero, w, state.isSellMode());
             drawShopItems(g, room, w);
             bpView.draw(g, hero.backpack());
+
+            // Draw sell prices overlay when in sell mode
+            if (state.isSellMode()) {
+                drawSellPrices(g, hero, bpView);
+            }
 
             for (FloatingItem fi : state.getFloatingItems()) {
                 ViewUtils.drawFloatingItem(g, bpView, fi);
             }
 
-            drawButtons(g, w, h);
+            drawButtons(g, w, h, state.isSellMode());
 
             var heldItem = state.getHeldItem();
             if (heldItem != null) {
@@ -222,18 +264,49 @@ public class MerchantView {
         });
     }
 
+    private static void drawSellPrices(Graphics2D g, Hero hero, BackpackView bpView) {
+        var backpack = hero.backpack();
+        for (var eq : backpack.getEquipments()) {
+            var pos = backpack.getPosition(eq);
+            if (pos == null)
+                continue;
+
+            var sellPrice = eq.item().getSellPrice();
+            var x = bpView.xFromColumn(pos.col());
+            var y = bpView.yFromRow(pos.row());
+
+            // Draw gold price badge
+            if (sellPrice > 0) {
+                g.setColor(new Color(0, 0, 0, 180));
+                g.fillRoundRect(x, y, 40, 18, 5, 5);
+                g.setColor(Color.YELLOW);
+                g.drawString(sellPrice + " G", x + 4, y + 13);
+            } else {
+                // Item cannot be sold
+                g.setColor(new Color(100, 0, 0, 180));
+                g.fillRoundRect(x, y, 40, 18, 5, 5);
+                g.setColor(Color.RED);
+                g.drawString("N/A", x + 8, y + 13);
+            }
+        }
+    }
+
     private static void drawBackground(Graphics2D g, int w, int h) {
         var background = App.getBackgrounds().image(backpackhero.model.RoomType.MERCHANT.ordinal());
         ViewUtils.drawBackground(g, background, w, h);
     }
 
-    private static void drawText(Graphics2D g, Hero hero, int w) {
+    private static void drawText(Graphics2D g, Hero hero, int w, boolean sellMode) {
         g.setColor(Color.WHITE);
         ViewUtils.drawCenteredString(g, "THE MERCHANT", w / 2, 30);
         ViewUtils.drawCenteredString(g,
                 "Your Gold: " + hero.backpack().getGoldAmount(), w / 2, 50);
-        ViewUtils.drawCenteredString(g,
-                "Drag items to buy. 'D' to Trash.", w / 2, 70);
+        if (sellMode) {
+            g.setColor(Color.YELLOW);
+            ViewUtils.drawCenteredString(g, "SELL MODE: Click an item to sell", w / 2, 70);
+        } else {
+            ViewUtils.drawCenteredString(g, "Drag items to buy. 'D' to Trash.", w / 2, 70);
+        }
     }
 
     private static void drawShopItems(Graphics2D g, Room room, int w) {
@@ -246,9 +319,20 @@ public class MerchantView {
         }
     }
 
-    private static void drawButtons(Graphics2D g, int w, int h) {
+    private static void drawButtons(Graphics2D g, int w, int h, boolean sellMode) {
         ViewUtils.drawButton(g, ViewUtils.getLeaveButton(w, h), "Leave");
         ViewUtils.drawButton(g, ViewUtils.getTrashButton(w, h), "Trash (D)");
+        var sellBtn = ViewUtils.getSellButton(w, h);
+        if (sellMode) {
+            g.setColor(Color.YELLOW);
+            g.fill(sellBtn);
+            g.setColor(Color.BLACK);
+            ViewUtils.drawCenteredString(g, "SELL", (int) (sellBtn.x + sellBtn.width / 2), (int) (sellBtn.y + 25));
+            g.setColor(Color.WHITE);
+            g.draw(sellBtn);
+        } else {
+            ViewUtils.drawButton(g, sellBtn, "Sell");
+        }
     }
 
     private static void drawShopItem(Graphics2D g, Equipment eq, int price,

@@ -10,15 +10,8 @@ import backpackhero.model.StatusEffect;
  * Deals damage and applies poison stacks to the target enemy.
  * Shape: 1x2 (vertical dagger).
  */
-public record PoisonDagger(int damage, int poisonStacks, int duration) implements Item {
+public record PoisonDagger(int damage, int poisonStacks, int duration, int sellPrice) implements Item {
 
-    /**
-     * Creates a poison dagger with specified stats.
-     *
-     * @param damage       base damage dealt
-     * @param poisonStacks poison stacks applied on hit
-     * @param duration     duration of the poison effect in turns
-     */
     public PoisonDagger {
         if (damage < 0)
             throw new IllegalArgumentException("Damage cannot be negative");
@@ -26,6 +19,13 @@ public record PoisonDagger(int damage, int poisonStacks, int duration) implement
             throw new IllegalArgumentException("Poison stacks cannot be negative");
         if (duration <= 0)
             throw new IllegalArgumentException("Duration must be positive");
+        if (sellPrice < 0)
+            throw new IllegalArgumentException("Sell price cannot be negative");
+    }
+
+    @Override
+    public int getSellPrice() {
+        return sellPrice;
     }
 
     @Override
@@ -49,11 +49,6 @@ public record PoisonDagger(int damage, int poisonStacks, int duration) implement
     @Override
     public String getShortStats() {
         return damage + "D, " + poisonStacks + "Poison," + duration + "T";
-    }
-
-    @Override
-    public int getManaCost() {
-        return 0;
     }
 
     @Override

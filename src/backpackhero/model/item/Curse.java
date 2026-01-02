@@ -27,11 +27,6 @@ public record Curse() implements Item {
     }
 
     @Override
-    public int getManaCost() {
-        return 0;
-    }
-
-    @Override
     public String getName() {
         return "Curse";
     }

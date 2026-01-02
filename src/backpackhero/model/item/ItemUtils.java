@@ -73,7 +73,5 @@ public final class ItemUtils {
         if (item.isWeapon() && backpack.hasAdjacentItemOfType(equipment, HeartGem.class)) {
             hero.heal(1);
         }
-
-        // Future adjacency bonuses go here...
     }
 }

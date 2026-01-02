@@ -134,6 +134,18 @@ public final class ViewUtils {
     }
 
     /**
+     * Returns the "Sell" button bounds (above trash button).
+     * Only used in merchant view.
+     *
+     * @param width  screen width
+     * @param height screen height
+     * @return Rectangle2D.Float for the sell button
+     */
+    public static Rectangle2D.Float getSellButton(int width, int height) {
+        return new Rectangle2D.Float(width - 120, height - 160, 100, 40);
+    }
+
+    /**
      * Draws text centered at the given coordinates.
      *
      * @param g    Graphics2D context

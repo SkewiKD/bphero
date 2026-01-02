@@ -13,12 +13,20 @@ import backpackhero.model.Shape;
  * @param name    display name
  * @param defense passive defense value (must be positive)
  */
-public record Armor(String name, int defense) implements Item {
+public record Armor(String name, int defense, int sellPrice) implements Item {
 
     public Armor {
         if (defense <= 0) {
             throw new IllegalArgumentException("Defense must be positive");
         }
+        if (sellPrice < 0) {
+            throw new IllegalArgumentException("Sell price cannot be negative");
+        }
+    }
+
+    @Override
+    public int getSellPrice() {
+        return sellPrice;
     }
 
     @Override
@@ -36,11 +44,6 @@ public record Armor(String name, int defense) implements Item {
 
     @Override
     public int getEnergyCost() {
-        return 0;
-    }
-
-    @Override
-    public int getManaCost() {
         return 0;
     }
 

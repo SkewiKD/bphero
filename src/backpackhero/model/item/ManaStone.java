@@ -11,12 +11,20 @@ import backpackhero.model.Shape;
  *
  * @param manaProvided mana capacity granted (must be positive)
  */
-public record ManaStone(int manaProvided) implements Item {
+public record ManaStone(int manaProvided, int sellPrice) implements Item {
 
     public ManaStone {
         if (manaProvided <= 0) {
             throw new IllegalArgumentException("Mana must be positive");
         }
+        if (sellPrice < 0) {
+            throw new IllegalArgumentException("Sell price cannot be negative");
+        }
+    }
+
+    @Override
+    public int getSellPrice() {
+        return sellPrice;
     }
 
     @Override
@@ -33,11 +41,6 @@ public record ManaStone(int manaProvided) implements Item {
 
     @Override
     public int getEnergyCost() {
-        return 0;
-    }
-
-    @Override
-    public int getManaCost() {
         return 0;
     }
 

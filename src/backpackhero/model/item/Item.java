@@ -41,10 +41,13 @@ public sealed interface Item
 
   /**
    * Returns the mana cost to use this item.
+   * Override in items that require mana.
    *
-   * @return mana required (0 for non-magical items)
+   * @return mana required (0 by default for non-magical items)
    */
-  int getManaCost();
+  default int getManaCost() {
+    return 0;
+  }
 
   /**
    * Returns the display name of this item.
@@ -80,6 +83,16 @@ public sealed interface Item
    */
   default String getShortStats() {
     return "";
+  }
+
+  /**
+   * Returns the sell price of this item at the merchant.
+   * Items with sell price 0 cannot be sold.
+   *
+   * @return gold received when selling (0 = not sellable)
+   */
+  default int getSellPrice() {
+    return 0;
   }
 
   /**

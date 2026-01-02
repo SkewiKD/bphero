@@ -13,7 +13,7 @@ import backpackhero.model.Shape;
  * @param defense    protection gained per use (must be positive)
  * @param energyCost energy required (must be non-negative)
  */
-public record Shield(String name, int defense, int energyCost) implements Item {
+public record Shield(String name, int defense, int energyCost, int sellPrice) implements Item {
 
     public Shield {
         if (defense <= 0) {
@@ -22,6 +22,14 @@ public record Shield(String name, int defense, int energyCost) implements Item {
         if (energyCost < 0) {
             throw new IllegalArgumentException("Energy cost cannot be negative");
         }
+        if (sellPrice < 0) {
+            throw new IllegalArgumentException("Sell price cannot be negative");
+        }
+    }
+
+    @Override
+    public int getSellPrice() {
+        return sellPrice;
     }
 
     @Override
@@ -40,11 +48,6 @@ public record Shield(String name, int defense, int energyCost) implements Item {
     @Override
     public int getEnergyCost() {
         return energyCost;
-    }
-
-    @Override
-    public int getManaCost() {
-        return 0;
     }
 
     @Override

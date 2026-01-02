@@ -13,7 +13,7 @@ import backpackhero.model.StatusEffect;
  * @param energyCost energy required (must be non-negative)
  * @param weakStacks weakness applied on hit (must be non-negative)
  */
-public record Dart(int damage, int energyCost, int weakStacks, int duration) implements Item {
+public record Dart(int damage, int energyCost, int weakStacks, int duration, int sellPrice) implements Item {
 
     public Dart {
         if (damage < 0) {
@@ -28,6 +28,14 @@ public record Dart(int damage, int energyCost, int weakStacks, int duration) imp
         if (duration <= 0) {
             throw new IllegalArgumentException("Duration must be positive");
         }
+        if (sellPrice < 0) {
+            throw new IllegalArgumentException("Sell price cannot be negative");
+        }
+    }
+
+    @Override
+    public int getSellPrice() {
+        return sellPrice;
     }
 
     @Override
@@ -46,11 +54,6 @@ public record Dart(int damage, int energyCost, int weakStacks, int duration) imp
     @Override
     public int getEnergyCost() {
         return energyCost;
-    }
-
-    @Override
-    public int getManaCost() {
-        return 0;
     }
 
     @Override

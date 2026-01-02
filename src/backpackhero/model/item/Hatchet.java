@@ -14,12 +14,19 @@ import backpackhero.model.Shape;
  * @param damageWithArmor reduced damage when armor is equipped (must be
  *                        non-negative)
  */
-public record Hatchet(int damage, int damageWithArmor) implements Item {
+public record Hatchet(int damage, int damageWithArmor, int sellPrice) implements Item {
   public Hatchet {
     if (damage <= 0)
       throw new IllegalArgumentException("damage");
     if (damageWithArmor < 0)
       throw new IllegalArgumentException("damageWithArmor");
+    if (sellPrice < 0)
+      throw new IllegalArgumentException("sellPrice");
+  }
+
+  @Override
+  public int getSellPrice() {
+    return sellPrice;
   }
 
   @Override
@@ -35,11 +42,6 @@ public record Hatchet(int damage, int damageWithArmor) implements Item {
   @Override
   public int getEnergyCost() {
     return 1;
-  }
-
-  @Override
-  public int getManaCost() {
-    return 0;
   }
 
   @Override

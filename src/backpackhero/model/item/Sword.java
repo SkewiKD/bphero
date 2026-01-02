@@ -12,7 +12,7 @@ import backpackhero.model.Shape;
  * @param damage     damage dealt per use (must be positive)
  * @param energyCost energy required (must be non-negative)
  */
-public record Sword(String name, int damage, int energyCost) implements Item {
+public record Sword(String name, int damage, int energyCost, int sellPrice) implements Item {
 
     public Sword {
         if (damage <= 0) {
@@ -21,6 +21,14 @@ public record Sword(String name, int damage, int energyCost) implements Item {
         if (energyCost < 0) {
             throw new IllegalArgumentException("Energy cost cannot be negative");
         }
+        if (sellPrice < 0) {
+            throw new IllegalArgumentException("Sell price cannot be negative");
+        }
+    }
+
+    @Override
+    public int getSellPrice() {
+        return sellPrice;
     }
 
     @Override
@@ -41,11 +49,6 @@ public record Sword(String name, int damage, int energyCost) implements Item {
     @Override
     public int getEnergyCost() {
         return energyCost;
-    }
-
-    @Override
-    public int getManaCost() {
-        return 0;
     }
 
     @Override
