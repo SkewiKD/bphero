@@ -78,7 +78,7 @@ public final class EnemyPool {
         index = Math.max(0, index);
 
         var pool = FLOOR_POOLS.get(index);
-        int chosen = pickWeighted(pool);
+        var chosen = pickWeighted(pool);
         return pool.get(chosen).spawner().get();
     }
 
@@ -86,20 +86,10 @@ public final class EnemyPool {
      * Picks an index from the pool using weighted probabilities.
      */
     private static int pickWeighted(List<SpawnEntry> pool) {
-        int total = 0;
-        for (var entry : pool) {
-            total += entry.weight();
-        }
-
-        int r = Randoms.nextInt(total);
-        int acc = 0;
-        for (int i = 0; i < pool.size(); i++) {
-            acc += pool.get(i).weight();
-            if (r < acc) {
-                return i;
-            }
-        }
-        throw new IllegalStateException("no enemy selected");
+        var weights = pool.stream()
+                .mapToInt(SpawnEntry::weight)
+                .toArray();
+        return Randoms.pickWeightedIndex(weights);
     }
 
     /**
