@@ -14,6 +14,7 @@ import backpackhero.model.item.Sword;
 import backpackhero.model.item.Hatchet;
 import backpackhero.model.item.PoisonDagger;
 import backpackhero.model.item.RagePotion;
+import backpackhero.model.item.MagicWeapon;
 
 /**
  * Weighted random item generator for different game contexts.
@@ -48,28 +49,30 @@ public final class LootTable {
   // Shop items (meilleurs items, avec prix)
   // ---------------------------------------------------------------------------
   private static final List<ShopItem> SHOP_ENTRIES = List.of(
-      new ShopItem(new Sword("Iron Sword", 10, 1, 7), 3, 15),
-      new ShopItem(new Sword("Gold Sword", 14, 2, 12), 1, 25),
-      new ShopItem(new Shield("Iron Shield", 8, 1, 7), 3, 15),
-      new ShopItem(new Armor("Iron Armor", 5, 10), 2, 20),
-      new ShopItem(new ManaStone(3, 4), 2, 8),
-      new ShopItem(new Hatchet(4, 1, 5), 3, 10),
-      new ShopItem(new PoisonDagger(5, 2, 3, 9), 2, 18));
+      new ShopItem(new Sword("Iron Sword", 10, 1), 3, 15),
+      new ShopItem(new Sword("Gold Sword", 14, 2), 1, 25),
+      new ShopItem(new Shield("Iron Shield", 8, 1), 3, 15),
+      new ShopItem(new Armor("Iron Armor", 5), 2, 20),
+      new ShopItem(new ManaStone("Mana Stone", 3), 2, 8),
+      new ShopItem(new Hatchet("Hatchet", 4, 1), 3, 10),
+      new ShopItem(new MagicWeapon("Magic Staff", 5, 2), 1, 25),
+      new ShopItem(new PoisonDagger("Poison Dagger", 5, 2, 3), 2, 18));
 
   // ---------------------------------------------------------------------------
   // Treasure items (items classiques, gratuits)
   // ---------------------------------------------------------------------------
   private static final List<LootEntry> TREASURE_ENTRIES = List.of(
-      new LootEntry(new Sword("Wooden Sword", 6, 1, 3), 3),
-      new LootEntry(new Sword("Iron Sword", 10, 1, 7), 2),
-      new LootEntry(new Shield("Wooden Shield", 6, 1, 3), 3),
-      new LootEntry(new Armor("Leather Armor", 2, 4), 3),
-      new LootEntry(new Dart(3, 1, 8, 2, 2), 3),
-      new LootEntry(new ManaStone(3, 4), 2),
-      new LootEntry(new HealthPotion("Large Potion", 10, 5), 2),
+      new LootEntry(new Sword("Wooden Sword", 6, 1), 3),
+      new LootEntry(new Sword("Iron Sword", 10, 1), 2),
+      new LootEntry(new Shield("Wooden Shield", 6, 1), 3),
+      new LootEntry(new Armor("Leather Armor", 2), 3),
+      new LootEntry(new Dart("Dart", 3, 1, 6, 2), 3),
+      new LootEntry(new ManaStone("Mana Stone", 3), 2),
+      new LootEntry(new HealthPotion("Large Potion", 10), 2),
       new LootEntry(new Gold(10), 3),
-      new LootEntry(new PoisonDagger(4, 2, 3, 7), 2),
-      new LootEntry(new RagePotion(3, 2, 3), 2));
+      new LootEntry(new PoisonDagger("Poison Dagger", 5, 2, 3), 2),
+      new LootEntry(new MagicWeapon("Mystical Stick", 2, 2), 1),
+      new LootEntry(new RagePotion("Rage Potion", 3, 2), 2));
 
   // ---------------------------------------------------------------------------
   // Combat drop items (gold, potions, items basiques, gratuits)
@@ -77,10 +80,10 @@ public final class LootTable {
   private static final List<LootEntry> COMBAT_ENTRIES = List.of(
       new LootEntry(new Gold(5), 5),
       new LootEntry(new Gold(10), 3),
-      new LootEntry(new HealthPotion("Small Potion", 5, 2), 3),
-      new LootEntry(new Dart(3, 1, 8, 2, 2), 2),
-      new LootEntry(new Sword("Wooden Sword", 6, 1, 3), 3),
-      new LootEntry(new Shield("Wooden Shield", 8, 1, 4), 3));
+      new LootEntry(new HealthPotion("Small Potion", 5), 3),
+      new LootEntry(new Dart("Dart", 3, 1, 8, 2), 2),
+      new LootEntry(new Sword("Wooden Sword", 6, 1), 3),
+      new LootEntry(new Shield("Wooden Shield", 8, 1), 3));
 
   /**
    * Draws random items from the shop loot table WITH prices.

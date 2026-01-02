@@ -3,6 +3,7 @@ package backpackhero.model.item;
 import backpackhero.model.Combat;
 import backpackhero.model.Hero;
 import backpackhero.model.Shape;
+import java.util.Objects;
 
 /**
  * Magical weapon consuming mana instead of energy.
@@ -11,12 +12,19 @@ import backpackhero.model.Shape;
  * @param att      attack damage
  * @param manaCost mana required to use
  */
-public record MagicStuff(int att, int manaCost) implements Item {
-    public MagicStuff {
+public record MagicWeapon(String name, int att, int manaCost, int sellPrice) implements Item {
+    public MagicWeapon {
+        Objects.requireNonNull(name);
         if (att < 0)
             throw new IllegalArgumentException("att < 0");
         if (manaCost < 0)
             throw new IllegalArgumentException("manaCost < 0");
+        if (sellPrice < 0)
+            throw new IllegalArgumentException("sellPrice < 0");
+    }
+
+    public MagicWeapon(String name, int att, int manaCost) {
+        this(name, att, manaCost, att - manaCost);
     }
 
     @Override
@@ -44,7 +52,7 @@ public record MagicStuff(int att, int manaCost) implements Item {
 
     @Override
     public String getName() {
-        return "Magic Staff";
+        return name;
     }
 
     @Override

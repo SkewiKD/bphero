@@ -1,5 +1,7 @@
 package backpackhero.model.item;
 
+import java.util.Objects;
+
 import backpackhero.model.Combat;
 import backpackhero.model.Hero;
 import backpackhero.model.Shape;
@@ -11,15 +13,20 @@ import backpackhero.model.Shape;
  *
  * @param manaProvided mana capacity granted (must be positive)
  */
-public record ManaStone(int manaProvided, int sellPrice) implements Item {
+public record ManaStone(String name, int manaProvided, int sellPrice) implements Item {
 
     public ManaStone {
+        Objects.requireNonNull(name);
         if (manaProvided <= 0) {
             throw new IllegalArgumentException("Mana must be positive");
         }
         if (sellPrice < 0) {
             throw new IllegalArgumentException("Sell price cannot be negative");
         }
+    }
+
+    public ManaStone(String name, int manaAmount) {
+        this(name, manaAmount, manaAmount);
     }
 
     @Override
@@ -46,7 +53,7 @@ public record ManaStone(int manaProvided, int sellPrice) implements Item {
 
     @Override
     public String getName() {
-        return "Mana Stone";
+        return name;
     }
 
     @Override

@@ -1,5 +1,7 @@
 package backpackhero.model.item;
 
+import java.util.Objects;
+
 import backpackhero.model.Combat;
 import backpackhero.model.Hero;
 import backpackhero.model.Shape;
@@ -10,17 +12,23 @@ import backpackhero.model.StatusEffect;
  * Deals damage and applies poison stacks to the target enemy.
  * Shape: 1x2 (vertical dagger).
  */
-public record PoisonDagger(int damage, int poisonStacks, int duration, int sellPrice) implements Item {
+public record PoisonDagger(String name, int damage, int poisonStacks, int duration, int sellPrice) implements Item {
 
     public PoisonDagger {
+        Objects.requireNonNull(name, "name must not be null");
         if (damage < 0)
             throw new IllegalArgumentException("Damage cannot be negative");
         if (poisonStacks < 0)
             throw new IllegalArgumentException("Poison stacks cannot be negative");
         if (duration <= 0)
             throw new IllegalArgumentException("Duration must be positive");
-        if (sellPrice < 0)
+        if (sellPrice < 0) {
             throw new IllegalArgumentException("Sell price cannot be negative");
+        }
+    }
+
+    public PoisonDagger(String name, int damage, int poisonStacks, int duration) {
+        this(name, damage, poisonStacks, duration, damage + poisonStacks);
     }
 
     @Override
@@ -43,7 +51,7 @@ public record PoisonDagger(int damage, int poisonStacks, int duration, int sellP
 
     @Override
     public String getName() {
-        return "Poison Dagger";
+        return name;
     }
 
     @Override

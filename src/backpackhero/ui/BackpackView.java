@@ -19,7 +19,7 @@ import backpackhero.model.item.Hatchet;
 import backpackhero.model.item.HealthPotion;
 import backpackhero.model.item.ManaStone;
 import backpackhero.model.item.HeartGem;
-import backpackhero.model.item.MagicStuff;
+import backpackhero.model.item.MagicWeapon;
 import backpackhero.model.item.PoisonDagger;
 import backpackhero.model.item.RagePotion;
 
@@ -239,7 +239,7 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
       case Hatchet _ -> new Color(210, 110, 60);
       case Curse _ -> new Color(120, 20, 20);
       case Dart _ -> new Color(140, 140, 180); // blueish grey
-      case MagicStuff _ -> new Color(180, 100, 220); // purple/pink
+      case MagicWeapon _ -> new Color(180, 100, 220); // purple/pink
       case HealthPotion _ -> new Color(50, 180, 100); // green
       case HeartGem _ -> new Color(220, 50, 100); // pinkish red for heart
       case PoisonDagger _ -> new Color(100, 120, 30); // khaki/poison green

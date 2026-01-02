@@ -2,6 +2,7 @@ package backpackhero.model.item;
 
 import backpackhero.model.Combat;
 import backpackhero.model.Hero;
+import java.util.Objects;
 import backpackhero.model.Shape;
 
 /**
@@ -15,12 +16,17 @@ import backpackhero.model.Shape;
 public record HealthPotion(String name, int healAmount, int sellPrice) implements Item {
 
     public HealthPotion {
+        Objects.requireNonNull(name, "name must not be null");
         if (healAmount <= 0) {
             throw new IllegalArgumentException("Heal amount must be positive: " + healAmount);
         }
         if (sellPrice < 0) {
             throw new IllegalArgumentException("Sell price cannot be negative");
         }
+    }
+
+    public HealthPotion(String name, int healAmount) {
+        this(name, healAmount, (int) (healAmount / 2));
     }
 
     @Override

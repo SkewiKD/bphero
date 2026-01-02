@@ -1,5 +1,7 @@
 package backpackhero.model.item;
 
+import java.util.Objects;
+
 import backpackhero.model.Combat;
 import backpackhero.model.Hero;
 import backpackhero.model.Shape;
@@ -10,15 +12,21 @@ import backpackhero.model.StatusEffect;
  * Consumed on use.
  * Shape: 1x1.
  */
-public record RagePotion(int rageStacks, int duration, int sellPrice) implements Item {
+public record RagePotion(String name, int rageStacks, int duration, int sellPrice) implements Item {
 
     public RagePotion {
+        Objects.requireNonNull(name, "name must not be null");
         if (rageStacks < 0)
             throw new IllegalArgumentException("Rage stacks cannot be negative");
         if (duration <= 0)
             throw new IllegalArgumentException("Duration must be positive");
-        if (sellPrice < 0)
+        if (sellPrice < 0) {
             throw new IllegalArgumentException("Sell price cannot be negative");
+        }
+    }
+
+    public RagePotion(String name, int rageStacks, int duration) {
+        this(name, rageStacks, duration, rageStacks);
     }
 
     @Override
@@ -39,7 +47,7 @@ public record RagePotion(int rageStacks, int duration, int sellPrice) implements
 
     @Override
     public String getName() {
-        return "Rage Potion";
+        return name;
     }
 
     @Override

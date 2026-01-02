@@ -1,5 +1,7 @@
 package backpackhero.model.item;
 
+import java.util.Objects;
+
 import backpackhero.model.Combat;
 import backpackhero.model.Hero;
 import backpackhero.model.Shape;
@@ -9,7 +11,18 @@ import backpackhero.model.Shape;
  * When a weapon occupying an adjacent cell is used, the hero heals 1 HP.
  * Shape: 1×1 single cell.
  */
-public record HeartGem() implements Item {
+public record HeartGem(String name, int sellPrice) implements Item {
+
+    public HeartGem {
+        Objects.requireNonNull(name);
+        if (sellPrice < 0) {
+            throw new IllegalArgumentException("Sell price cannot be negative");
+        }
+    }
+
+    public HeartGem(String name) {
+        this(name, 1);
+    }
 
     @Override
     public boolean isUsable() {
@@ -30,7 +43,7 @@ public record HeartGem() implements Item {
 
     @Override
     public String getName() {
-        return "Heart Gem";
+        return name;
     }
 
     @Override

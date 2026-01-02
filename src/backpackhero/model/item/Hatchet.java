@@ -1,5 +1,7 @@
 package backpackhero.model.item;
 
+import java.util.Objects;
+
 import backpackhero.model.Combat;
 import backpackhero.model.Hero;
 import backpackhero.model.Shape;
@@ -14,14 +16,20 @@ import backpackhero.model.Shape;
  * @param damageWithArmor reduced damage when armor is equipped (must be
  *                        non-negative)
  */
-public record Hatchet(int damage, int damageWithArmor, int sellPrice) implements Item {
+public record Hatchet(String name, int damage, int damageWithArmor, int sellPrice) implements Item {
   public Hatchet {
+    Objects.requireNonNull(name, "name must not be null");
     if (damage <= 0)
       throw new IllegalArgumentException("damage");
     if (damageWithArmor < 0)
       throw new IllegalArgumentException("damageWithArmor");
-    if (sellPrice < 0)
-      throw new IllegalArgumentException("sellPrice");
+    if (sellPrice < 0) {
+      throw new IllegalArgumentException("Sell price cannot be negative");
+    }
+  }
+
+  public Hatchet(String name, int damage, int energyCost) {
+    this(name, damage, energyCost, (int) (damage / 2));
   }
 
   @Override

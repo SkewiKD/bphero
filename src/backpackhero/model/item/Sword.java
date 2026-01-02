@@ -1,6 +1,8 @@
 package backpackhero.model.item;
 
 import backpackhero.model.Combat;
+import java.util.Objects;
+
 import backpackhero.model.Hero;
 import backpackhero.model.Shape;
 
@@ -15,6 +17,7 @@ import backpackhero.model.Shape;
 public record Sword(String name, int damage, int energyCost, int sellPrice) implements Item {
 
     public Sword {
+        Objects.requireNonNull(name, "name must not be null");
         if (damage <= 0) {
             throw new IllegalArgumentException("Damage must be positive: " + damage);
         }
@@ -24,6 +27,11 @@ public record Sword(String name, int damage, int energyCost, int sellPrice) impl
         if (sellPrice < 0) {
             throw new IllegalArgumentException("Sell price cannot be negative");
         }
+
+    }
+
+    public Sword(String name, int damage, int energyCost) {
+        this(name, damage, energyCost, (int) (damage / 2));
     }
 
     @Override

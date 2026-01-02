@@ -1,5 +1,7 @@
 package backpackhero.model.item;
 
+import java.util.Objects;
+
 import backpackhero.model.Combat;
 import backpackhero.model.Hero;
 import backpackhero.model.Shape;
@@ -13,9 +15,11 @@ import backpackhero.model.StatusEffect;
  * @param energyCost energy required (must be non-negative)
  * @param weakStacks weakness applied on hit (must be non-negative)
  */
-public record Dart(int damage, int energyCost, int weakStacks, int duration, int sellPrice) implements Item {
+public record Dart(String name, int damage, int energyCost, int weakStacks, int duration, int sellPrice)
+        implements Item {
 
     public Dart {
+        Objects.requireNonNull(name);
         if (damage < 0) {
             throw new IllegalArgumentException("Damage cannot be negative");
         }
@@ -31,6 +35,10 @@ public record Dart(int damage, int energyCost, int weakStacks, int duration, int
         if (sellPrice < 0) {
             throw new IllegalArgumentException("Sell price cannot be negative");
         }
+    }
+
+    public Dart(String name, int damage, int energyCost, int weakStacks, int duration) {
+        this(name, damage, energyCost, weakStacks, duration, (int) ((damage + weakStacks) / 2) - 1);
     }
 
     @Override
@@ -58,7 +66,7 @@ public record Dart(int damage, int energyCost, int weakStacks, int duration, int
 
     @Override
     public String getName() {
-        return "Dart";
+        return name;
     }
 
     @Override

@@ -14,7 +14,7 @@ import backpackhero.model.Shape;
  *
  */
 public sealed interface Item
-    permits Sword, Shield, Dart, MagicStuff, ManaStone, Armor, Gold, Curse, Hatchet, HealthPotion, HeartGem,
+    permits Sword, Shield, Dart, MagicWeapon, ManaStone, Armor, Gold, Curse, Hatchet, HealthPotion, HeartGem,
     PoisonDagger, RagePotion {
 
   /**
