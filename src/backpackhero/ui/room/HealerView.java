@@ -1,10 +1,13 @@
-package backpackhero.ui;
+package backpackhero.ui.room;
 
+import backpackhero.ui.App;
+import backpackhero.ui.inventory.InventoryView;
+import backpackhero.ui.Result;
+import backpackhero.ui.ViewUtils;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 import java.util.Objects;
-
 import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
 import com.github.forax.zen.PointerEvent;

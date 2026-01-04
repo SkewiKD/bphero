@@ -11,6 +11,9 @@ import com.github.forax.zen.KeyboardEvent;
 import backpackhero.model.Backpack;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Curse;
+import backpackhero.ui.inventory.FloatingItem;
+import backpackhero.ui.inventory.ItemManagementState;
+import backpackhero.ui.inventory.BackpackView;
 
 /**
  * Shared utility methods for common UI operations.

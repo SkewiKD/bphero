@@ -25,6 +25,14 @@ import backpackhero.model.item.Sword;
 import backpackhero.model.item.Gold;
 import backpackhero.model.LootTable;
 
+import backpackhero.ui.room.FloorView;
+import backpackhero.ui.inventory.InventoryView;
+import backpackhero.ui.inventory.BackpackView;
+import backpackhero.ui.room.TreasureView;
+import backpackhero.ui.room.MerchantView;
+import backpackhero.ui.room.HealerView;
+import backpackhero.ui.room.CombatView;
+
 /**
  * Main application class for the Backpack Hero game.
  * Initializes the game and handles the main loop.

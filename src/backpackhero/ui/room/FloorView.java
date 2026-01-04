@@ -1,4 +1,4 @@
-package backpackhero.ui;
+package backpackhero.ui.room;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -10,6 +10,9 @@ import backpackhero.model.Direction;
 import backpackhero.model.Floor;
 import backpackhero.model.Room;
 import backpackhero.model.RoomType;
+
+import backpackhero.ui.App;
+import backpackhero.ui.ViewUtils;
 
 /**
  * View component for rendering a dungeon floor map.

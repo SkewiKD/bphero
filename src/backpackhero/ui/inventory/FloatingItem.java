@@ -1,4 +1,4 @@
-package backpackhero.ui;
+package backpackhero.ui.inventory;
 
 import java.util.Objects;
 import backpackhero.model.item.Equipment;

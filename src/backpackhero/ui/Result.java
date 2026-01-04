@@ -3,11 +3,13 @@ package backpackhero.ui;
 /**
  * Return values for UI loops indicating navigation intent.
  */
-enum Result {
+public enum Result {
     /** Stay in current screen/loop. */
     CONTINUE,
     /** Exit application. */
     QUIT,
     /** Proceed to the next dungeon floor. */
-    NEXT_FLOOR
+    NEXT_FLOOR,
+    /** Hero has died. */
+    HERO_DIED
 }

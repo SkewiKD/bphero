@@ -1,4 +1,4 @@
-package backpackhero.ui;
+package backpackhero.ui.inventory;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -10,6 +10,10 @@ import com.github.forax.zen.PointerEvent;
 
 import backpackhero.model.Hero;
 import backpackhero.model.item.Curse;
+
+import backpackhero.ui.Result;
+import backpackhero.ui.ViewUtils;
+import backpackhero.ui.App;
 
 /**
  * Full-screen inventory management overlay.

@@ -1,4 +1,8 @@
-package backpackhero.ui;
+package backpackhero.ui.room;
+
+import backpackhero.ui.App;
+import backpackhero.ui.inventory.BackpackView;
+import backpackhero.ui.ViewUtils;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -260,14 +264,14 @@ public class CombatView {
             return true;
         }
 
-        // Clic sur un ennemi pour le sélectionner comme cible
+        // Clic sur un ennemi pour le sÃ©lectionner comme cible
         var clickedEnemy = getClickedEnemy(combat, x, y, w, h);
         if (clickedEnemy != null) {
             combat.setSelectedTarget(clickedEnemy);
             return true;
         }
 
-        // Clic sur un équipement dans le sac
+        // Clic sur un Ã©quipement dans le sac
         handleBackpackClick(combat, bpView, x, y);
         return true;
     }

@@ -1,4 +1,11 @@
-package backpackhero.ui;
+package backpackhero.ui.room;
+
+import backpackhero.ui.App;
+import backpackhero.ui.inventory.BackpackView;
+import backpackhero.ui.inventory.FloatingItem;
+import backpackhero.ui.inventory.ItemManagementState;
+import backpackhero.ui.Result;
+import backpackhero.ui.ViewUtils;
 
 import java.awt.Color;
 import java.awt.Graphics2D;

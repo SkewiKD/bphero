@@ -1,4 +1,4 @@
-package backpackhero.ui;
+package backpackhero.ui.inventory;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
