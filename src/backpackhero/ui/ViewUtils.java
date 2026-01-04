@@ -103,15 +103,30 @@ public final class ViewUtils {
      * @param text label
      */
     public static void drawButton(Graphics2D g, Rectangle2D.Float btn, String text) {
+        drawButton(g, btn, Color.LIGHT_GRAY, text);
+    }
+
+    /**
+     * Draws a button with custom color and centered text.
+     *
+     * @param g     Graphics2D context
+     * @param btn   button bounds
+     * @param color fill color
+     * @param text  label
+     */
+    public static void drawButton(Graphics2D g, Rectangle2D.Float btn, Color color, String text) {
         Objects.requireNonNull(g, "g");
         Objects.requireNonNull(btn, "btn");
+        Objects.requireNonNull(color, "color");
         Objects.requireNonNull(text, "text");
-        g.setColor(Color.LIGHT_GRAY);
+        g.setColor(color);
         g.fill(btn);
-        g.setColor(Color.BLACK);
+        g.setColor(Color.WHITE);
         g.draw(btn);
+        g.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 18));
+        g.setColor(Color.BLACK);
         var textW = g.getFontMetrics().stringWidth(text);
-        g.drawString(text, btn.x + (btn.width - textW) / 2, btn.y + 25);
+        g.drawString(text, btn.x + (btn.width - textW) / 2, btn.y + 28);
     }
 
     /**

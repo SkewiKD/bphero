@@ -11,5 +11,7 @@ public enum Result {
     /** Proceed to the next dungeon floor. */
     NEXT_FLOOR,
     /** Hero has died. */
-    HERO_DIED
+    HERO_DIED,
+    /** Player has won the game. */
+    VICTORY
 }

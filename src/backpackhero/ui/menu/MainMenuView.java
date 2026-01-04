@@ -42,11 +42,11 @@ public final class MainMenuView {
     }
 
     private static Rectangle2D.Float getStartButton(int w, int h) {
-        return new Rectangle2D.Float(w / 2f - 100, h / 2f, 200, 50);
+        return new Rectangle2D.Float(w / 2 - 100, h / 2, 200, 50);
     }
 
     private static Rectangle2D.Float getQuitButton(int w, int h) {
-        return new Rectangle2D.Float(w / 2f - 100, h / 2f + 70, 200, 50);
+        return new Rectangle2D.Float(w / 2 - 100, h / 2 + 70, 200, 50);
     }
 
     private static Result handleInput(ApplicationContext context, int w, int h) {
@@ -58,12 +58,10 @@ public final class MainMenuView {
             }
             case KeyboardEvent ke -> {
                 if (ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
-                    if (ke.key() == KeyboardEvent.Key.Q) {
+                    if (ke.key() == KeyboardEvent.Key.Q)
                         return Result.QUIT;
-                    }
-                    if (ke.key() == KeyboardEvent.Key.SPACE) {
+                    if (ke.key() == KeyboardEvent.Key.SPACE)
                         return Result.CONTINUE;
-                    }
                 }
                 return null;
             }
@@ -71,13 +69,10 @@ public final class MainMenuView {
                 if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
                     int x = pe.location().x();
                     int y = pe.location().y();
-
-                    if (getStartButton(w, h).contains(x, y)) {
+                    if (getStartButton(w, h).contains(x, y))
                         return Result.CONTINUE;
-                    }
-                    if (getQuitButton(w, h).contains(x, y)) {
+                    if (getQuitButton(w, h).contains(x, y))
                         return Result.QUIT;
-                    }
                 }
                 return null;
             }
@@ -89,15 +84,10 @@ public final class MainMenuView {
 
     private static void render(ApplicationContext context, int w, int h) {
         context.renderFrame(g -> {
-            drawBackground(g, w, h);
+            ViewUtils.drawBackground(g, App.getBackgrounds().image(5), w, h);
             drawTitle(g, w, h);
             drawButtons(g, w, h);
         });
-    }
-
-    private static void drawBackground(Graphics2D g, int w, int h) {
-        var background = App.getBackgrounds().image(5); // MAIN_MENU
-        ViewUtils.drawBackground(g, background, w, h);
     }
 
     private static void drawTitle(Graphics2D g, int w, int h) {
@@ -107,16 +97,7 @@ public final class MainMenuView {
     }
 
     private static void drawButtons(Graphics2D g, int w, int h) {
-        drawButton(g, getStartButton(w, h), new Color(60, 120, 60), "Start Game");
-        drawButton(g, getQuitButton(w, h), new Color(120, 60, 60), "Quit");
-    }
-
-    private static void drawButton(Graphics2D g, Rectangle2D.Float btn, Color color, String text) {
-        g.setColor(color);
-        g.fill(btn);
-        g.setColor(Color.WHITE);
-        g.draw(btn);
-        g.setFont(new Font("Arial", Font.BOLD, 20));
-        ViewUtils.drawCenteredString(g, text, (int) btn.getCenterX(), (int) btn.getCenterY() + 7);
+        ViewUtils.drawButton(g, getStartButton(w, h), new Color(60, 120, 60), "Start Game");
+        ViewUtils.drawButton(g, getQuitButton(w, h), new Color(120, 60, 60), "Quit");
     }
 }

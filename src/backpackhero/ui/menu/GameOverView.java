@@ -42,11 +42,11 @@ public final class GameOverView {
     }
 
     private static Rectangle2D.Float getMenuButton(int w, int h) {
-        return new Rectangle2D.Float(w / 2f - 100, h / 2f + 50, 200, 50);
+        return new Rectangle2D.Float(w / 2 - 100, h / 2 + 50, 200, 50);
     }
 
     private static Rectangle2D.Float getQuitButton(int w, int h) {
-        return new Rectangle2D.Float(w / 2f - 100, h / 2f + 120, 200, 50);
+        return new Rectangle2D.Float(w / 2 - 100, h / 2 + 120, 200, 50);
     }
 
     private static Result handleInput(ApplicationContext context, int w, int h) {
@@ -58,12 +58,10 @@ public final class GameOverView {
             }
             case KeyboardEvent ke -> {
                 if (ke.action() == KeyboardEvent.Action.KEY_PRESSED) {
-                    if (ke.key() == KeyboardEvent.Key.Q) {
+                    if (ke.key() == KeyboardEvent.Key.Q)
                         return Result.QUIT;
-                    }
-                    if (ke.key() == KeyboardEvent.Key.SPACE) {
+                    if (ke.key() == KeyboardEvent.Key.SPACE)
                         return Result.CONTINUE;
-                    }
                 }
                 return null;
             }
@@ -71,13 +69,10 @@ public final class GameOverView {
                 if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
                     int x = pe.location().x();
                     int y = pe.location().y();
-
-                    if (getMenuButton(w, h).contains(x, y)) {
+                    if (getMenuButton(w, h).contains(x, y))
                         return Result.CONTINUE;
-                    }
-                    if (getQuitButton(w, h).contains(x, y)) {
+                    if (getQuitButton(w, h).contains(x, y))
                         return Result.QUIT;
-                    }
                 }
                 return null;
             }
@@ -89,15 +84,10 @@ public final class GameOverView {
 
     private static void render(ApplicationContext context, int w, int h) {
         context.renderFrame(g -> {
-            drawBackground(g, w, h);
+            ViewUtils.drawBackground(g, App.getBackgrounds().image(6), w, h);
             drawTitle(g, w, h);
             drawButtons(g, w, h);
         });
-    }
-
-    private static void drawBackground(Graphics2D g, int w, int h) {
-        var background = App.getBackgrounds().image(6); // DEFEAT
-        ViewUtils.drawBackground(g, background, w, h);
     }
 
     private static void drawTitle(Graphics2D g, int w, int h) {
@@ -111,16 +101,7 @@ public final class GameOverView {
     }
 
     private static void drawButtons(Graphics2D g, int w, int h) {
-        drawButton(g, getMenuButton(w, h), new Color(80, 40, 40), "Return to Menu");
-        drawButton(g, getQuitButton(w, h), new Color(60, 30, 30), "Quit");
-    }
-
-    private static void drawButton(Graphics2D g, Rectangle2D.Float btn, Color color, String text) {
-        g.setColor(color);
-        g.fill(btn);
-        g.setColor(Color.WHITE);
-        g.draw(btn);
-        g.setFont(new Font("Arial", Font.BOLD, 18));
-        ViewUtils.drawCenteredString(g, text, (int) btn.getCenterX(), (int) btn.getCenterY() + 6);
+        ViewUtils.drawButton(g, getMenuButton(w, h), new Color(80, 40, 40), "Return to Menu");
+        ViewUtils.drawButton(g, getQuitButton(w, h), new Color(60, 30, 30), "Quit");
     }
 }

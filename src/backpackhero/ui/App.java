@@ -33,20 +33,27 @@ import backpackhero.ui.room.MerchantView;
 import backpackhero.ui.room.HealerView;
 import backpackhero.ui.room.CombatView;
 
+import backpackhero.ui.menu.MainMenuView;
+import backpackhero.ui.menu.GameOverView;
+import backpackhero.ui.menu.VictoryView;
+
 /**
  * Main application class for the Backpack Hero game.
  * Initializes the game and handles the main loop.
  */
 public class App {
 
-    /** Background images for all room types */
+    /** Background images for all room types and menus */
     private static final BackgroundLoader BACKGROUNDS = new BackgroundLoader(
             "src/resources/images/background",
-            "corridor.jpg",
-            "enemy.jpg",
-            "treasure.jpg",
-            "shop.jpg",
-            "healer.jpg");
+            "corridor.jpg", // 0 - CORRIDOR
+            "enemy.jpg", // 1 - ENEMY
+            "treasure.jpg", // 2 - TREASURE
+            "shop.jpg", // 3 - MERCHANT
+            "healer.jpg", // 4 - HEALER
+            "main_menu.jpg", // 5 - MAIN_MENU
+            "defeat.jpg", // 6 - DEFEAT
+            "victory.jpg"); // 7 - VICTORY
 
     /**
      * Application entry point.
@@ -81,37 +88,77 @@ public class App {
     }
 
     private static void floorGame(ApplicationContext context) {
-
         var screenInfo = context.getScreenInfo();
         var margin = 50;
         var availW = screenInfo.width() - 2 * margin;
         var availH = screenInfo.height() - 2 * margin;
 
-        var hero = initHero();
-        var floorLevel = 1;
+        // Main menu loop
         while (true) {
-            if (!playFloor(context, hero, floorLevel, margin, availW, availH)) {
-                IO.println("Thank you for playing!");
+            var menuResult = MainMenuView.show(context);
+            if (menuResult == Result.QUIT) {
                 context.dispose();
                 return;
             }
-            floorLevel++;
-            if (checkVictory(floorLevel, context)) {
-                return;
+
+            // Start a new game
+            var gameResult = runGame(context, margin, availW, availH);
+
+            // Handle game result
+            switch (gameResult) {
+                case VICTORY -> {
+                    var victoryResult = VictoryView.show(context);
+                    if (victoryResult == Result.QUIT) {
+                        context.dispose();
+                        return;
+                    }
+                    // Otherwise return to menu
+                }
+                case HERO_DIED -> {
+                    var gameOverResult = GameOverView.show(context);
+                    if (gameOverResult == Result.QUIT) {
+                        context.dispose();
+                        return;
+                    }
+                    // Otherwise return to menu
+                }
+                case QUIT -> {
+                    context.dispose();
+                    return;
+                }
+                default -> {
+                    /* continue to menu */ }
             }
         }
     }
 
-    private static boolean checkVictory(int floorLevel, ApplicationContext context) {
-        if (floorLevel > 3) {
-            IO.println("Congratulations! You have finished the game!");
-            context.dispose();
-            return true;
+    private static Result runGame(ApplicationContext context, int margin, int availW, int availH) {
+        var hero = initHero();
+        var floorLevel = 1;
+
+        while (true) {
+            var floorResult = playFloor(context, hero, floorLevel, margin, availW, availH);
+
+            switch (floorResult) {
+                case QUIT -> {
+                    return Result.QUIT;
+                }
+                case HERO_DIED -> {
+                    return Result.HERO_DIED;
+                }
+                case NEXT_FLOOR -> {
+                    floorLevel++;
+                    if (floorLevel > 3) {
+                        return Result.VICTORY;
+                    }
+                }
+                default -> {
+                    /* continue */ }
+            }
         }
-        return false;
     }
 
-    private static boolean playFloor(ApplicationContext context, Hero hero, int level, int margin, int w, int h) {
+    private static Result playFloor(ApplicationContext context, Hero hero, int level, int margin, int w, int h) {
         var floor = new Floor(level);
         var screenInfo = context.getScreenInfo();
         var view = FloorView.initFloorGraphics(margin, margin, w, h, floor, screenInfo.width(), screenInfo.height());
@@ -120,10 +167,14 @@ public class App {
         while (true) {
             var res = gameLoop(context, floor, view, hero);
             if (res == Result.QUIT) {
-                return false;
+                return Result.QUIT;
             }
-            if (res == Result.NEXT_FLOOR)
-                return true;
+            if (res == Result.HERO_DIED) {
+                return Result.HERO_DIED;
+            }
+            if (res == Result.NEXT_FLOOR) {
+                return Result.NEXT_FLOOR;
+            }
         }
     }
 
@@ -253,9 +304,7 @@ public class App {
         }
 
         if (!hero.isAlive()) {
-            IO.println("GAME OVER");
-            context.dispose();
-            return Result.QUIT;
+            return Result.HERO_DIED;
         }
 
         hero.clearStatusEffects();
