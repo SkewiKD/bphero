@@ -55,6 +55,8 @@ public class App {
             "defeat.jpg", // 6 - DEFEAT
             "victory.jpg"); // 7 - VICTORY
 
+    private static final int MAX_FLOOR_LEVEL = 3;
+
     /**
      * Application entry point.
      *
@@ -148,7 +150,7 @@ public class App {
                 }
                 case NEXT_FLOOR -> {
                     floorLevel++;
-                    if (floorLevel > 3) {
+                    if (floorLevel > MAX_FLOOR_LEVEL) {
                         return Result.VICTORY;
                     }
                 }

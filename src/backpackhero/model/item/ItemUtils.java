@@ -19,6 +19,7 @@ public final class ItemUtils {
      * @return true if validation passed and resources were paid
      */
     public static boolean validateAndPay(Item item, Combat combat, Hero hero) {
+        Objects.requireNonNull(item, "item");
         Objects.requireNonNull(combat, "combat");
         Objects.requireNonNull(hero, "hero");
 

@@ -171,17 +171,33 @@ public final class Backpack {
     if (amount <= 0)
       return false;
 
-    for (Equipment existing : positions.keySet()) {
-      switch (existing.item()) {
-        case Gold g -> {
-          replaceGoldStack(existing, g.getAmount() + amount);
-          return true;
-        }
-        default -> {
+    Equipment goldEq = findGoldEquipment();
+    if (goldEq != null && goldEq.item() instanceof Gold existingGold) {
+      replaceGoldStack(goldEq, existingGold.getAmount() + amount);
+      return true;
+    }
+
+    var newEq = new Equipment(new Gold(amount), 0);
+
+    var placement = findFirstPlacement(newEq);
+    if (placement == null) {
+      return false;
+    }
+
+    placeEquipment(newEq, placement);
+    positions.put(newEq, placement);
+    return true;
+  }
+
+  private Position findFirstPlacement(Equipment equipment) {
+    for (int r = 0; r < MAX_ROWS; r++) {
+      for (int c = 0; c < MAX_COLS; c++) {
+        if (canPlaceEquipment(equipment, r, c)) {
+          return new Position(r, c);
         }
       }
     }
-    return false;
+    return null;
   }
 
   private boolean addGoldAmount(int amount) {

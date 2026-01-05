@@ -72,7 +72,7 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
   }
 
   private static void checkRange(double min, double value, double max) {
-    if (value < min || value > max) {
+    if (value < min || value >= max) {
       throw new IllegalArgumentException("Invalid coordinate: " + value);
     }
   }
