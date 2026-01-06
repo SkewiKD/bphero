@@ -323,7 +323,7 @@ public final class ViewUtils {
             var clickCol = bpView.columnFromX(x);
             var eq = backpack.equipmentAt(clickRow, clickCol);
             if (eq != null) {
-                var topLeft = backpack.getPositionOf(eq);
+                var topLeft = backpack.getPosition(eq);
                 if (topLeft != null) {
                     var grabOffsetRow = clickRow - topLeft.row();
                     var grabOffsetCol = clickCol - topLeft.col();

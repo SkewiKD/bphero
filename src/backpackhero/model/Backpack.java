@@ -53,19 +53,13 @@ public final class Backpack {
    * @return equipment occupying (r,c), or null if empty or out of bounds
    */
   public Equipment equipmentAt(int r, int c) {
-    if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS)
+    if (!isInBounds(r, c))
       return null;
     return grid[r][c];
   }
 
-  /**
-   * Returns the top-left position of the given equipment in the backpack.
-   *
-   * @param equipment the equipment to find
-   * @return the Position of the equipment's top-left cell, or null if not found
-   */
-  public Position getPositionOf(Equipment equipment) {
-    return positions.get(equipment);
+  private boolean isInBounds(int r, int c) {
+    return r >= 0 && c >= 0 && r < MAX_ROWS && c < MAX_COLS;
   }
 
   /**
@@ -76,7 +70,7 @@ public final class Backpack {
    * @return {@code true} if the cell is active and within bounds
    */
   public boolean isActiveCell(int r, int c) {
-    if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS)
+    if (!isInBounds(r, c))
       return false;
     return activeCells[r][c];
   }
@@ -88,7 +82,7 @@ public final class Backpack {
    * @param c column index
    */
   public void activateCell(int r, int c) {
-    if (r >= 0 && c >= 0 && r < MAX_ROWS && c < MAX_COLS) {
+    if (isInBounds(r, c)) {
       activeCells[r][c] = true;
     }
   }
@@ -102,7 +96,7 @@ public final class Backpack {
    * @return {@code true} if orthogonally adjacent to an active cell
    */
   public boolean isAdjacentToActive(int r, int c) {
-    if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS)
+    if (!isInBounds(r, c))
       return false;
 
     for (Direction dir : Direction.values()) {

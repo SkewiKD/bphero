@@ -35,105 +35,183 @@ public class Floor {
         this.floorNumber = floorNumber;
         grid = new Room[MAX_ROWS][MAX_COLS];
         rooms = new ArrayList<>();
-        generateHardcodedFloor(floorNumber);
+        generateRandomFloor(floorNumber);
     }
 
-    private void generateHardcodedFloor(int floorNumber) {
-        // selects a floor layout based on the floor number
-        var layout = (floorNumber - 1) % 3 + 1;
-        switch (layout) {
-            case 1 -> generateFloor1();
-            case 2 -> generateFloor2();
-            case 3 -> generateFloor3();
-            default -> generateFloor1();
+    private void generateRandomFloor(int floorNumber) {
+        var mainPath = createMainPath();
+        addBranches(mainPath, 4 + Randoms.nextInt(3));
+        assignRoomTypes();
+        if (floorNumber >= 3) {
+            addLockedBranch();
         }
     }
 
-    private void generateFloor1() {
-        createRoom(RoomType.CORRIDOR, 2, 1);
-        currentRoom = grid[2][1];
+    private List<Position> createMainPath() {
+        var path = new ArrayList<Position>();
+        int row = 1 + Randoms.nextInt(3);
+        int startCol = Randoms.nextInt(3);
+        int endCol = 8 + Randoms.nextInt(3);
+
+        for (int col = startCol; col <= endCol; col++) {
+            createRoom(RoomType.CORRIDOR, row, col);
+            path.add(new Position(row, col));
+            if (col > startCol) {
+                connectRooms(grid[row][col - 1], grid[row][col]);
+            }
+        }
+        currentRoom = grid[row][startCol];
         currentRoom.setVisited(true);
+        return path;
+    }
 
-        createRoom(RoomType.ENEMY, 2, 2);
-        createRoom(RoomType.CORRIDOR, 2, 3);
-        createRoom(RoomType.TREASURE, 2, 4);
-        createRoom(RoomType.MERCHANT, 2, 5);
-        createRoom(RoomType.ENEMY, 2, 6);
-        createRoom(RoomType.HEALER, 2, 7);
-        createRoom(RoomType.ENEMY, 2, 8);
-        createRoom(RoomType.TREASURE, 2, 9);
-        createRoom(RoomType.EXIT, 2, 10);
-
-        for (int c = 1; c < 10; c++) {
-            connectRooms(grid[2][c], grid[2][c + 1]);
+    private void addBranches(List<Position> mainPath, int branchCount) {
+        for (int i = 0; i < branchCount; i++) {
+            var start = mainPath.get(1 + Randoms.nextInt(mainPath.size() - 2));
+            int length = 1 + Randoms.nextInt(3);
+            randomWalk(start, length);
         }
     }
 
-    private void generateFloor2() {
-        createFloor2Rooms();
-        connectFloor2Loop();
-        connectFloor2Branches();
+    private void randomWalk(Position start, int steps) {
+        var current = start;
+        for (int i = 0; i < steps; i++) {
+            var dir = pickRandomDirection();
+            var next = current.moved(dir);
+            if (!isValid(next) || grid[next.row()][next.col()] != null) {
+                continue;
+            }
+            createRoom(RoomType.CORRIDOR, next.row(), next.col());
+            connectRooms(grid[current.row()][current.col()], grid[next.row()][next.col()]);
+            current = next;
+        }
     }
 
-    private void createFloor2Rooms() {
-        createRoom(RoomType.CORRIDOR, 2, 2);
-        currentRoom = grid[2][2];
-        currentRoom.setVisited(true);
-
-        createRoom(RoomType.ENEMY, 1, 2);
-        createRoom(RoomType.TREASURE, 1, 3);
-        createRoom(RoomType.MERCHANT, 2, 3);
-        createRoom(RoomType.ENEMY, 3, 3);
-        createRoom(RoomType.HEALER, 3, 2);
-        createRoom(RoomType.TREASURE, 2, 1);
-        createRoom(RoomType.ENEMY, 2, 4);
-        createRoom(RoomType.EXIT, 2, 5);
+    private Direction pickRandomDirection() {
+        var dirs = Direction.values();
+        return dirs[Randoms.nextInt(dirs.length)];
     }
 
-    private void connectFloor2Loop() {
-        connectRooms(grid[2][2], grid[1][2]);
-        connectRooms(grid[1][2], grid[1][3]);
-        connectRooms(grid[1][3], grid[2][3]);
-        connectRooms(grid[2][3], grid[3][3]);
-        connectRooms(grid[3][3], grid[3][2]);
-        connectRooms(grid[3][2], grid[2][2]);
+    private void assignRoomTypes() {
+        var available = getAssignablePositions();
+        shufflePositions(available);
+        assignType(available, 0, RoomType.MERCHANT);
+        assignType(available, 1, RoomType.HEALER);
+        assignType(available, 2, RoomType.TREASURE);
+        assignType(available, 3, RoomType.TREASURE);
+        for (int i = 4; i < Math.min(7, available.size()); i++) {
+            assignType(available, i, RoomType.ENEMY);
+        }
+        placeExit(available);
     }
 
-    private void connectFloor2Branches() {
-        connectRooms(grid[2][2], grid[2][1]);
-        connectRooms(grid[2][3], grid[2][4]);
-        connectRooms(grid[2][4], grid[2][5]);
+    private List<Position> getAssignablePositions() {
+        var list = new ArrayList<Position>();
+        for (var room : rooms) {
+            if (room != currentRoom) {
+                list.add(room.getPosition());
+            }
+        }
+        return list;
     }
 
-    private void generateFloor3() {
-        createFloor3Rooms();
-        connectFloor3Cross();
+    private void shufflePositions(List<Position> list) {
+        for (int i = list.size() - 1; i > 0; i--) {
+            int j = Randoms.nextInt(i + 1);
+            var temp = list.get(i);
+            list.set(i, list.get(j));
+            list.set(j, temp);
+        }
     }
 
-    private void createFloor3Rooms() {
-        createRoom(RoomType.CORRIDOR, 2, 5);
-        currentRoom = grid[2][5];
-        currentRoom.setVisited(true);
-
-        createRoom(RoomType.ENEMY, 1, 5);
-        createRoom(RoomType.TREASURE, 0, 5);
-        createRoom(RoomType.ENEMY, 3, 5);
-        createRoom(RoomType.TREASURE, 4, 5);
-        createRoom(RoomType.MERCHANT, 2, 4);
-        createRoom(RoomType.ENEMY, 2, 3);
-        createRoom(RoomType.HEALER, 2, 6);
-        createRoom(RoomType.EXIT, 2, 7);
+    private void assignType(List<Position> positions, int index, RoomType type) {
+        if (index < positions.size()) {
+            var pos = positions.get(index);
+            var oldRoom = grid[pos.row()][pos.col()];
+            var newRoom = new Room(type, pos);
+            copyDoors(oldRoom, newRoom);
+            replaceRoom(oldRoom, newRoom);
+            initRoomInventory(newRoom, type);
+        }
     }
 
-    private void connectFloor3Cross() {
-        connectRooms(grid[2][5], grid[1][5]);
-        connectRooms(grid[1][5], grid[0][5]);
-        connectRooms(grid[2][5], grid[3][5]);
-        connectRooms(grid[3][5], grid[4][5]);
-        connectRooms(grid[2][5], grid[2][4]);
-        connectRooms(grid[2][4], grid[2][3]);
-        connectRooms(grid[2][5], grid[2][6]);
-        connectRooms(grid[2][6], grid[2][7]);
+    private void copyDoors(Room from, Room to) {
+        for (Direction dir : Direction.values()) {
+            to.setDoor(dir, from.hasDoor(dir));
+        }
+    }
+
+    private void replaceRoom(Room oldRoom, Room newRoom) {
+        var pos = newRoom.getPosition();
+        grid[pos.row()][pos.col()] = newRoom;
+        rooms.set(rooms.indexOf(oldRoom), newRoom);
+    }
+
+    private void placeExit(List<Position> available) {
+        Position farthest = findFarthestFromSpawn();
+        if (farthest != null) {
+            var oldRoom = grid[farthest.row()][farthest.col()];
+            var exitRoom = new Room(RoomType.EXIT, farthest);
+            copyDoors(oldRoom, exitRoom);
+            replaceRoom(oldRoom, exitRoom);
+        }
+    }
+
+    private Position findFarthestFromSpawn() {
+        Position farthest = null;
+        int maxDist = 0;
+        var spawnPos = currentRoom.getPosition();
+        for (var room : rooms) {
+            var pos = room.getPosition();
+            int dist = Math.abs(pos.row() - spawnPos.row()) + Math.abs(pos.col() - spawnPos.col());
+            if (dist > maxDist && room != currentRoom) {
+                maxDist = dist;
+                farthest = pos;
+            }
+        }
+        return farthest;
+    }
+
+    private void addLockedBranch() {
+        var candidates = findBranchCandidates();
+        if (candidates.isEmpty())
+            return;
+        var start = candidates.get(Randoms.nextInt(candidates.size()));
+        var dir = findEmptyDirection(start);
+        if (dir == null)
+            return;
+        createLockedGateAndBonus(start, dir);
+    }
+
+    private List<Position> findBranchCandidates() {
+        var list = new ArrayList<Position>();
+        for (var room : rooms) {
+            if (findEmptyDirection(room.getPosition()) != null) {
+                list.add(room.getPosition());
+            }
+        }
+        return list;
+    }
+
+    private Direction findEmptyDirection(Position pos) {
+        for (Direction dir : Direction.values()) {
+            var next = pos.moved(dir);
+            if (isValid(next) && grid[next.row()][next.col()] == null) {
+                return dir;
+            }
+        }
+        return null;
+    }
+
+    private void createLockedGateAndBonus(Position start, Direction dir) {
+        var gatePos = start.moved(dir);
+        createRoom(RoomType.LOCKED_GATE, gatePos.row(), gatePos.col());
+        connectRooms(grid[start.row()][start.col()], grid[gatePos.row()][gatePos.col()]);
+        var bonusPos = gatePos.moved(dir);
+        if (isValid(bonusPos) && grid[bonusPos.row()][bonusPos.col()] == null) {
+            createRoom(RoomType.TREASURE, bonusPos.row(), bonusPos.col());
+            connectRooms(grid[gatePos.row()][gatePos.col()], grid[bonusPos.row()][bonusPos.col()]);
+        }
     }
 
     private void createRoom(RoomType type, int r, int c) {
@@ -141,7 +219,10 @@ public class Floor {
         room.setDoors(false, false, false, false);
         grid[r][c] = room;
         rooms.add(room);
+        initRoomInventory(room, type);
+    }
 
+    private void initRoomInventory(Room room, RoomType type) {
         if (type == RoomType.MERCHANT) {
             initMerchantInventory(room);
         } else if (type == RoomType.TREASURE) {
@@ -311,12 +392,9 @@ public class Floor {
             return;
         var old = currentRoom;
         var newRoom = new Room(RoomType.CORRIDOR, old.getPosition());
-        for (Direction dir : Direction.values()) {
-            newRoom.setDoor(dir, old.hasDoor(dir));
-        }
+        copyDoors(old, newRoom);
         newRoom.setVisited(true);
-        grid[old.getPosition().row()][old.getPosition().col()] = newRoom;
-        rooms.set(rooms.indexOf(old), newRoom);
+        replaceRoom(old, newRoom);
         currentRoom = newRoom;
     }
 
