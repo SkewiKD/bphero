@@ -57,7 +57,7 @@ public class App {
             }
 
             // Start a new game
-            var gameResult = GameHandler.runGame(context, margin, availW, availH);
+            var gameResult = GameController.runGame(context, margin, availW, availH);
 
             // Save score to Hall of Fame
             if (gameResult.result() == Result.VICTORY || gameResult.result() == Result.HERO_DIED) {

@@ -21,8 +21,12 @@ import backpackhero.ui.inventory.InventoryView;
 import backpackhero.ui.room.FloorView;
 import backpackhero.ui.room.RoomHandler;
 import backpackhero.ui.room.TreasureView;
+import backpackhero.model.enemy.Enemy;
+import backpackhero.model.enemy.EnemyPool;
 
-public class GameHandler {
+import java.util.List;
+
+public class GameController {
 
     private static final int MAX_FLOOR_LEVEL = 3;
 
@@ -31,7 +35,7 @@ public class GameHandler {
         var backpack = new Backpack();
         hero.setBackpack(backpack);
 
-        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 300, 1), 0), 1, 2);
+        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 3, 1), 0), 1, 2);
 
         backpack.applyPassivesTo(hero);
         return hero;
@@ -205,6 +209,11 @@ public class GameHandler {
 
         FloorView.draw(context, floor, view);
         return handleRoomType(context, floor, view, hero);
+    }
+
+    public static List<Enemy> spawnEnemiesForFloor(int floorLevel) {
+        int count = EnemyPool.getEnemyCount(floorLevel);
+        return EnemyPool.spawnMultipleForFloor(floorLevel, count);
     }
 
     private static Result handleRoomType(ApplicationContext context, Floor floor, FloorView view, Hero hero) {

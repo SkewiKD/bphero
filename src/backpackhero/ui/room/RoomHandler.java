@@ -5,9 +5,8 @@ import com.github.forax.zen.ApplicationContext;
 import backpackhero.model.Combat;
 import backpackhero.model.Floor;
 import backpackhero.model.Hero;
-import backpackhero.ui.EnemySpawner;
 import backpackhero.ui.Result;
-import backpackhero.ui.GameHandler;
+import backpackhero.ui.GameController;
 
 public class RoomHandler {
     public static Result handleLockedGate(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
@@ -48,7 +47,7 @@ public class RoomHandler {
 
     public static Result handleCombat(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
         // Spawn enemies based on floor level
-        var enemies = EnemySpawner.spawnEnemiesForFloor(floor.getFloorNumber());
+        var enemies = GameController.spawnEnemiesForFloor(floor.getFloorNumber());
         var combat = new Combat(hero, enemies);
 
         if (!CombatView.combatLoop(context, combat)) {
@@ -60,6 +59,6 @@ public class RoomHandler {
         }
 
         hero.clearStatusEffects();
-        return GameHandler.handlePostCombat(context, floor, view, hero);
+        return GameController.handlePostCombat(context, floor, view, hero);
     }
 }
