@@ -193,7 +193,7 @@ public final class ViewUtils {
         Objects.requireNonNull(g, "g");
         Objects.requireNonNull(bpView, "bpView");
         Objects.requireNonNull(item, "item");
-        Color baseColor = valid ? BackpackView.colorFor(item.item()) : new Color(255, 0, 0, 150);
+        var baseColor = valid ? BackpackView.colorFor(item.item()) : new Color(255, 0, 0, 150);
         drawShapeCells(g, item, x, y, bpView.cellSize(), baseColor);
     }
 

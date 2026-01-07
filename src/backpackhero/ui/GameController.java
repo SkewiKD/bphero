@@ -49,10 +49,10 @@ public class GameController {
     public static GameOutcome runGame(ApplicationContext context, int margin, int availW, int availH) {
         var hero = initHero();
         var floorLevel = 1;
-        int keyFloor = 1 + Randoms.nextInt(3); // Key spawns on floor 1, 2, or 3
+        var keyFloor = 1 + Randoms.nextInt(3); // Key spawns on floor 1, 2, or 3
 
         while (true) {
-            boolean spawnKey = (floorLevel == keyFloor);
+            var spawnKey = (floorLevel == keyFloor);
             var floorResult = playFloor(context, hero, floorLevel, spawnKey, margin, availW, availH);
 
             switch (floorResult) {
@@ -60,13 +60,13 @@ public class GameController {
                     return new GameOutcome(Result.QUIT, 0);
                 }
                 case HERO_DIED -> {
-                    int score = hero.calculateScore(floorLevel);
+                    var score = hero.calculateScore(floorLevel);
                     return new GameOutcome(Result.HERO_DIED, score);
                 }
                 case NEXT_FLOOR -> {
                     floorLevel++;
                     if (floorLevel > MAX_FLOOR_LEVEL) {
-                        int score = hero.calculateScore(floorLevel - 1);
+                        var score = hero.calculateScore(floorLevel - 1);
                         return new GameOutcome(Result.VICTORY, score);
                     }
                 }

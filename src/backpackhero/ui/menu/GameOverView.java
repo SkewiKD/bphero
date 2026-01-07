@@ -30,8 +30,8 @@ public final class GameOverView {
     public static Result show(ApplicationContext context, int score) {
         Objects.requireNonNull(context, "context");
         var screenInfo = context.getScreenInfo();
-        int w = screenInfo.width();
-        int h = screenInfo.height();
+        var w = screenInfo.width();
+        var h = screenInfo.height();
 
         while (true) {
             render(context, w, h, score);
@@ -68,8 +68,8 @@ public final class GameOverView {
             }
             case PointerEvent pe -> {
                 if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
-                    int x = pe.location().x();
-                    int y = pe.location().y();
+                    var x = pe.location().x();
+                    var y = pe.location().y();
                     if (getMenuButton(w, h).contains(x, y))
                         return Result.CONTINUE;
                     if (getQuitButton(w, h).contains(x, y))

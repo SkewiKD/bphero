@@ -74,7 +74,7 @@ public final class EnemyPool {
      * @return a randomly spawned enemy
      */
     public static Enemy spawnForFloor(int floorLevel) {
-        int index = Math.min(floorLevel - 1, FLOOR_POOLS.size() - 1);
+        var index = Math.min(floorLevel - 1, FLOOR_POOLS.size() - 1);
         index = Math.max(0, index);
 
         var pool = FLOOR_POOLS.get(index);
@@ -101,7 +101,7 @@ public final class EnemyPool {
      */
     public static List<Enemy> spawnMultipleForFloor(int floorLevel, int count) {
         var enemies = new ArrayList<Enemy>();
-        for (int i = 0; i < count; i++) {
+        for (var i = 0; i < count; i++) {
             enemies.add(spawnForFloor(floorLevel));
         }
         return enemies;

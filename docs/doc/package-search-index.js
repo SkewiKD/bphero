@@ -1,1 +1,1 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"backpackhero.model"},{"l":"backpackhero.model.enemy"},{"l":"backpackhero.model.item"},{"l":"backpackhero.ui"}];updateSearchResults();
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"backpackhero.model"},{"l":"backpackhero.model.enemy"},{"l":"backpackhero.model.item"},{"l":"backpackhero.ui"},{"l":"backpackhero.ui.inventory"},{"l":"backpackhero.ui.menu"},{"l":"backpackhero.ui.room"}];updateSearchResults();

@@ -128,9 +128,9 @@ public final class Combat {
       return;
 
     // Apply RAGE and WEAK modifiers
-    int rage = hero.getStatusStacks(StatusEffect.RAGE);
-    int weak = hero.getStatusStacks(StatusEffect.WEAK);
-    int finalDamage = Math.max(0, dmg + rage - weak);
+    var rage = hero.getStatusStacks(StatusEffect.RAGE);
+    var weak = hero.getStatusStacks(StatusEffect.WEAK);
+    var finalDamage = Math.max(0, dmg + rage - weak);
 
     if (finalDamage == 0)
       return;

@@ -8,7 +8,6 @@ import java.util.Queue;
 import java.util.Set;
 
 import backpackhero.model.item.Equipment;
-import backpackhero.model.item.Item;
 import backpackhero.model.item.Key;
 
 /**
@@ -55,7 +54,7 @@ public class Floor {
     }
 
     private void generateRandomFloor(int floorNumber) {
-        int branchCount = getBranchCountForFloor(floorNumber);
+        var branchCount = getBranchCountForFloor(floorNumber);
         while (true) {
             resetGrid();
             var mainPath = createMainPath();
@@ -98,11 +97,11 @@ public class Floor {
 
     private List<Position> createMainPath() {
         var path = new ArrayList<Position>();
-        int row = 1 + Randoms.nextInt(3);
-        int startCol = Randoms.nextInt(3);
-        int endCol = 8 + Randoms.nextInt(3);
+        var row = 1 + Randoms.nextInt(3);
+        var startCol = Randoms.nextInt(3);
+        var endCol = 8 + Randoms.nextInt(3);
 
-        for (int col = startCol; col <= endCol; col++) {
+        for (var col = startCol; col <= endCol; col++) {
             createRoom(RoomType.CORRIDOR, row, col);
             path.add(new Position(row, col));
             if (col > startCol) {
@@ -115,16 +114,16 @@ public class Floor {
     }
 
     private void addBranches(List<Position> mainPath, int branchCount) {
-        for (int i = 0; i < branchCount; i++) {
+        for (var i = 0; i < branchCount; i++) {
             var start = mainPath.get(1 + Randoms.nextInt(mainPath.size() - 2));
-            int length = 1 + Randoms.nextInt(3);
+            var length = 1 + Randoms.nextInt(3);
             randomWalk(start, length);
         }
     }
 
     private void randomWalk(Position start, int steps) {
         var current = start;
-        for (int i = 0; i < steps; i++) {
+        for (var i = 0; i < steps; i++) {
             var dir = pickRandomDirection();
             var next = current.moved(dir);
             if (!isValid(next) || grid[next.row()][next.col()] != null) {
@@ -145,7 +144,7 @@ public class Floor {
         var available = getAssignablePositions();
 
         // 1. Place Exit first at the farthest dead-end
-        Position exitPos = findFarthestDeadEnd();
+        var exitPos = findFarthestDeadEnd();
         if (exitPos != null) {
             assignTypeAtPos(exitPos, RoomType.EXIT);
             available.remove(exitPos); // Don't use this spot for other things
@@ -159,8 +158,8 @@ public class Floor {
         assignType(available, 3, RoomType.TREASURE);
 
         // Guarantee minimum 3 enemies
-        int enemyCount = 3;
-        for (int i = 0; i < enemyCount; i++) {
+        var enemyCount = 3;
+        for (var i = 0; i < enemyCount; i++) {
             assignType(available, 4 + i, RoomType.ENEMY);
         }
     }
@@ -184,8 +183,8 @@ public class Floor {
     }
 
     private void shufflePositions(List<Position> list) {
-        for (int i = list.size() - 1; i > 0; i--) {
-            int j = Randoms.nextInt(i + 1);
+        for (var i = list.size() - 1; i > 0; i--) {
+            var j = Randoms.nextInt(i + 1);
             var temp = list.get(i);
             list.set(i, list.get(j));
             list.set(j, temp);
@@ -204,7 +203,7 @@ public class Floor {
     }
 
     private void copyDoors(Room from, Room to) {
-        for (Direction dir : Direction.values()) {
+        for (var dir : Direction.values()) {
             to.setDoor(dir, from.hasDoor(dir));
         }
     }
@@ -217,7 +216,7 @@ public class Floor {
 
     private Position findFarthestDeadEnd() {
         Position farthest = null;
-        int maxDist = 0;
+        var maxDist = 0;
         var spawnPos = currentRoom.getPosition();
         for (var room : rooms) {
             // Only consider corridors - don't overwrite assigned rooms
@@ -229,7 +228,7 @@ public class Floor {
                 continue;
             }
             var pos = room.getPosition();
-            int dist = Math.abs(pos.row() - spawnPos.row()) + Math.abs(pos.col() - spawnPos.col());
+            var dist = Math.abs(pos.row() - spawnPos.row()) + Math.abs(pos.col() - spawnPos.col());
             if (dist > maxDist) {
                 maxDist = dist;
                 farthest = pos;
@@ -239,8 +238,8 @@ public class Floor {
     }
 
     private int getConnectedCount(Room room) {
-        int count = 0;
-        for (Direction dir : Direction.values()) {
+        var count = 0;
+        for (var dir : Direction.values()) {
             if (room.hasDoor(dir))
                 count++;
         }
@@ -269,7 +268,7 @@ public class Floor {
     }
 
     private Direction findEmptyDirection(Position pos) {
-        for (Direction dir : Direction.values()) {
+        for (var dir : Direction.values()) {
             var next = pos.moved(dir);
             if (isValid(next) && grid[next.row()][next.col()] == null) {
                 return dir;
@@ -311,7 +310,7 @@ public class Floor {
     private void initTreasureInventory(Room room) {
         var list = new ArrayList<Equipment>();
         var items = LootTable.offerTreasure(OFFER_TREASURE_VALUE);
-        for (Item item : items) {
+        for (var item : items) {
             list.add(new Equipment(item, 0));
         }
         room.setRoomInventory(list);
@@ -338,7 +337,7 @@ public class Floor {
     }
 
     private Direction getDirection(Position p1, Position p2) {
-        for (Direction dir : Direction.values()) {
+        for (var dir : Direction.values()) {
             if (p1.moved(dir).equals(p2)) {
                 return dir;
             }
@@ -388,7 +387,7 @@ public class Floor {
     }
 
     private boolean processNeighbors(Room curr, Room end, Queue<Room> queue, Set<Room> visited) {
-        for (Direction dir : Direction.values()) {
+        for (var dir : Direction.values()) {
             if (curr.hasDoor(dir)) {
                 if (checkNeighbor(curr, dir, end, queue, visited)) {
                     return true;
@@ -410,7 +409,7 @@ public class Floor {
                 return true;
 
             var type = next.getType();
-            boolean canTraverse = type != RoomType.ENEMY && type != RoomType.LOCKED_GATE;
+            var canTraverse = type != RoomType.ENEMY && type != RoomType.LOCKED_GATE;
             if (canTraverse && !visited.contains(next)) {
                 visited.add(next);
                 queue.add(next);
@@ -474,8 +473,10 @@ public class Floor {
      */
     public Room[][] getGrid() {
         var copy = new Room[MAX_ROWS][MAX_COLS];
-        for (int r = 0; r < MAX_ROWS; r++) {
-            System.arraycopy(grid[r], 0, copy[r], 0, MAX_COLS);
+        for (var r = 0; r < MAX_ROWS; r++) {
+            for (var c = 0; c < MAX_COLS; c++) {
+                copy[r][c] = grid[r][c];
+            }
         }
         return copy;
     }

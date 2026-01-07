@@ -86,21 +86,21 @@ public class CombatView {
 
     private static void drawAllEnemies(Graphics2D g, Combat combat, int w, int h) {
         var aliveEnemies = combat.aliveEnemies();
-        int count = aliveEnemies.size();
+        var count = aliveEnemies.size();
         if (count == 0)
             return;
 
         // Calculate positions based on enemy count
-        int startX;
-        int spacing = CARD_WIDTH + 30;
-        int totalWidth = count * CARD_WIDTH + (count - 1) * 30;
+        var startX = (int) (w * 0.55) + (w / 4 - count * CARD_WIDTH / 2);
+        var spacing = CARD_WIDTH + 30;
+        var totalWidth = count * CARD_WIDTH + (count - 1) * 30;
         startX = (int) (w * 0.55) + (w / 4 - totalWidth / 2);
 
-        int y = 30;
-        for (int i = 0; i < count; i++) {
+        var y = 30;
+        for (var i = 0; i < count; i++) {
             var enemy = aliveEnemies.get(i);
-            int x = startX + i * spacing;
-            boolean isSelected = (enemy == combat.selectedTarget());
+            var x = startX + i * spacing;
+            var isSelected = (enemy == combat.selectedTarget());
             drawEnemyCard(g, enemy, x, y, isSelected);
         }
     }
@@ -115,7 +115,7 @@ public class CombatView {
                 "HP: " + enemy.hp() + "/" + enemy.maxHp(),
                 "Block: " + enemy.protection());
 
-        int textY = drawStatCard(g, x, y, lines, effects, bgColor, borderColor);
+        var textY = drawStatCard(g, x, y, lines, effects, bgColor, borderColor);
         textY += 15;
         drawTelegraph(g, enemy, x + 10, textY);
     }
@@ -124,8 +124,8 @@ public class CombatView {
             List<String> lines,
             List<StatusInstance> effects,
             Color bgColor, Color borderColor) {
-        int effectsCount = effects.size();
-        int cardHeight = CARD_HEIGHT + (effectsCount > 0 ? effectsCount * 8 : 0);
+        var effectsCount = effects.size();
+        var cardHeight = CARD_HEIGHT + (effectsCount > 0 ? effectsCount * 8 : 0);
 
         g.setColor(bgColor);
         g.fillRoundRect(x, y, CARD_WIDTH, cardHeight, 10, 10);
@@ -133,8 +133,8 @@ public class CombatView {
         g.drawRoundRect(x, y, CARD_WIDTH, cardHeight, 10, 10);
 
         g.setColor(TEXT_COLOR);
-        int textX = x + 10;
-        int textY = y + 20;
+        var textX = x + 10;
+        var textY = y + 20;
         for (var line : lines) {
             g.drawString(line, textX, textY);
             textY += 18;
@@ -156,23 +156,23 @@ public class CombatView {
     // Returns the enemy card bounds for click detection
     private static Rectangle2D.Float getEnemyCardBounds(Combat combat, int enemyIndex, int w, int h) {
         var aliveEnemies = combat.aliveEnemies();
-        int count = aliveEnemies.size();
+        var count = aliveEnemies.size();
         if (enemyIndex >= count)
             return null;
 
-        int spacing = CARD_WIDTH + 30;
-        int totalWidth = count * CARD_WIDTH + (count - 1) * 30;
-        int startX = (int) (w * 0.55) + (w / 4 - totalWidth / 2);
+        var spacing = CARD_WIDTH + 30;
+        var totalWidth = count * CARD_WIDTH + (count - 1) * 30;
+        var startX = (int) (w * 0.55) + (w / 4 - totalWidth / 2);
 
-        int x = startX + enemyIndex * spacing;
-        int y = 30;
+        var x = startX + enemyIndex * spacing;
+        var y = 30;
         return new Rectangle2D.Float(x, y, CARD_WIDTH, CARD_HEIGHT);
     }
 
     // Check if click is on any enemy card and return the enemy
     private static Enemy getClickedEnemy(Combat combat, int clickX, int clickY, int w, int h) {
         var aliveEnemies = combat.aliveEnemies();
-        for (int i = 0; i < aliveEnemies.size(); i++) {
+        for (var i = 0; i < aliveEnemies.size(); i++) {
             var bounds = getEnemyCardBounds(combat, i, w, h);
             if (bounds != null && bounds.contains(clickX, clickY)) {
                 return aliveEnemies.get(i);
@@ -249,8 +249,8 @@ public class CombatView {
         var x = pe.location().x();
         var y = pe.location().y();
         var screen = context.getScreenInfo();
-        int w = screen.width();
-        int h = screen.height();
+        var w = screen.width();
+        var h = screen.height();
 
         // Bouton End Turn
         if (btn.contains(x, y)) {

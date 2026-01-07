@@ -27,9 +27,9 @@ public record Shape(int width, int height, boolean[][] pattern) {
    * @return rotated Shape
    */
   public Shape rotated() {
-    boolean[][] rotatedPattern = new boolean[width][height];
-    for (int i = 0; i < height; i++) {
-      for (int j = 0; j < width; j++) {
+    var rotatedPattern = new boolean[width][height];
+    for (var i = 0; i < height; i++) {
+      for (var j = 0; j < width; j++) {
         rotatedPattern[j][height - 1 - i] = pattern[i][j];
       }
     }
@@ -43,8 +43,8 @@ public record Shape(int width, int height, boolean[][] pattern) {
    */
   public List<Position> getOccupiedPositions() {
     var positions = new ArrayList<Position>();
-    for (int i = 0; i < height; i++) {
-      for (int j = 0; j < width; j++) {
+    for (var i = 0; i < height; i++) {
+      for (var j = 0; j < width; j++) {
         if (pattern[i][j])
           positions.add(new Position(i, j));
       }

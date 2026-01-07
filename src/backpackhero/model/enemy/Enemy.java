@@ -228,9 +228,9 @@ public final class Enemy {
 
     switch (plannedAction) {
       case ATTACK -> {
-        int rage = getStatusStacks(StatusEffect.RAGE);
-        int weak = getStatusStacks(StatusEffect.WEAK);
-        int finalDamage = Math.max(0, attackDamage + rage - weak);
+        var rage = getStatusStacks(StatusEffect.RAGE);
+        var weak = getStatusStacks(StatusEffect.WEAK);
+        var finalDamage = Math.max(0, attackDamage + rage - weak);
         hero.takeDamage(finalDamage);
       }
       case DEFEND -> addProtection(defendBlock);
@@ -263,7 +263,7 @@ public final class Enemy {
    * Poison damage ignores block and directly damages HP.
    */
   public void applyTurnEndEffects() {
-    int totalPoison = getStatusStacks(StatusEffect.POISON);
+    var totalPoison = getStatusStacks(StatusEffect.POISON);
     if (totalPoison > 0) {
       currentHp = Math.max(0, currentHp - totalPoison); // Direct HP damage, ignores protection
     }

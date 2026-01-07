@@ -63,9 +63,9 @@ public class TreasureView {
     }
 
     private static Rectangle2D.Float getTreasureItemBounds(int width, int height, int index) {
-        int itemWidth = 100;
-        int gap = 20;
-        int startX = width / 2 - 60; // Centered area for items
+        var itemWidth = 100;
+        var gap = 20;
+        var startX = width / 2 - 60;
         return new Rectangle2D.Float(startX + index * (itemWidth + gap), 100, itemWidth, 120);
     }
 
@@ -162,7 +162,7 @@ public class TreasureView {
             ItemManagementState state, BackpackView bpView,
             int w, int h, int x, int y) {
         // Check each treasure item
-        for (int i = 0; i < treasure.size(); i++) {
+        for (var i = 0; i < treasure.size(); i++) {
             if (getTreasureItemBounds(w, h, i).contains(x, y)) {
                 state.setHeldItem(treasure.remove(i));
                 state.setHeldItemFromExternal(true);
@@ -269,7 +269,7 @@ public class TreasureView {
         }
 
         // Draw all treasure items
-        for (int i = 0; i < treasure.size(); i++) {
+        for (var i = 0; i < treasure.size(); i++) {
             var bounds = getTreasureItemBounds(w, h, i);
             g.setColor(new Color(0, 0, 0, 100));
             g.fill(bounds);

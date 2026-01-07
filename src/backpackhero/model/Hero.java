@@ -352,7 +352,7 @@ public final class Hero {
    * Poison damage ignores block and directly damages HP.
    */
   public void applyTurnEndEffects() {
-    int totalPoison = getStatusStacks(StatusEffect.POISON);
+    var totalPoison = getStatusStacks(StatusEffect.POISON);
     if (totalPoison > 0) {
       hp = Math.max(0, hp - totalPoison); // Direct HP damage, ignores protection
     }
@@ -420,7 +420,7 @@ public final class Hero {
    * @return sum of getSellPrice() for all items
    */
   public int getEquipmentValue() {
-    int total = 0;
+    var total = 0;
     for (var eq : backpack.getEquipments()) {
       total += eq.item().getSellPrice();
     }
@@ -433,7 +433,7 @@ public final class Hero {
    * @return number of curse items
    */
   public int getCurseCount() {
-    int count = 0;
+    var count = 0;
     for (var eq : backpack.getEquipments()) {
       if (eq.item().isCurse()) {
         count++;
@@ -451,11 +451,11 @@ public final class Hero {
    * @return the calculated score (minimum 0)
    */
   public int calculateScore(int floorReached) {
-    int hpScore = hp * 5;
-    int equipScore = getEquipmentValue() * 20;
-    int floorScore = floorReached * 50;
-    int goldScore = backpack.getGoldAmount() * 2;
-    int cursePenalty = getCurseCount() * 100;
+    var hpScore = hp * 5;
+    var equipScore = getEquipmentValue() * 20;
+    var floorScore = floorReached * 50;
+    var goldScore = backpack.getGoldAmount() * 2;
+    var cursePenalty = getCurseCount() * 100;
     return Math.max(0, hpScore + equipScore + floorScore + goldScore - cursePenalty);
   }
 }

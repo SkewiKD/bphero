@@ -30,8 +30,8 @@ public final class MainMenuView {
     public static Result show(ApplicationContext context) {
         Objects.requireNonNull(context, "context");
         var screenInfo = context.getScreenInfo();
-        int w = screenInfo.width();
-        int h = screenInfo.height();
+        var w = screenInfo.width();
+        var h = screenInfo.height();
 
         while (true) {
             render(context, w, h);

@@ -33,8 +33,8 @@ public final class HallOfFameView {
     public static Result show(ApplicationContext context) {
         Objects.requireNonNull(context, "context");
         var screenInfo = context.getScreenInfo();
-        int w = screenInfo.width();
-        int h = screenInfo.height();
+        var w = screenInfo.width();
+        var h = screenInfo.height();
 
         var hallOfFame = HallOfFame.load();
 
@@ -70,8 +70,8 @@ public final class HallOfFameView {
             }
             case PointerEvent pe -> {
                 if (pe.action() == PointerEvent.Action.POINTER_DOWN) {
-                    int x = pe.location().x();
-                    int y = pe.location().y();
+                    var x = pe.location().x();
+                    var y = pe.location().y();
                     if (getBackButton(w, h).contains(x, y)) {
                         return Result.CONTINUE;
                     }
@@ -102,8 +102,8 @@ public final class HallOfFameView {
     private static void drawScores(Graphics2D g, HallOfFame hallOfFame, int w, int h) {
         var entries = hallOfFame.top(3);
 
-        int startY = 150;
-        int lineHeight = 45;
+        var startY = 150;
+        var lineHeight = 45;
 
         g.setFont(new Font("Arial", Font.BOLD, 28));
 
@@ -113,9 +113,9 @@ public final class HallOfFameView {
             return;
         }
 
-        for (int i = 0; i < entries.size(); i++) {
+        for (var i = 0; i < entries.size(); i++) {
             var entry = entries.get(i);
-            int y = startY + i * lineHeight;
+            var y = startY + i * lineHeight;
 
             // Rank color (gold, silver, bronze for top 3)
             if (i == 0) {
@@ -128,7 +128,7 @@ public final class HallOfFameView {
                 g.setColor(Color.WHITE);
             }
 
-            String text = (i + 1) + " - " + entry.score() + " pts";
+            var text = (i + 1) + " - " + entry.score() + " pts";
             ViewUtils.drawCenteredString(g, text, w / 2, y);
         }
     }

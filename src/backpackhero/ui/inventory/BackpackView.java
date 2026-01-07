@@ -142,8 +142,8 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
     var rows = backpack.maxRows();
     var cols = backpack.maxCols();
 
-    for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < cols; c++) {
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
         var x = xFromColumn(c);
         var y = yFromRow(r);
         var rect = new Rectangle2D.Float(x, y, squareSize, squareSize);
