@@ -103,6 +103,9 @@ public final class ViewUtils {
      * @param text label
      */
     public static void drawButton(Graphics2D g, Rectangle2D.Float btn, String text) {
+        Objects.requireNonNull(g, "g");
+        Objects.requireNonNull(btn, "btn");
+        Objects.requireNonNull(text, "text");
         drawButton(g, btn, Color.LIGHT_GRAY, text);
     }
 
@@ -478,6 +481,7 @@ public final class ViewUtils {
      * @return true if a common action was handled
      */
     public static boolean handleCommonItemKeys(KeyboardEvent.Key key, ItemManagementState state) {
+        Objects.requireNonNull(key, "key");
         Objects.requireNonNull(state, "state");
         if (key == KeyboardEvent.Key.R) {
             rotateHeldItem(state);

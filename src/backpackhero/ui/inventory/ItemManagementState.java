@@ -2,6 +2,7 @@ package backpackhero.ui.inventory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import backpackhero.model.item.Equipment;
 
@@ -64,6 +65,7 @@ public final class ItemManagementState {
      * @param item Equipment to hold
      */
     public void setHeldItem(Equipment item) {
+        Objects.requireNonNull(item, "item");
         this.heldItem = item;
     }
 

@@ -14,7 +14,9 @@ import backpackhero.model.item.Sword;
 import backpackhero.model.item.Hatchet;
 import backpackhero.model.item.PoisonDagger;
 import backpackhero.model.item.RagePotion;
+import backpackhero.model.item.HeartGem;
 import backpackhero.model.item.MagicWeapon;
+import java.util.Objects;
 
 /**
  * Weighted random item generator for different game contexts.
@@ -33,6 +35,13 @@ public final class LootTable {
    * @param price  gold cost to purchase
    */
   public record ShopItem(Item item, int weight, int price) {
+    public ShopItem {
+      Objects.requireNonNull(item, "item");
+      if (weight <= 0)
+        throw new IllegalArgumentException("weight must be positive");
+      if (price < 0)
+        throw new IllegalArgumentException("price must be non-negative");
+    }
   }
 
   /**
@@ -63,6 +72,7 @@ public final class LootTable {
   // ---------------------------------------------------------------------------
   private static final List<LootEntry> TREASURE_ENTRIES = List.of(
       new LootEntry(new Sword("Wooden Sword", 6, 1), 3),
+      new LootEntry(new HeartGem("Heart Gem", 2), 2),
       new LootEntry(new Sword("Iron Sword", 10, 1), 2),
       new LootEntry(new Shield("Wooden Shield", 6, 1), 3),
       new LootEntry(new Armor("Leather Armor", 2), 3),

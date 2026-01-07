@@ -1,5 +1,7 @@
 package backpackhero.model;
 
+import java.util.Objects;
+
 /**
  * Represents one score entry in the Hall of Fame.
  *
@@ -18,12 +20,13 @@ public record ScoreEntry(int score) {
     }
 
     public static ScoreEntry fromCSV(String line) {
-        if (line == null || line.isBlank()) {
+        Objects.requireNonNull(line, "line");
+        if (line.isBlank()) {
             return null;
         }
         try {
-            int score = Integer.parseInt(line.trim());
-            return new ScoreEntry(score);
+            var parsedScore = Integer.parseInt(line.trim());
+            return new ScoreEntry(parsedScore);
         } catch (NumberFormatException e) {
             return null;
         }

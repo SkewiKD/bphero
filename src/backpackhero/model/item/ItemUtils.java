@@ -63,6 +63,8 @@ public final class ItemUtils {
      * @param success   whether the item execution succeeded
      */
     public static void applyAdjacencyBonuses(Item item, Hero hero, Equipment equipment, boolean success) {
+        Objects.requireNonNull(item, "item");
+        Objects.requireNonNull(hero, "hero");
         if (!success || equipment == null)
             return;
 

@@ -379,6 +379,7 @@ public final class Hero {
    * @param effect the status effect to remove
    */
   public void removeStatusEffect(StatusEffect effect) {
+    Objects.requireNonNull(effect, "effect");
     statusEffects.removeIf(i -> i.effect() == effect);
   }
 

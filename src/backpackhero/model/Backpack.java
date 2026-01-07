@@ -305,6 +305,7 @@ public final class Backpack {
    * @return top-left Position, or null if not found
    */
   public Position getPosition(Equipment equipment) {
+    Objects.requireNonNull(equipment, "equipment");
     return positions.get(equipment);
   }
 
@@ -342,8 +343,7 @@ public final class Backpack {
    * @return {@code true} if the curse was placed
    */
   public boolean insertCurse(Curse curse, int row, int col) {
-    if (curse == null)
-      return false;
+    Objects.requireNonNull(curse, "curse");
     var eqCurse = new Equipment(curse, 0);
     return forceAddEquipment(eqCurse, row, col);
   }
@@ -453,7 +453,7 @@ public final class Backpack {
   public boolean isAdjacent(Equipment a, Equipment b) {
     Objects.requireNonNull(a, "a");
     Objects.requireNonNull(b, "b");
-    if (a == null || b == null || a == b)
+    if (a == b)
       return false;
 
     var posA = positions.get(a);
@@ -493,8 +493,8 @@ public final class Backpack {
    * @return {@code true} if adjacent to at least one item of that type
    */
   public boolean hasAdjacentItemOfType(Equipment eq, Class<?> type) {
-    if (eq == null || type == null)
-      return false;
+    Objects.requireNonNull(eq, "eq");
+    Objects.requireNonNull(type, "type");
 
     for (var other : positions.keySet()) {
       if (type.isInstance(other.item()) && isAdjacent(eq, other)) {

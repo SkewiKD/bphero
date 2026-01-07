@@ -92,10 +92,11 @@ public final class Combat {
    * @param target the enemy to target (must be in the combat and alive)
    */
   public void setSelectedTarget(Enemy target) {
-    if (target != null && !enemies.contains(target)) {
+    Objects.requireNonNull(target, "target is null");
+    if (!enemies.contains(target)) {
       throw new IllegalArgumentException("Target is not in this combat");
     }
-    if (target != null && !target.isAlive()) {
+    if (!target.isAlive()) {
       throw new IllegalArgumentException("Cannot target a dead enemy");
     }
     this.selectedTarget = target;

@@ -1,5 +1,7 @@
 package backpackhero.model;
 
+import java.util.Objects;
+
 /**
  * 2D grid coordinate representing a position in the dungeon or
  * backpack.
@@ -16,6 +18,7 @@ public record Position(int row, int col) {
      * @return a new Position shifted by the direction's row and column offsets
      */
     public Position moved(Direction dir) {
+        Objects.requireNonNull(dir, "dir");
         return new Position(row + dir.rowOffset(), col + dir.colOffset());
     }
 }

@@ -231,6 +231,7 @@ public record BackpackView(int xOrigin, int yOrigin, int height, int width, int 
    * @return corresponding display color
    */
   public static Color colorFor(Item item) {
+    Objects.requireNonNull(item, "item");
     return switch (item) {
       case Sword _ -> new Color(200, 80, 80);
       case Shield _ -> new Color(80, 120, 200);

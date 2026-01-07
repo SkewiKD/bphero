@@ -58,9 +58,8 @@ public class Room {
      * @param open whether the door is open
      */
     public void setDoor(Direction dir, boolean open) {
-        if (dir != null) {
-            doors[dir.ordinal()] = open;
-        }
+        Objects.requireNonNull(dir, "dir");
+        doors[dir.ordinal()] = open;
     }
 
     /**
@@ -70,8 +69,7 @@ public class Room {
      * @return {@code true} if the door is open
      */
     public boolean hasDoor(Direction dir) {
-        if (dir == null)
-            return false;
+        Objects.requireNonNull(dir, "dir");
         return doors[dir.ordinal()];
     }
 

@@ -16,8 +16,6 @@ public enum RoomType {
     HEALER,
     /** Leads to the next dungeon floor. */
     EXIT,
-    /** Random event room. */
-    SURPRISE,
     /** Blocked passage requiring a key. */
     LOCKED_GATE
 }

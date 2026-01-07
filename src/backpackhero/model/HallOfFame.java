@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Manages the Hall of Fame - a persistent leaderboard of top scores.
@@ -52,6 +53,7 @@ public final class HallOfFame {
      * @return loaded HallOfFame
      */
     public static HallOfFame load(Path path) {
+        Objects.requireNonNull(path, "path");
         if (!Files.exists(path)) {
             return new HallOfFame();
         }
@@ -85,6 +87,7 @@ public final class HallOfFame {
      * @param path file path to save to
      */
     public void save(Path path) {
+        Objects.requireNonNull(path, "path");
         try {
             var lines = new ArrayList<String>();
             for (var entry : entries) {

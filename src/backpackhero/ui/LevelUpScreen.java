@@ -1,6 +1,8 @@
 package backpackhero.ui;
 
 import java.awt.Color;
+import java.util.Objects;
+
 import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
 import com.github.forax.zen.PointerEvent;
@@ -11,6 +13,8 @@ import backpackhero.ui.inventory.BackpackView;
 public class LevelUpScreen {
 
     public static Result run(ApplicationContext context, Hero hero) {
+        Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(hero, "hero");
         var screenInfo = context.getScreenInfo();
         var bpView = ViewUtils.createCenteredBackpackView(
                 screenInfo.width(), screenInfo.height(), hero.backpack(), 0.5, 50);

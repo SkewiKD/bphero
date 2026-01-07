@@ -1,6 +1,7 @@
 package backpackhero.ui;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
@@ -44,9 +45,13 @@ public class GameController {
 
     /** Holds the result and score from a completed game. */
     public record GameOutcome(Result result, int score) {
+        public GameOutcome {
+            Objects.requireNonNull(result, "result");
+        }
     }
 
     public static GameOutcome runGame(ApplicationContext context, int margin, int availW, int availH) {
+        Objects.requireNonNull(context, "context");
         var hero = initHero();
         var floorLevel = 1;
         var keyFloor = 1 + Randoms.nextInt(3); // Key spawns on floor 1, 2, or 3
@@ -135,6 +140,10 @@ public class GameController {
     }
 
     public static Result handlePostCombat(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
+        Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(floor, "floor");
+        Objects.requireNonNull(view, "view");
+        Objects.requireNonNull(hero, "hero");
         if (hero.getExpansionPoints() > 0) {
             var res = LevelUpScreen.run(context, hero);
             if (res == Result.QUIT)
