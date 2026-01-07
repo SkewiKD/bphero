@@ -47,7 +47,7 @@ public class TreasureView {
                 screenInfo.width(), screenInfo.height(), hero.backpack(), 0.5, 50);
 
         var state = new ItemManagementState();
-        var treasure = new java.util.ArrayList<>(room.getRoomInventory());
+        var treasure = room.getRoomInventory();
 
         while (true) {
             renderTreasure(context, hero, treasure, state, bpView,

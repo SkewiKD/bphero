@@ -139,7 +139,7 @@ public class Room {
      * @return unmodifiable list of available equipment
      */
     public List<Equipment> getRoomInventory() {
-        return List.copyOf(roomInventory);
+        return roomInventory;
     }
 
     /**

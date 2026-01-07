@@ -259,7 +259,6 @@ public class App {
         var targetRoom = floor.roomAt(r, c);
         if (targetRoom != null && targetRoom.getType() == RoomType.LOCKED_GATE) {
             if (!hero.hasKey()) {
-                // TODO: Show "You need a key" message
                 return Result.CONTINUE;
             }
         }

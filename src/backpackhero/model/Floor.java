@@ -284,7 +284,10 @@ public class Floor {
         connectRooms(grid[start.row()][start.col()], grid[gatePos.row()][gatePos.col()]);
         var bonusPos = gatePos.moved(dir);
         if (isValid(bonusPos) && grid[bonusPos.row()][bonusPos.col()] == null) {
-            createRoom(RoomType.TREASURE, bonusPos.row(), bonusPos.col());
+            // Random bonus room type
+            RoomType[] bonusTypes = { RoomType.TREASURE, RoomType.MERCHANT, RoomType.EXIT };
+            var bonusType = bonusTypes[Randoms.nextInt(bonusTypes.length)];
+            createRoom(bonusType, bonusPos.row(), bonusPos.col());
             connectRooms(grid[gatePos.row()][gatePos.col()], grid[bonusPos.row()][bonusPos.col()]);
         }
     }
