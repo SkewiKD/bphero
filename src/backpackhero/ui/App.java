@@ -142,7 +142,7 @@ public class App {
 
     private static GameOutcome runGame(ApplicationContext context, int margin, int availW, int availH) {
         var hero = initHero();
-        var floorLevel = 3;
+        var floorLevel = 1;
         int keyFloor = 1 + Randoms.nextInt(3); // Key spawns on floor 1, 2, or 3
 
         while (true) {
