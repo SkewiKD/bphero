@@ -396,9 +396,8 @@ public final class Hero {
    */
   public boolean hasKey() {
     for (var eq : backpack.getEquipments()) {
-      if (eq.item() instanceof backpackhero.model.item.Key) {
+      if (eq.item().isKey())
         return true;
-      }
     }
     return false;
   }
@@ -408,7 +407,7 @@ public final class Hero {
    */
   public void consumeKey() {
     for (var eq : backpack.getEquipments()) {
-      if (eq.item() instanceof backpackhero.model.item.Key) {
+      if (eq.item().isKey()) {
         backpack.removeEquipment(eq);
         return;
       }

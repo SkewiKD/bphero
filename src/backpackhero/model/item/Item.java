@@ -57,6 +57,15 @@ public sealed interface Item
   String getName();
 
   /**
+   * Indicates whether this item is a key.
+   *
+   * @return {@code true} for keys, {@code false} otherwise
+   */
+  default boolean isKey() {
+    return false;
+  }
+
+  /**
    * Indicates whether the item can be rotated in the inventory.
    *
    * @return {@code true} by default, {@code false} for curses

@@ -39,6 +39,11 @@ public record Key() implements Item {
     }
 
     @Override
+    public boolean isKey() {
+        return true;
+    }
+
+    @Override
     public String getShortStats() {
         return "";
     }
