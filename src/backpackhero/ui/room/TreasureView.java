@@ -1,6 +1,7 @@
 package backpackhero.ui.room;
 
 import backpackhero.ui.App;
+import backpackhero.ui.BackgroundType;
 import backpackhero.ui.inventory.BackpackView;
 import backpackhero.ui.inventory.FloatingItem;
 import backpackhero.ui.inventory.ItemManagementState;
@@ -240,7 +241,7 @@ public class TreasureView {
     }
 
     private static void drawBackground(Graphics2D g, int w, int h) {
-        var background = App.getBackgrounds().image(backpackhero.model.RoomType.TREASURE.ordinal());
+        var background = App.getBackgrounds().image(BackgroundType.TREASURE);
         ViewUtils.drawBackground(g, background, w, h);
     }
 

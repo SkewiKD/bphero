@@ -12,6 +12,7 @@ import com.github.forax.zen.PointerEvent;
 
 import backpackhero.model.HallOfFame;
 import backpackhero.ui.App;
+import backpackhero.ui.BackgroundType;
 import backpackhero.ui.Result;
 import backpackhero.ui.ViewUtils;
 
@@ -85,7 +86,7 @@ public final class HallOfFameView {
 
     private static void render(ApplicationContext context, HallOfFame hallOfFame, int w, int h) {
         context.renderFrame(g -> {
-            ViewUtils.drawBackground(g, App.getBackgrounds().image(5), w, h);
+            ViewUtils.drawBackground(g, App.getBackgrounds().image(BackgroundType.MAIN_MENU), w, h);
             drawTitle(g, w);
             drawScores(g, hallOfFame, w, h);
             drawBackButton(g, w, h);

@@ -11,6 +11,7 @@ import com.github.forax.zen.KeyboardEvent;
 import com.github.forax.zen.PointerEvent;
 
 import backpackhero.ui.App;
+import backpackhero.ui.BackgroundType;
 import backpackhero.ui.Result;
 import backpackhero.ui.ViewUtils;
 
@@ -90,7 +91,7 @@ public final class MainMenuView {
 
     private static void render(ApplicationContext context, int w, int h) {
         context.renderFrame(g -> {
-            ViewUtils.drawBackground(g, App.getBackgrounds().image(5), w, h);
+            ViewUtils.drawBackground(g, App.getBackgrounds().image(BackgroundType.MAIN_MENU), w, h);
             drawTitle(g, w, h);
             drawButtons(g, w, h);
         });

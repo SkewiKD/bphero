@@ -11,6 +11,7 @@ import com.github.forax.zen.KeyboardEvent;
 import com.github.forax.zen.PointerEvent;
 
 import backpackhero.ui.App;
+import backpackhero.ui.BackgroundType;
 import backpackhero.ui.Result;
 import backpackhero.ui.ViewUtils;
 
@@ -86,7 +87,7 @@ public final class VictoryView {
 
     private static void render(ApplicationContext context, int w, int h, int score) {
         context.renderFrame(g -> {
-            ViewUtils.drawBackground(g, App.getBackgrounds().image(7), w, h);
+            ViewUtils.drawBackground(g, App.getBackgrounds().image(BackgroundType.VICTORY), w, h);
             drawTitle(g, w, h, score);
             drawButtons(g, w, h);
         });

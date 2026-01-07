@@ -12,6 +12,7 @@ import backpackhero.model.Room;
 import backpackhero.model.RoomType;
 
 import backpackhero.ui.App;
+import backpackhero.ui.BackgroundType;
 import backpackhero.ui.ViewUtils;
 
 /**
@@ -180,7 +181,7 @@ public record FloorView(int xOrigin, int yOrigin, int height, int width, int squ
 
     private void draw(Graphics2D g, Floor floor) {
         // Draw corridor background image using actual screen dimensions
-        var corridorBackground = App.getBackgrounds().image(RoomType.CORRIDOR.ordinal());
+        var corridorBackground = App.getBackgrounds().image(BackgroundType.CORRIDOR);
         ViewUtils.drawBackground(g, corridorBackground, screenWidth, screenHeight);
 
         drawGrid(g, floor);

@@ -1,6 +1,7 @@
 package backpackhero.ui.room;
 
 import backpackhero.ui.App;
+import backpackhero.ui.BackgroundType;
 import backpackhero.ui.inventory.BackpackView;
 import backpackhero.ui.ViewUtils;
 
@@ -16,7 +17,6 @@ import com.github.forax.zen.PointerEvent;
 
 import backpackhero.model.Combat;
 import backpackhero.model.Hero;
-import backpackhero.model.RoomType;
 import backpackhero.model.enemy.Enemy;
 import backpackhero.model.StatusInstance;
 
@@ -65,7 +65,7 @@ public class CombatView {
             BackpackView bpView, Rectangle2D.Float btn,
             int w, int h) {
         context.renderFrame(g -> {
-            var background = App.getBackgrounds().image(RoomType.ENEMY.ordinal());
+            var background = App.getBackgrounds().image(BackgroundType.ENEMY);
             ViewUtils.drawBackground(g, background, w, h);
 
             drawHUD(g, combat, w, h);

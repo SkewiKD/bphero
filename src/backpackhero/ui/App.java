@@ -20,9 +20,7 @@ import backpackhero.model.enemy.EnemyPool;
 import backpackhero.model.enemy.Enemy;
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Item;
-import backpackhero.model.item.RagePotion;
 import backpackhero.model.item.Sword;
-import backpackhero.model.item.Gold;
 import backpackhero.model.LootTable;
 import backpackhero.model.Randoms;
 
@@ -48,16 +46,7 @@ import backpackhero.model.HallOfFame;
 public class App {
 
     /** Background images for all room types and menus */
-    private static final BackgroundLoader BACKGROUNDS = new BackgroundLoader(
-            "src/resources/images/background",
-            "corridor.jpg", // 0 - CORRIDOR
-            "enemy.jpg", // 1 - ENEMY
-            "treasure.jpg", // 2 - TREASURE
-            "shop.jpg", // 3 - MERCHANT
-            "healer.jpg", // 4 - HEALER
-            "main_menu.jpg", // 5 - MAIN_MENU
-            "defeat.jpg", // 6 - DEFEAT
-            "victory.jpg"); // 7 - VICTORY
+    private static final BackgroundLoader BACKGROUNDS = new BackgroundLoader();
 
     private static final int MAX_FLOOR_LEVEL = 3;
 
@@ -71,7 +60,6 @@ public class App {
      * @param args command-line arguments (unused)
      */
     public static void main(String[] args) {
-        Randoms.setSeed(1);
         Application.run(Color.BLACK, App::floorGame);
     }
 
@@ -80,7 +68,7 @@ public class App {
         var backpack = new Backpack();
         hero.setBackpack(backpack);
 
-        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 3, 1), 0), 1, 2);
+        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 300, 1), 0), 1, 2);
 
         backpack.applyPassivesTo(hero);
         return hero;
@@ -154,7 +142,7 @@ public class App {
 
     private static GameOutcome runGame(ApplicationContext context, int margin, int availW, int availH) {
         var hero = initHero();
-        var floorLevel = 1;
+        var floorLevel = 3;
         int keyFloor = 1 + Randoms.nextInt(3); // Key spawns on floor 1, 2, or 3
 
         while (true) {
@@ -434,7 +422,7 @@ public class App {
         context.renderFrame(g -> {
             var screen = context.getScreenInfo();
             // Use enemy background for level-up screen
-            var background = App.getBackgrounds().image(RoomType.ENEMY.ordinal());
+            var background = App.getBackgrounds().image(BackgroundType.ENEMY);
             ViewUtils.drawBackground(g, background, screen.width(), screen.height());
 
             g.setColor(Color.WHITE);

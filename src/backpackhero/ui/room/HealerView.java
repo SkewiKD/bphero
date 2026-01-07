@@ -1,6 +1,7 @@
 package backpackhero.ui.room;
 
 import backpackhero.ui.App;
+import backpackhero.ui.BackgroundType;
 import backpackhero.ui.inventory.InventoryView;
 import backpackhero.ui.Result;
 import backpackhero.ui.ViewUtils;
@@ -119,7 +120,7 @@ public class HealerView {
     }
 
     private static void drawBackground(Graphics2D g, int w, int h) {
-        var background = App.getBackgrounds().image(backpackhero.model.RoomType.HEALER.ordinal());
+        var background = App.getBackgrounds().image(BackgroundType.HEALER);
         ViewUtils.drawBackground(g, background, w, h);
     }
 

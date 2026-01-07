@@ -14,6 +14,7 @@ import backpackhero.model.item.Curse;
 import backpackhero.ui.Result;
 import backpackhero.ui.ViewUtils;
 import backpackhero.ui.App;
+import backpackhero.ui.BackgroundType;
 
 /**
  * Full-screen inventory management overlay.
@@ -108,7 +109,7 @@ public final class InventoryView {
         var titleY = layout.titleY();
 
         context.renderFrame(g -> {
-            var bg = App.getBackgrounds().image(backpackhero.model.RoomType.HEALER.ordinal());
+            var bg = App.getBackgrounds().image(BackgroundType.HEALER);
             ViewUtils.drawBackground(g, bg, width, height);
             g.setColor(Color.WHITE);
             var title = "CURSE REMOVAL - Click a curse to remove it (" + curseCost + " Gold each)";
@@ -218,7 +219,7 @@ public final class InventoryView {
         var titleY = layout.titleY();
 
         context.renderFrame(g -> {
-            var corridorBackground = App.getBackgrounds().image(backpackhero.model.RoomType.CORRIDOR.ordinal());
+            var corridorBackground = App.getBackgrounds().image(BackgroundType.CORRIDOR);
             ViewUtils.drawBackground(g, corridorBackground, width, height);
             g.setColor(Color.WHITE);
             var title = "INVENTORY (Press I to close, R to rotate an item, D to drop it)";
