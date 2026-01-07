@@ -57,6 +57,11 @@ public final class Gold implements Item {
         return false;
     }
 
+    @Override
+    public boolean canRotate() {
+        return false;
+    }
+
     /**
      * Returns the gold amount in this stack.
      *

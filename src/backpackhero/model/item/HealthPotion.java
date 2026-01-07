@@ -41,7 +41,6 @@ public record HealthPotion(String name, int healAmount, int sellPrice) implement
 
     @Override
     public Shape getShape() {
-        // returns the shape of the potion (1x1)
         return new Shape(1, 1, new boolean[][] {
                 { true }
         });
@@ -65,6 +64,11 @@ public record HealthPotion(String name, int healAmount, int sellPrice) implement
     @Override
     public String getShortStats() {
         return "+" + healAmount + " HP";
+    }
+
+    @Override
+    public boolean canRotate() {
+        return false;
     }
 
     @Override

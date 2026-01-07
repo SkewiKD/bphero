@@ -67,6 +67,11 @@ public record Shield(String name, int defense, int energyCost, int sellPrice) im
     }
 
     @Override
+    public boolean canRotate() {
+        return false;
+    }
+
+    @Override
     public boolean execute(Combat combat, Hero hero) {
         hero.addProtection(defense);
         return true;

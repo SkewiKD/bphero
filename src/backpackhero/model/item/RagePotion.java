@@ -72,6 +72,11 @@ public record RagePotion(String name, int rageStacks, int duration, int sellPric
     }
 
     @Override
+    public boolean canRotate() {
+        return false;
+    }
+
+    @Override
     public boolean isWeapon() {
         return false;
     }

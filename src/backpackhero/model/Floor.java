@@ -116,17 +116,34 @@ public class Floor {
 
     private void assignRoomTypes() {
         var available = getAssignablePositions();
+
+        // 1. Place Exit first at the farthest dead-end
+        Position exitPos = findFarthestDeadEnd();
+        if (exitPos != null) {
+            assignTypeAtPos(exitPos, RoomType.EXIT);
+            available.remove(exitPos); // Don't use this spot for other things
+        }
+
+        // 2. Assign other types
         shufflePositions(available);
         assignType(available, 0, RoomType.MERCHANT);
         assignType(available, 1, RoomType.HEALER);
         assignType(available, 2, RoomType.TREASURE);
         assignType(available, 3, RoomType.TREASURE);
-        // Guarantee minimum 3 enemies (indices 4, 5, 6)
+
+        // Guarantee minimum 3 enemies
         int enemyCount = 3;
         for (int i = 0; i < enemyCount; i++) {
             assignType(available, 4 + i, RoomType.ENEMY);
         }
-        placeExit(available);
+    }
+
+    private void assignTypeAtPos(Position pos, RoomType type) {
+        var oldRoom = grid[pos.row()][pos.col()];
+        var newRoom = new Room(type, pos);
+        copyDoors(oldRoom, newRoom);
+        replaceRoom(oldRoom, newRoom);
+        initRoomInventory(newRoom, type);
     }
 
     private List<Position> getAssignablePositions() {
@@ -171,22 +188,17 @@ public class Floor {
         rooms.set(rooms.indexOf(oldRoom), newRoom);
     }
 
-    private void placeExit(List<Position> available) {
-        Position farthest = findFarthestFromSpawn();
-        if (farthest != null) {
-            var oldRoom = grid[farthest.row()][farthest.col()];
-            var exitRoom = new Room(RoomType.EXIT, farthest);
-            copyDoors(oldRoom, exitRoom);
-            replaceRoom(oldRoom, exitRoom);
-        }
-    }
-
-    private Position findFarthestFromSpawn() {
+    private Position findFarthestDeadEnd() {
         Position farthest = null;
         int maxDist = 0;
         var spawnPos = currentRoom.getPosition();
         for (var room : rooms) {
+            // Only consider corridors - don't overwrite assigned rooms
             if (room == currentRoom || room.getType() != RoomType.CORRIDOR) {
+                continue;
+            }
+            // Only convert dead-ends to exits (rooms with exactly 1 connection)
+            if (getConnectedCount(room) != 1) {
                 continue;
             }
             var pos = room.getPosition();
@@ -197,6 +209,15 @@ public class Floor {
             }
         }
         return farthest;
+    }
+
+    private int getConnectedCount(Room room) {
+        int count = 0;
+        for (Direction dir : Direction.values()) {
+            if (room.hasDoor(dir))
+                count++;
+        }
+        return count;
     }
 
     private void addLockedBranch() {

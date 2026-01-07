@@ -62,6 +62,11 @@ public record ManaStone(String name, int manaProvided, int sellPrice) implements
     }
 
     @Override
+    public boolean canRotate() {
+        return false;
+    }
+
+    @Override
     public boolean execute(Combat combat, Hero hero) {
         return false;
     }

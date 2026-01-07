@@ -136,10 +136,10 @@ public class Room {
     /**
      * Returns the shop/treasure inventory.
      *
-     * @return list of available equipment
+     * @return unmodifiable list of available equipment
      */
     public List<Equipment> getRoomInventory() {
-        return roomInventory;
+        return List.copyOf(roomInventory);
     }
 
     /**

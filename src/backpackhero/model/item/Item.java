@@ -15,7 +15,7 @@ import backpackhero.model.Shape;
  */
 public sealed interface Item
     permits Sword, Shield, Dart, MagicWeapon, ManaStone, Armor, Gold, Curse, Hatchet, HealthPotion, HeartGem,
-    PoisonDagger, RagePotion {
+    PoisonDagger, RagePotion, Key {
 
   /**
    * Indicates whether this item can be actively used during combat.

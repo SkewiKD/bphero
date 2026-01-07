@@ -52,6 +52,11 @@ public record HeartGem(String name, int sellPrice) implements Item {
     }
 
     @Override
+    public boolean canRotate() {
+        return false;
+    }
+
+    @Override
     public boolean execute(Combat combat, Hero hero) {
         return false;
     }
