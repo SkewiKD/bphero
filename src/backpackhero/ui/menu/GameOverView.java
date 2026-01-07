@@ -26,14 +26,14 @@ public final class GameOverView {
      * @param context Zen5 application context
      * @return Result.CONTINUE to return to menu, Result.QUIT to exit
      */
-    public static Result show(ApplicationContext context) {
+    public static Result show(ApplicationContext context, int score) {
         Objects.requireNonNull(context, "context");
         var screenInfo = context.getScreenInfo();
         int w = screenInfo.width();
         int h = screenInfo.height();
 
         while (true) {
-            render(context, w, h);
+            render(context, w, h, score);
             var result = handleInput(context, w, h);
             if (result != null) {
                 return result;
@@ -82,15 +82,15 @@ public final class GameOverView {
         }
     }
 
-    private static void render(ApplicationContext context, int w, int h) {
+    private static void render(ApplicationContext context, int w, int h, int score) {
         context.renderFrame(g -> {
             ViewUtils.drawBackground(g, App.getBackgrounds().image(6), w, h);
-            drawTitle(g, w, h);
+            drawTitle(g, w, h, score);
             drawButtons(g, w, h);
         });
     }
 
-    private static void drawTitle(Graphics2D g, int w, int h) {
+    private static void drawTitle(Graphics2D g, int w, int h, int score) {
         g.setFont(new Font("Arial", Font.BOLD, 64));
         g.setColor(Color.RED);
         ViewUtils.drawCenteredString(g, "GAME OVER", w / 2, h / 3);
@@ -98,6 +98,10 @@ public final class GameOverView {
         g.setFont(new Font("Arial", Font.PLAIN, 24));
         g.setColor(Color.WHITE);
         ViewUtils.drawCenteredString(g, "The hero has fallen...", w / 2, h / 3 + 50);
+
+        g.setFont(new Font("Arial", Font.BOLD, 28));
+        g.setColor(Color.YELLOW);
+        ViewUtils.drawCenteredString(g, "Score: " + score, w / 2, h / 3 + 100);
     }
 
     private static void drawButtons(Graphics2D g, int w, int h) {

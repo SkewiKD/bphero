@@ -45,4 +45,9 @@ public record Curse() implements Item {
     public boolean canRotate() {
         return false;
     }
+
+    @Override
+    public boolean isCurse() {
+        return true;
+    }
 }

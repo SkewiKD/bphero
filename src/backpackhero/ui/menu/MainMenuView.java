@@ -45,8 +45,12 @@ public final class MainMenuView {
         return new Rectangle2D.Float(w / 2 - 100, h / 2, 200, 50);
     }
 
-    private static Rectangle2D.Float getQuitButton(int w, int h) {
+    private static Rectangle2D.Float getHallOfFameButton(int w, int h) {
         return new Rectangle2D.Float(w / 2 - 100, h / 2 + 70, 200, 50);
+    }
+
+    private static Rectangle2D.Float getQuitButton(int w, int h) {
+        return new Rectangle2D.Float(w / 2 - 100, h / 2 + 140, 200, 50);
     }
 
     private static Result handleInput(ApplicationContext context, int w, int h) {
@@ -71,6 +75,8 @@ public final class MainMenuView {
                     int y = pe.location().y();
                     if (getStartButton(w, h).contains(x, y))
                         return Result.CONTINUE;
+                    if (getHallOfFameButton(w, h).contains(x, y))
+                        return Result.HALL_OF_FAME;
                     if (getQuitButton(w, h).contains(x, y))
                         return Result.QUIT;
                 }
@@ -98,6 +104,7 @@ public final class MainMenuView {
 
     private static void drawButtons(Graphics2D g, int w, int h) {
         ViewUtils.drawButton(g, getStartButton(w, h), new Color(60, 120, 60), "Start Game");
+        ViewUtils.drawButton(g, getHallOfFameButton(w, h), new Color(180, 150, 50), "Hall of Fame");
         ViewUtils.drawButton(g, getQuitButton(w, h), new Color(120, 60, 60), "Quit");
     }
 }

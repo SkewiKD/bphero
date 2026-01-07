@@ -413,4 +413,49 @@ public final class Hero {
       }
     }
   }
+
+  /**
+   * Calculates the total sell value of all equipment in the backpack.
+   *
+   * @return sum of getSellPrice() for all items
+   */
+  public int getEquipmentValue() {
+    int total = 0;
+    for (var eq : backpack.getEquipments()) {
+      total += eq.item().getSellPrice();
+    }
+    return total;
+  }
+
+  /**
+   * Counts the number of curses in the backpack.
+   *
+   * @return number of curse items
+   */
+  public int getCurseCount() {
+    int count = 0;
+    for (var eq : backpack.getEquipments()) {
+      if (eq.item().isCurse()) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  /**
+   * Calculates the final score based on hero stats and progression.
+   * Formula: hp*5 + equipmentValue*20 + floorReached*50 + gold*2 - curses*100
+   * Score cannot be negative.
+   *
+   * @param floorReached the highest floor reached
+   * @return the calculated score (minimum 0)
+   */
+  public int calculateScore(int floorReached) {
+    int hpScore = hp * 5;
+    int equipScore = getEquipmentValue() * 20;
+    int floorScore = floorReached * 50;
+    int goldScore = backpack.getGoldAmount() * 2;
+    int cursePenalty = getCurseCount() * 100;
+    return Math.max(0, hpScore + equipScore + floorScore + goldScore - cursePenalty);
+  }
 }

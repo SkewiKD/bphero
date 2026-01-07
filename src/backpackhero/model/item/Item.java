@@ -66,6 +66,15 @@ public sealed interface Item
   }
 
   /**
+   * Indicates whether this item is a curse.
+   *
+   * @return {@code true} for curses, {@code false} otherwise
+   */
+  default boolean isCurse() {
+    return false;
+  }
+
+  /**
    * Indicates whether the item can be rotated in the inventory.
    *
    * @return {@code true} by default, {@code false} for curses

@@ -13,5 +13,7 @@ public enum Result {
     /** Hero has died. */
     HERO_DIED,
     /** Player has won the game. */
-    VICTORY
+    VICTORY,
+    /** Show Hall of Fame. */
+    HALL_OF_FAME
 }

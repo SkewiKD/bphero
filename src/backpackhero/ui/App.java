@@ -37,6 +37,9 @@ import backpackhero.ui.room.CombatView;
 import backpackhero.ui.menu.MainMenuView;
 import backpackhero.ui.menu.GameOverView;
 import backpackhero.ui.menu.VictoryView;
+import backpackhero.ui.menu.HallOfFameView;
+
+import backpackhero.model.HallOfFame;
 
 /**
  * Main application class for the Backpack Hero game.
@@ -58,12 +61,17 @@ public class App {
 
     private static final int MAX_FLOOR_LEVEL = 3;
 
+    /** Holds the result and score from a completed game. */
+    private record GameOutcome(Result result, int score) {
+    }
+
     /**
      * Application entry point.
      *
      * @param args command-line arguments (unused)
      */
     public static void main(String[] args) {
+        Randoms.setSeed(1);
         Application.run(Color.BLACK, App::floorGame);
     }
 
@@ -72,10 +80,8 @@ public class App {
         var backpack = new Backpack();
         hero.setBackpack(backpack);
 
-        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 300, 1), 0), 1, 2);
-        backpack.addEquipment(new Equipment(new RagePotion("RagePotion", 6, 2), 0), 3, 4);
-        backpack.addEquipment(new Equipment(new RagePotion("RagePotion", 6, 2), 0), 2, 4);
-        backpack.addEquipment(new Equipment(new Gold(30), 0), 3, 3);
+        backpack.addEquipment(new Equipment(new Sword("Broken Sword", 3, 1), 0), 1, 2);
+
         backpack.applyPassivesTo(hero);
         return hero;
 
@@ -103,14 +109,25 @@ public class App {
                 context.dispose();
                 return;
             }
+            if (menuResult == Result.HALL_OF_FAME) {
+                HallOfFameView.show(context);
+                continue; // Return to menu after viewing Hall of Fame
+            }
 
             // Start a new game
             var gameResult = runGame(context, margin, availW, availH);
 
+            // Save score to Hall of Fame
+            if (gameResult.result() == Result.VICTORY || gameResult.result() == Result.HERO_DIED) {
+                var hallOfFame = HallOfFame.load();
+                hallOfFame.addScore(gameResult.score());
+                hallOfFame.save();
+            }
+
             // Handle game result
-            switch (gameResult) {
+            switch (gameResult.result()) {
                 case VICTORY -> {
-                    var victoryResult = VictoryView.show(context);
+                    var victoryResult = VictoryView.show(context, gameResult.score());
                     if (victoryResult == Result.QUIT) {
                         context.dispose();
                         return;
@@ -118,7 +135,7 @@ public class App {
                     // Otherwise return to menu
                 }
                 case HERO_DIED -> {
-                    var gameOverResult = GameOverView.show(context);
+                    var gameOverResult = GameOverView.show(context, gameResult.score());
                     if (gameOverResult == Result.QUIT) {
                         context.dispose();
                         return;
@@ -135,7 +152,7 @@ public class App {
         }
     }
 
-    private static Result runGame(ApplicationContext context, int margin, int availW, int availH) {
+    private static GameOutcome runGame(ApplicationContext context, int margin, int availW, int availH) {
         var hero = initHero();
         var floorLevel = 1;
         int keyFloor = 1 + Randoms.nextInt(3); // Key spawns on floor 1, 2, or 3
@@ -146,15 +163,17 @@ public class App {
 
             switch (floorResult) {
                 case QUIT -> {
-                    return Result.QUIT;
+                    return new GameOutcome(Result.QUIT, 0);
                 }
                 case HERO_DIED -> {
-                    return Result.HERO_DIED;
+                    int score = hero.calculateScore(floorLevel);
+                    return new GameOutcome(Result.HERO_DIED, score);
                 }
                 case NEXT_FLOOR -> {
                     floorLevel++;
                     if (floorLevel > MAX_FLOOR_LEVEL) {
-                        return Result.VICTORY;
+                        int score = hero.calculateScore(floorLevel - 1);
+                        return new GameOutcome(Result.VICTORY, score);
                     }
                 }
                 default -> {

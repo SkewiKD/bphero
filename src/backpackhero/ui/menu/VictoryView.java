@@ -28,14 +28,14 @@ public final class VictoryView {
      * @param context Zen5 application context
      * @return Result.CONTINUE to return to menu, Result.QUIT to exit
      */
-    public static Result show(ApplicationContext context) {
+    public static Result show(ApplicationContext context, int score) {
         Objects.requireNonNull(context, "context");
         var screenInfo = context.getScreenInfo();
         int w = screenInfo.width();
         int h = screenInfo.height();
 
         while (true) {
-            render(context, w, h);
+            render(context, w, h, score);
             var result = handleInput(context, w, h);
             if (result != null) {
                 return result;
@@ -84,15 +84,15 @@ public final class VictoryView {
         }
     }
 
-    private static void render(ApplicationContext context, int w, int h) {
+    private static void render(ApplicationContext context, int w, int h, int score) {
         context.renderFrame(g -> {
             ViewUtils.drawBackground(g, App.getBackgrounds().image(7), w, h);
-            drawTitle(g, w, h);
+            drawTitle(g, w, h, score);
             drawButtons(g, w, h);
         });
     }
 
-    private static void drawTitle(Graphics2D g, int w, int h) {
+    private static void drawTitle(Graphics2D g, int w, int h, int score) {
         g.setFont(new Font("Arial", Font.BOLD, 64));
         g.setColor(GOLD);
         ViewUtils.drawCenteredString(g, "VICTORY!", w / 2, h / 3);
@@ -100,6 +100,10 @@ public final class VictoryView {
         g.setFont(new Font("Arial", Font.PLAIN, 24));
         g.setColor(Color.WHITE);
         ViewUtils.drawCenteredString(g, "You have conquered the dungeon!", w / 2, h / 3 + 50);
+
+        g.setFont(new Font("Arial", Font.BOLD, 32));
+        g.setColor(GOLD);
+        ViewUtils.drawCenteredString(g, "Score: " + score, w / 2, h / 3 + 100);
     }
 
     private static void drawButtons(Graphics2D g, int w, int h) {
