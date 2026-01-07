@@ -388,4 +388,30 @@ public final class Hero {
   public void clearStatusEffects() {
     statusEffects.clear();
   }
+
+  /**
+   * Checks whether the hero has a key in their backpack.
+   *
+   * @return {@code true} if a key is present
+   */
+  public boolean hasKey() {
+    for (var eq : backpack.getEquipments()) {
+      if (eq.item() instanceof backpackhero.model.item.Key) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Removes and consumes a key from the backpack.
+   */
+  public void consumeKey() {
+    for (var eq : backpack.getEquipments()) {
+      if (eq.item() instanceof backpackhero.model.item.Key) {
+        backpack.removeEquipment(eq);
+        return;
+      }
+    }
+  }
 }

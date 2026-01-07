@@ -143,6 +143,16 @@ public class Room {
     }
 
     /**
+     * Adds an item to the room's inventory.
+     *
+     * @param eq equipment to add
+     */
+    public void addInventoryItem(Equipment eq) {
+        Objects.requireNonNull(eq, "equipment");
+        roomInventory.add(eq);
+    }
+
+    /**
      * Sets the treasure inventory.
      *
      * @param inventory list of available equipment

@@ -24,6 +24,7 @@ import backpackhero.model.item.RagePotion;
 import backpackhero.model.item.Sword;
 import backpackhero.model.item.Gold;
 import backpackhero.model.LootTable;
+import backpackhero.model.Randoms;
 
 import backpackhero.ui.room.FloorView;
 import backpackhero.ui.inventory.InventoryView;
@@ -137,9 +138,11 @@ public class App {
     private static Result runGame(ApplicationContext context, int margin, int availW, int availH) {
         var hero = initHero();
         var floorLevel = 1;
+        int keyFloor = 1 + Randoms.nextInt(3); // Key spawns on floor 1, 2, or 3
 
         while (true) {
-            var floorResult = playFloor(context, hero, floorLevel, margin, availW, availH);
+            boolean spawnKey = (floorLevel == keyFloor);
+            var floorResult = playFloor(context, hero, floorLevel, spawnKey, margin, availW, availH);
 
             switch (floorResult) {
                 case QUIT -> {
@@ -160,8 +163,9 @@ public class App {
         }
     }
 
-    private static Result playFloor(ApplicationContext context, Hero hero, int level, int margin, int w, int h) {
-        var floor = new Floor(level);
+    private static Result playFloor(ApplicationContext context, Hero hero, int level, boolean spawnKey, int margin,
+            int w, int h) {
+        var floor = new Floor(level, spawnKey);
         var screenInfo = context.getScreenInfo();
         var view = FloorView.initFloorGraphics(margin, margin, w, h, floor, screenInfo.width(), screenInfo.height());
         FloorView.draw(context, floor, view);
@@ -251,6 +255,15 @@ public class App {
 
     private static Result handleMovement(ApplicationContext context, Floor floor, FloorView view, Hero hero, int r,
             int c) {
+        // Block movement to LOCKED_GATE without key
+        var targetRoom = floor.roomAt(r, c);
+        if (targetRoom != null && targetRoom.getType() == RoomType.LOCKED_GATE) {
+            if (!hero.hasKey()) {
+                // TODO: Show "You need a key" message
+                return Result.CONTINUE;
+            }
+        }
+
         if (!floor.moveToRoom(r, c))
             return Result.CONTINUE;
 
@@ -264,9 +277,19 @@ public class App {
             case HEALER -> handleHealer(context, floor, view, hero);
             case MERCHANT -> handleMerchant(context, floor, view, hero);
             case TREASURE -> handleTreasure(context, floor, view, hero);
+            case LOCKED_GATE -> handleLockedGate(context, floor, view, hero);
             case EXIT -> Result.NEXT_FLOOR;
             default -> Result.CONTINUE;
         };
+    }
+
+    private static Result handleLockedGate(ApplicationContext context, Floor floor, FloorView view, Hero hero) {
+        if (hero.hasKey()) {
+            hero.consumeKey();
+            floor.unlockGate();
+            FloorView.draw(context, floor, view);
+        }
+        return Result.CONTINUE;
     }
 
     private static Result handleTreasure(ApplicationContext context, Floor floor, FloorView view, Hero hero) {

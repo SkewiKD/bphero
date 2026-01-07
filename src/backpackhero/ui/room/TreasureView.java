@@ -47,7 +47,7 @@ public class TreasureView {
                 screenInfo.width(), screenInfo.height(), hero.backpack(), 0.5, 50);
 
         var state = new ItemManagementState();
-        var treasure = room.getRoomInventory();
+        var treasure = new java.util.ArrayList<>(room.getRoomInventory());
 
         while (true) {
             renderTreasure(context, hero, treasure, state, bpView,
@@ -61,8 +61,11 @@ public class TreasureView {
         }
     }
 
-    private static Rectangle2D.Float getTreasureItemBounds(int width, int height) {
-        return new Rectangle2D.Float(width / 2, 100, 120, 120);
+    private static Rectangle2D.Float getTreasureItemBounds(int width, int height, int index) {
+        int itemWidth = 100;
+        int gap = 20;
+        int startX = width / 2 - 60; // Centered area for items
+        return new Rectangle2D.Float(startX + index * (itemWidth + gap), 100, itemWidth, 120);
     }
 
     private static Result handleInput(ApplicationContext context, Hero hero,
@@ -157,11 +160,14 @@ public class TreasureView {
     private static Result tryPickUp(Hero hero, List<Equipment> treasure,
             ItemManagementState state, BackpackView bpView,
             int w, int h, int x, int y) {
-        if (!treasure.isEmpty() && getTreasureItemBounds(w, h).contains(x, y)) {
-            state.setHeldItem(treasure.remove(0));
-            state.setHeldItemFromExternal(true);
-            state.setGrabOffset(0, 0);
-            return null;
+        // Check each treasure item
+        for (int i = 0; i < treasure.size(); i++) {
+            if (getTreasureItemBounds(w, h, i).contains(x, y)) {
+                state.setHeldItem(treasure.remove(i));
+                state.setHeldItemFromExternal(true);
+                state.setGrabOffset(0, 0);
+                return null;
+            }
         }
         var fromFloating = ViewUtils.tryPickUpFloating(bpView, state, x, y);
         if (fromFloating != null) {
@@ -186,8 +192,9 @@ public class TreasureView {
         if (dropped) {
             state.clearHeldItem();
         } else {
-            if (getTreasureItemBounds(w, h).contains(x, y)
-                    && state.isHeldItemFromExternal() && treasure.isEmpty()) {
+            // Return item to treasure if clicking on chest area
+            var firstBounds = getTreasureItemBounds(w, h, 0);
+            if (firstBounds.contains(x, y) && state.isHeldItemFromExternal()) {
                 treasure.add(state.getHeldItem());
                 state.clearHeldItem();
             }
@@ -246,21 +253,28 @@ public class TreasureView {
 
     private static void drawTreasureChest(Graphics2D g, List<Equipment> treasure,
             int w, int h) {
-        var treasureBounds = getTreasureItemBounds(w, h);
-        g.setColor(new Color(0, 0, 0, 100));
-        g.fill(treasureBounds);
-        g.setColor(Color.WHITE);
-        g.draw(treasureBounds);
-
-        ViewUtils.drawCenteredString(g, "CHEST",
-                (int) treasureBounds.getCenterX(), (int) treasureBounds.y - 10);
-
-        if (!treasure.isEmpty()) {
-            drawTreasureItem(g, treasure.get(0), treasureBounds);
-        } else {
+        if (treasure.isEmpty()) {
+            var emptyBounds = getTreasureItemBounds(w, h, 0);
+            g.setColor(new Color(0, 0, 0, 100));
+            g.fill(emptyBounds);
+            g.setColor(Color.WHITE);
+            g.draw(emptyBounds);
+            ViewUtils.drawCenteredString(g, "CHEST",
+                    (int) emptyBounds.getCenterX(), (int) emptyBounds.y - 10);
             ViewUtils.drawCenteredString(g, "Empty",
-                    (int) treasureBounds.getCenterX(),
-                    (int) treasureBounds.getCenterY());
+                    (int) emptyBounds.getCenterX(),
+                    (int) emptyBounds.getCenterY());
+            return;
+        }
+
+        // Draw all treasure items
+        for (int i = 0; i < treasure.size(); i++) {
+            var bounds = getTreasureItemBounds(w, h, i);
+            g.setColor(new Color(0, 0, 0, 100));
+            g.fill(bounds);
+            g.setColor(Color.WHITE);
+            g.draw(bounds);
+            drawTreasureItem(g, treasure.get(i), bounds);
         }
     }
 

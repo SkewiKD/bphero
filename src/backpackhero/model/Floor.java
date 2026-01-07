@@ -9,6 +9,7 @@ import java.util.Set;
 
 import backpackhero.model.item.Equipment;
 import backpackhero.model.item.Item;
+import backpackhero.model.item.Key;
 
 /**
  * Represents a dungeon floor containing a grid of interconnected rooms.
@@ -32,12 +33,25 @@ public class Floor {
      * Layout cycles through 3 patterns based on floor number.
      *
      * @param floorNumber the floor's ordinal (1, 2, 3, ...)
+     * @param spawnKey    whether to spawn a key in a treasure room
      */
-    public Floor(int floorNumber) {
+    public Floor(int floorNumber, boolean spawnKey) {
         this.floorNumber = floorNumber;
         grid = new Room[MAX_ROWS][MAX_COLS];
         rooms = new ArrayList<>();
         generateRandomFloor(floorNumber);
+        if (spawnKey) {
+            addKeyToRandomTreasure();
+        }
+    }
+
+    /**
+     * Generates a floor without a key.
+     * 
+     * @param floorNumber the floor's ordinal
+     */
+    public Floor(int floorNumber) {
+        this(floorNumber, false);
     }
 
     private void generateRandomFloor(int floorNumber) {
@@ -52,6 +66,19 @@ public class Floor {
         assignRoomTypes();
         if (floorNumber >= 3) {
             addLockedBranch();
+        }
+    }
+
+    private void addKeyToRandomTreasure() {
+        var treasureRooms = new ArrayList<Room>();
+        for (var room : rooms) {
+            if (room.getType() == RoomType.TREASURE) {
+                treasureRooms.add(room);
+            }
+        }
+        if (!treasureRooms.isEmpty()) {
+            var chosen = treasureRooms.get(Randoms.nextInt(treasureRooms.size()));
+            chosen.addInventoryItem(new Equipment(new Key(), 0));
         }
     }
 
@@ -425,6 +452,19 @@ public class Floor {
     }
 
     /**
+     * Returns the room at the specified grid position.
+     *
+     * @param r row
+     * @param c column
+     * @return Room at (r, c) or null if out of bounds
+     */
+    public Room roomAt(int r, int c) {
+        if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS)
+            return null;
+        return grid[r][c];
+    }
+
+    /**
      * Returns the raw grid array.
      *
      * @return 2D Room array
@@ -459,5 +499,21 @@ public class Floor {
      */
     public int getFloorNumber() {
         return floorNumber;
+    }
+
+    /**
+     * Unlocks the current LOCKED_GATE room, converting it to a CORRIDOR.
+     * Preserves doors and marks as visited.
+     */
+    public void unlockGate() {
+        if (currentRoom == null || currentRoom.getType() != RoomType.LOCKED_GATE) {
+            return;
+        }
+        var old = currentRoom;
+        var newRoom = new Room(RoomType.CORRIDOR, old.getPosition());
+        copyDoors(old, newRoom);
+        newRoom.setVisited(true);
+        replaceRoom(old, newRoom);
+        currentRoom = newRoom;
     }
 }
